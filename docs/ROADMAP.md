@@ -1,3 +1,16 @@
+# Private factual candidate compatibility V1 — additive source-aware handoff
+
+The new explicit successor links live factual snapshots and their reviewed identity
+crosswalk to separately permissioned candidate evidence, retaining native source,
+review, conditional rules and execution boundaries. Existing V1 grammar and source
+bindings remain unchanged. See [the contract](PRIVATE_FACTUAL_CANDIDATE_COMPATIBILITY_V1.md).
+
+Independent Magic intelligence remains active; authentication is deferred and real
+admission HOLD. Retain iPhone-first authorization, bounded standing policies,
+proactive intelligence and population-scale expansion requirements. A proposed next
+mechanical family is written generic-mana-plus-tap costs with fixed output, subject
+to a new Owner-approved scope. No grammar or follow-on work is implemented here.
+
 # Candidate Ability Segmentation V1 — active intelligence progression
 
 The additive candidate consumer supports a closed field-start sequence of existing
