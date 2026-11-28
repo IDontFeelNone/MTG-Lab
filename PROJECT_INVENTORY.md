@@ -1,3 +1,16 @@
+# Private factual candidate compatibility V1 — versioned linked evidence
+
+`src/card_intelligence/candidate_evidence_v2.py` verifies live factual snapshot,
+reviewed crosswalk, retained factual publication and independently authorized
+candidate evidence. `candidate_snapshot.py` reuses the unchanged interpretation,
+segmentation, review and native conditional reasoning kernels through an explicit
+successor contract. See [the capability](docs/PRIVATE_FACTUAL_CANDIDATE_COMPATIBILITY_V1.md).
+
+Existing V1 APIs and all twelve/eight/nine production bindings remain unchanged.
+Real admission remains HOLD; authentication and standing-policy implementation stay
+deferred. No private records or original historical archive are processed by this
+milestone. Earlier inventory entries retain their historical scope and limitations.
+
 # Candidate Ability Segmentation V1 — bounded additive capability
 
 Card Intelligence now offers an additive pending segmentation consumer in

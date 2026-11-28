@@ -1,3 +1,18 @@
+# Private factual candidate compatibility V1 — pending linked interpretation
+
+Two additive Card Intelligence modules provide explicitly versioned, live verified
+canonical/provider linkage and a thin successor consumer of the unchanged mana,
+segmentation, review and native conditional reasoning kernels. The retained factual
+publication and separate candidate permissions remain independent prerequisites.
+See [the owning contract](PRIVATE_FACTUAL_CANDIDATE_COMPATIBILITY_V1.md).
+
+All twelve/eight/nine predecessor production bindings remain unchanged. The real
+cohort, source/publication/custody and eligibility evidence are untouched. Actual
+private admission stays HOLD and authentication deferred. Synthetic compatibility
+does not establish actual Card semantics or gameplay authority. Earlier entries
+below preserve the historical milestone state. Local/hosted delivery evidence is
+reported with the single draft PR; merge and follow-on work require separate review.
+
 # Candidate Ability Segmentation V1 — pending mechanical subjects
 
 The additive Card Intelligence pathway reuses native candidate inspection, the

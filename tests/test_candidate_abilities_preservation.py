@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 import candidate_abilities_preservation as guard
+from private_factual_candidate_preservation import preceding_bytes as compatibility_preceding
 from canonical_import.mtgjson_factual import engine_binding
 from card_intelligence import candidate_mana as v1
 
@@ -15,7 +16,7 @@ from card_intelligence import candidate_mana as v1
 class CandidateAbilityPreservationTests(unittest.TestCase):
     def test_exact_replacements_reconstruct_canonical_predecessors(self):
         for name,row in guard.ledger()['replacements'].items():
-            raw=(guard.ROOT/name).read_bytes()
+            raw=compatibility_preceding(name,(guard.ROOT/name).read_bytes())
             self.assertEqual(guard.pin(raw),row['new'])
             old=guard.preceding_bytes(name,raw)
             self.assertEqual(guard.pin(old),row['old'])
