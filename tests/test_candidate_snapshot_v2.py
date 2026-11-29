@@ -219,7 +219,9 @@ class NativeGenericSnapshotTests(unittest.TestCase):
         finally:self.f.query._snapshot_id=old
 
     def test_actual_successor_source_change_refuses_without_rewriting_predecessors(self):
-        path=ROOT/'src/card_intelligence/candidate_mana_costs.py'
+        # Native publication validation runs copied tests against the loaded
+        # source root; inspect that implementation rather than a nearby copy.
+        path=Path(api.costs.__file__).resolve()
         with self.changed_file(path,path.read_bytes()+b'\n# changed loaded implementation\n'):
             self.refused()
         self.assertEqual(self.consumer.assess(request()).to_dict()['status'],'SUPPORTED_COMPLETE')
