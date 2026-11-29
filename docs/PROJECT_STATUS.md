@@ -1,3 +1,16 @@
+# Generic-mana-plus-tap V1 — pending written costs, no payment authority
+
+The additive successor consumes fresh Candidate Evidence V2 and reuses the original
+tap/effect recognizer, review and native conditional reasoning. It supports positive
+1–99 generic-plus-tap passages and mixed supported cost headers with full source-byte
+accounting and opaque stopping. See [the contract](CANDIDATE_GENERIC_MANA_TAP_V1.md).
+All twelve/eight/nine/350 predecessor binding files and historical replay remain
+preserved. The real source, private evidence and prepared cohort are untouched;
+private admission stays HOLD and authentication deferred. No payment, net-mana,
+strategic valuation, accepted semantics or gameplay is enabled. Local/hosted delivery
+evidence accompanies the single draft PR. Earlier entries are historical states.
+
+
 # Private factual candidate compatibility V1 — pending linked interpretation
 
 Two additive Card Intelligence modules provide explicitly versioned, live verified

@@ -1,3 +1,16 @@
+# Generic-mana-plus-tap V1 — pending written components and successor boundaries
+
+Two additive Card Intelligence modules (`candidate_mana_costs.py` and
+`candidate_snapshot_v2.py`) reuse native Candidate Evidence V2, tap/effect recognition,
+review and conditional reasoning. They add only positive 1–99 generic-plus-tap
+written costs and matching conservative headers. See
+[the capability](docs/CANDIDATE_GENERIC_MANA_TAP_V1.md).
+All four predecessor production bindings stay unchanged. Written components and
+boundaries require review; payment, efficiency, semantics and execution remain
+unestablished. Real admission stays HOLD and authentication deferred. Earlier entries
+retain their historical scope.
+
+
 # Private factual candidate compatibility V1 — versioned linked evidence
 
 `src/card_intelligence/candidate_evidence_v2.py` verifies live factual snapshot,

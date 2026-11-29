@@ -1,3 +1,17 @@
+# Generic-mana-plus-tap V1 — bounded written mechanical progression
+
+The explicit successor adds positive generic-plus-tap written costs and the matching
+two-header segmentation policy through the existing verified snapshot/candidate path.
+Tap-only predecessors remain frozen. See
+[CANDIDATE_GENERIC_MANA_TAP_V1.md](CANDIDATE_GENERIC_MANA_TAP_V1.md).
+Mechanical intelligence remains active; actual private admission stays HOLD and
+authentication deferred. Preserve iPhone-first authorization, automatic evidence,
+bounded standing policies, proactive research, escalation and population expansion.
+Dependency precision and population throughput remain future engineering concerns.
+A future fixed colored-cost-plus-tap family would require separate review/approval;
+no further grammar, payment, efficiency or strategy work is implemented here.
+
+
 # Private factual candidate compatibility V1 — additive source-aware handoff
 
 The new explicit successor links live factual snapshots and their reviewed identity
