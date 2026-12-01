@@ -21,8 +21,8 @@
       "sha256": "3e5ef959a87a4b73114be5095bd624ac80d14f50abd5d7342007fc4619b8d740"
     },
     "tests/test_candidate_snapshot_v3.py": {
-      "bytes": 17667,
-      "sha256": "6cdecafe6ae72fc262c3edb7218e42320161a8548f8f18d5abe576dce01c23ef"
+      "bytes": 17596,
+      "sha256": "f8afab278afc20bc6e3b1a93fb9dcde2d226e1c5f8398424b7f9e0e3d1dc922b"
     }
   },
   "admission_binding": {

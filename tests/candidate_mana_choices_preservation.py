@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 LEDGER=ROOT/'tests/fixtures/candidate_mana_choices_v1/successors.json'
-LEDGER_SHA256='b3123e9ce80df9b54e9214335bf6a7a0a39bd042026d997208b2830cf1475c24'
+LEDGER_SHA256='19dacecb928dd16a0362cc1b1801036fe6ff7007de400deaa7d36d2f690772cb'
 BASE='b6176a28114f0b4946686845369c7d094722b4d3'
 TREE='827d4b1c180bd6f7ab3cf12e889d3045c5f56a50'
 REPLACEMENTS=frozenset(('PROJECT_INVENTORY.md','docs/ROADMAP.md','docs/PROJECT_STATUS.md',

@@ -170,14 +170,13 @@ class NativeChoiceSnapshotTests(unittest.TestCase):
             (effect+['choice','shared_color_vs_independent_units'],'INDEPENDENT'),
             (effect+['actual_selected_color'],'G'),(['segments',1,'proposal','spans','color_choice','start'],0),
             (['segments',1,'segment_id'],'sha256:'+'0'*64),(['field','sha256'],'0'*64),
-            (['inspection','mapping','provider_card_id'],card_key(99)),(['inspection','occurrence','evidence_id'],'forged'),
+            (['inspection','mapping','provider_card_id'],card_key(99)),(['inspection','selected_occurrence','evidence_id'],'forged'),
             (['request','reasoning','state','priority'],'YES'),
             (['native_conditional_reasoning','decision'],'NO_MANA_PAYMENT_EXCEPTION'),
             (['authority','semantic_authority'],'ACCEPTED')]
         for path,new in changes:
             value=deepcopy(original);target=value
             for key in path[:-1]:
-                if isinstance(target,dict) and key not in target:target[key]={}
                 target=target[key]
             target[path[-1]]=new;value=c.seal(api.VERSION,value,'report_id')
             with self.subTest(path=path),self.assertRaises(evidence.CandidateEvidenceError):
