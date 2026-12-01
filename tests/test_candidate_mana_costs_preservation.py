@@ -10,6 +10,7 @@ from canonical_import.mtgjson_factual import engine_binding
 from card_intelligence import candidate_mana as tap,candidate_abilities as abilities
 from card_intelligence import candidate_evidence_v2 as evidence,candidate_snapshot_v2 as successor
 import candidate_mana_costs_preservation as guard
+from candidate_mana_choices_preservation import preceding_bytes as choice_predecessor
 
 
 class GenericManaPreservationTests(unittest.TestCase):
@@ -25,7 +26,7 @@ class GenericManaPreservationTests(unittest.TestCase):
 
     def test_exact_named_replacements_reconstruct_baseline_and_refuse_unreviewed_bytes(self):
         for name,row in guard.ledger()['replacements'].items():
-            raw=(guard.ROOT/name).read_bytes();self.assertEqual(guard.pin(raw),row['new'])
+            raw=choice_predecessor(name,(guard.ROOT/name).read_bytes());self.assertEqual(guard.pin(raw),row['new'])
             old=guard.preceding_bytes(name,raw);self.assertEqual(guard.pin(old),row['old'])
             self.assertEqual(guard.preceding_bytes(name,old),old)
             for bad in (raw+b'future',raw[:-1],b'X'+raw[1:],bytearray(raw),None):
