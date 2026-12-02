@@ -1,3 +1,21 @@
+# Mana-color selection V1 — closed shared interpretation families
+
+Two additive modules support exactly `Add one mana of any color.` with the existing
+tap-only and 1–99 generic-plus-tap costs. Fixed output and choice output share one
+source-verified successor assembly path. All readings remain requires_review; five
+color alternatives are pending policy interpretation, not five generated mana or
+newly verified color/choice rules. See [the capability](CANDIDATE_MANA_COLOR_SELECTION_V1.md).
+
+Independent intelligence remains active. Actual private admission stays HOLD;
+authentication and standing-policy implementation remain deferred. Preserve
+iPhone-first approval, automatic authorization evidence, bounded standing policies,
+proactive research, escalation and population-scale expansion. All five predecessor
+production bindings remain unchanged. Broad hashing/publication verification costs
+and throughput remain future work. Devotion-dependent output requires separately
+reviewed counting/dependency rules and representation, and separate Owner approval;
+no follow-on implementation is included. Historical entries below retain their scope.
+
+
 # Generic-mana-plus-tap V1 — bounded written mechanical progression
 
 The explicit successor adds positive generic-plus-tap written costs and the matching
