@@ -226,6 +226,20 @@ class Lifecycle(unittest.TestCase):
         self.assertEqual(len(self.f.store.state()['observations']),3)
         self.f.restart();self.f.monitor.run();self.assertEqual(len(self.f.http.requests),10)
 
+    def test_next_day_recovery_compares_retained_partial_priced_observations(self):
+        original=self.f.service.collect;calls=[0]
+        def interrupt(*a,**kw):
+            calls[0]+=1
+            if calls[0]==4:raise w.WatchlistError('SYNTHETIC_INTERRUPTION')
+            return original(*a,**kw)
+        with patch.object(self.f.service,'collect',side_effect=interrupt),self.assertRaises(w.WatchlistError):self.f.monitor.run()
+        retained=self.f.store.state()['observations'][:];self.f.next('11');self.f.restart()
+        d=self.digest(self.f.monitor.run())
+        references={x['previous']['reference'] for x in d['comparisons']}
+        self.assertTrue(set(retained)<=references)
+        self.assertTrue(all(x['previous']['absolute_change']=='1' for x in d['comparisons'] if x['previous']['reference'] in retained))
+        self.assertTrue(all(x['material']['state']=='INITIAL_BASELINE' for x in d['comparisons']))
+
     def test_closing_policy_revocation_refuses_response_retention(self):
         original=self.f.http.request
         def revoke(*a):

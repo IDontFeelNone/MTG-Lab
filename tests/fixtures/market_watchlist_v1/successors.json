@@ -17,8 +17,8 @@
       "sha256": "91527c1aa7dea0c93a00927781e7657d1608c8db09f7efb96a9bc611b5bcea7a"
     },
     "src/market/watchlist_run.py": {
-      "bytes": 17327,
-      "sha256": "debf1c6305dfffdcdd578ed92d2170e00f7ad6dae2098eb7d99e96b5c046415e"
+      "bytes": 17881,
+      "sha256": "ae9133221b726e066018f19f4c6425d972cd900c325192f3120f5305805cfefc"
     },
     "src/market/watchlist_service.py": {
       "bytes": 9850,
@@ -37,8 +37,8 @@
       "sha256": "cffbcb12613eddaf9e23a5aa4c9fe0c4c485029218ec633735988af5d5df7b6e"
     },
     "tests/test_market_watchlist_run.py": {
-      "bytes": 17526,
-      "sha256": "7dc95ee3fb1e71f1d0c00ea4f5b557ffd9b2c9673306b9c42b80227a5731e99f"
+      "bytes": 18457,
+      "sha256": "d697c99c20c96efc852859f452f821d7be14676ab639827a417fb11b9c01a365"
     }
   },
   "admission_binding": {

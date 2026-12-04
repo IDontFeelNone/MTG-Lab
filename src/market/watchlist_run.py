@@ -139,7 +139,7 @@ class WatchlistMonitor:
             now=w.stamp(clock.now)
             if state['last_run']:w.require(w.time(now)>=w.time(state['last_run']),'TIMESTAMP_ORDER')
             health=[]
-            if incomplete:health.append('RECOVERED_INTERRUPTED_RUN')
+            if incomplete:health.append('INTERRUPTED_RUN_RETAINED_RESULTS_AVAILABLE')
             if state['last_success']:
                 gap=(clock.now-w.time(state['last_success'])).total_seconds()
                 if gap>c['interval_days']*86400*1.5:health.append('STALE_COLLECTION')
@@ -181,6 +181,10 @@ class WatchlistMonitor:
                 if obs['body']['state'] in ('RATE_LIMITED','RESTRICTED'):
                     deferred=True;state['acquisition_restriction']=dict(policy_id=c['policy_id'],state=obs['body']['state'],observed_at=obs['body']['retrieved_at'])
                 self.store.commit(state)
+            retained=[self.store.read(x) for x in state['observations']]
+            priced_history={}
+            for item in retained:
+                if item['body']['state']=='PRICED':priced_history.setdefault(item['body']['subject']['subject_id'],[]).append(item)
             comparisons=[];advance={};text=['MTG Lab — private market watchlist',
                 'Monitoring UTC date: '+now[:10]+' | interval '+str(c['interval_days'])+' day(s)',
                 'Evaluated '+now+' | '+str(len(run['observations']))+'/'+str(len(c['subjects']))+' subjects',
@@ -188,7 +192,10 @@ class WatchlistMonitor:
             priced=0;valid=0
             for s in c['subjects']:
                 sid=s['subject_id'];obs=self.store.read(run['observations'][sid]);b=obs['body']
-                old=self.store.read(state['previous'][sid]) if sid in state['previous'] else None
+                # Retained priced evidence from an interrupted earlier window is
+                # still a successful observation, even without a completed digest.
+                old=next((r for r in reversed(priced_history.get(sid,[])) if r['record_id']!=obs['record_id']
+                    and w.time(r['body']['retrieved_at'])<=w.time(b['retrieved_at'])),None)
                 baseline=self.store.read(state['material'][sid]) if sid in state['material'] else None
                 threshold=c['overrides'].get(sid,c['thresholds'])
                 previous=w.compare(obs,old,threshold);material=w.compare(obs,baseline,threshold)
