@@ -119,7 +119,8 @@ def _decode(raw):
 
 def minimize(raw,s,now,policy_id):
     """Only explicit selected fields survive. Never expose decoder/source errors."""
-    digest=hashlib.sha256(raw).hexdigest() if type(raw) is bytes else None
+    s=w.check_subject(s)
+    digest=hashlib.sha256(raw).hexdigest() if type(raw) is bytes and len(raw)<=RESPONSE_BYTES else None
     try:
         d=_decode(raw)
         w.require(d.get('object')=='card' and d.get('id')==s['provider_printing_id'],'IDENTITY_MISMATCH')

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 from uuid import UUID
 
 from market import watchlist as w
@@ -103,6 +104,26 @@ class Contracts(unittest.TestCase):
             b=minimize(raw,s,NOW,self.f.permit.record['record_id'])['body']
             self.assertEqual(b['state'],'MALFORMED_RESPONSE');self.assertEqual(b['projection'],{})
             self.assertNotIn(EXCLUDED,json.dumps(b))
+
+    def test_oversized_response_rejected_before_hashing_and_finish_fields_distinct(self):
+        s=self.f.subjects[0];hashes=[];original=__import__('hashlib').sha256
+        def bounded(raw=b'',*a,**kw):
+            hashes.append(len(raw));return original(raw,*a,**kw)
+        with patch('market.watchlist_service.hashlib.sha256',side_effect=bounded):
+            b=minimize(b'x'*65537,s,NOW,self.f.permit.record['record_id'])['body']
+        self.assertIsNone(b['source_sha256']);self.assertLessEqual(max(hashes),65536)
+        for s in self.f.subjects[:3]:
+            b=minimize(response(s,prices={'usd':'1','usd_foil':'2','usd_etched':'3'})[1],s,NOW,self.f.permit.record['record_id'])['body']
+            self.assertEqual(b['price'],{'nonfoil':'1','foil':'2','etched':'3'}[s['finish']])
+
+    def test_malformed_dimensions_policy_and_coherent_canonical_link_refuse(self):
+        for finish in ([],{},None,1):
+            with self.assertRaises(w.WatchlistError):w.subject(self.f.subjects[0]['provider_printing_id'],finish)
+        for policy in ('APPROVED',1,None):
+            with self.assertRaises(w.WatchlistError):w.observation(self.f.subjects[0],state='NULL_PRICE',retrieved_at=NOW,policy_id=policy)
+        with self.assertRaises(w.WatchlistError):w.observation(self.f.subjects[0],state='NULL_PRICE',retrieved_at=NOW,policy_id=self.f.permit.record['record_id'],projection=[])
+        r=self.obs();r['body']['canonical_link']={'canonical_printing_id':'printing.guessed'}
+        with self.assertRaises(w.WatchlistError):self.f.store.put(w.sealed(r['kind'],r['body']))
 
     def test_timestamp_basis_unknown_update_not_release_time(self):
         b=minimize(response(self.f.subjects[0])[1],self.f.subjects[0],NOW,self.f.permit.record['record_id'])['body']

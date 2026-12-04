@@ -70,7 +70,7 @@ def subject(provider_printing_id, finish='nonfoil', language='en'):
     require(type(provider_printing_id) is str and len(provider_printing_id)==36,'PRINTING_UUID')
     try: require(str(UUID(provider_printing_id))==provider_printing_id,'PRINTING_UUID')
     except ValueError: raise WatchlistError('PRINTING_UUID') from None
-    require(finish in PRICE_FIELDS and type(language) is str and re.fullmatch('[a-z]{2,3}',language),'SUBJECT_DIMENSIONS')
+    require(type(finish) is str and finish in PRICE_FIELDS and type(language) is str and re.fullmatch('[a-z]{2,3}',language),'SUBJECT_DIMENSIONS')
     b=dict(kind='PROVIDER_PRINTING',provider='scryfall',provider_printing_id=provider_printing_id,finish=finish,language=language)
     return dict(b,subject_id=identity('provider-market-subject-v1',b))
 
@@ -124,8 +124,9 @@ def check_config(value):
 
 def observation(s, *, state, retrieved_at, policy_id, source_digest=None, projection=None):
     s=check_subject(s);require(state in OBSERVATION_STATES,'OBSERVATION_STATE')
+    require(type(policy_id) is str and re.fullmatch('sha256:[0-9a-f]{64}',policy_id),'POLICY_ID')
     projection={} if projection is None else owned(projection)
-    require(set(projection)<={'name','set','collector_number','source_permalink','price'},'PROJECTION_FIELDS')
+    require(type(projection) is dict and set(projection)<={'name','set','collector_number','source_permalink','price'},'PROJECTION_FIELDS')
     for k,v in projection.items():
         require(v is None or type(v) is str and len(v)<=160 and all(ord(c)>=32 for c in v),'PROJECTION_VALUE')
     price=money(projection['price']) if state=='PRICED' else None
