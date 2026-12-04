@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 BASE='df1d423a73cbc60eae40c8186ce328dac03cf1ee'
 TREE='3f5ac25dbedd707e58f13877cd69de116da3e7d0'
 LEDGER=ROOT/'tests/fixtures/market_watchlist_v1/successors.json'
-LEDGER_SHA256='41d6f53a49509323b52bcec2d893c1871a489e1c2c6740ed97529a17f4866bc9'
+LEDGER_SHA256='f6e63194c5c4094072a154c49c72bbb69bd9984249ad0b1be7343fb04796e3f1'
 REPLACEMENTS=frozenset(('VISION.md','docs/AI_ARCHITECTURE_VISION.md',
     'docs/MECHANICAL_CARD_INTELLIGENCE.md','docs/CODEX_WORKFLOW.md','PROJECT_INVENTORY.md',
     'docs/PROJECT_STATUS.md','docs/ROADMAP.md','docs/HANDOFF.md',

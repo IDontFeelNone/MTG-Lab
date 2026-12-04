@@ -110,6 +110,14 @@ class Contracts(unittest.TestCase):
         self.assertIsNone(b['provider_price_updated_at']);self.assertNotIn('released_at',b)
         with self.assertRaises(w.WatchlistError):w.time('2026-12-04')
 
+    def test_malformed_optional_permalink_and_unicode_labels_are_minimized(self):
+        s=self.f.subjects[0]
+        for uri in ('https://[malformed','https://scryfall.com/card/x\n@owner',
+            'https://scryfall.com/card/x[mention]','https://other.example/card/x'):
+            b=minimize(response(s,scryfall_uri=uri,name='\ud800')[1],s,NOW,self.f.permit.record['record_id'])['body']
+            self.assertEqual(b['state'],'PRICED');self.assertNotIn('source_permalink',b['projection'])
+            self.assertNotIn('name',b['projection'])
+
     def test_decimal_and_or_direction_precision_and_elapsed(self):
         base=self.obs('10.000000000001');current=self.obs('12.000000000001',offset=60)
         a=w.compare(current,base,w.thresholds());self.assertTrue(a['material'])
@@ -168,6 +176,8 @@ class Contracts(unittest.TestCase):
         self.f.boundary.revoked=False
         cfg=w.configuration(subjects(11),policy_id=self.f.permit.record['record_id'],now=NOW,parent=self.f.config['record_id'])
         with self.assertRaisesRegex(w.WatchlistError,'OUT_OF_POLICY'):self.f.store.configure(cfg)
+        with self.assertRaisesRegex(w.WatchlistError,'OUT_OF_POLICY'):
+            self.f.service.collect(subjects(11)[-1],started=0,begin_attempt=lambda:None)
 
 
 if __name__=='__main__':unittest.main()

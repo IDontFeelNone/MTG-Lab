@@ -4,10 +4,10 @@ from datetime import timedelta
 import hashlib
 import json
 from pathlib import Path
+import re
 import ssl
 import tempfile
 import time as clocks
-from urllib.parse import urlsplit
 
 from . import watchlist as w
 
@@ -128,12 +128,10 @@ def minimize(raw,s,now,policy_id):
         projection={}
         for key in ('name','set','collector_number'):
             value=d.get(key)
-            if type(value) is str and len(value)<=120 and all(ord(c)>=32 for c in value):projection[key]=value
+            if type(value) is str and len(value)<=120 and value.isprintable():projection[key]=value
         uri=d.get('scryfall_uri')
-        if type(uri) is str and len(uri)<=160:
-            u=urlsplit(uri)
-            if u.scheme=='https' and u.netloc=='scryfall.com' and u.path.startswith('/card/') and not u.query and not u.fragment:
-                projection['source_permalink']=uri
+        if type(uri) is str and len(uri)<=160 and re.fullmatch(r'https://scryfall\.com/card/[A-Za-z0-9._%~/-]+',uri):
+            projection['source_permalink']=uri
         prices=d.get('prices');field=w.PRICE_FIELDS[s['finish']]
         state='ABSENT_PRICE' if type(prices) is not dict or field not in prices else 'NULL_PRICE' if prices[field] is None else 'PRICED'
         if state=='PRICED':
@@ -152,7 +150,9 @@ class ScryfallWatchlistService:
         self.permit=permit;self.transport=transport;self.last_request=None
     def collect(self,s,*,started,begin_attempt):
         # begin_attempt is the store-owned request-budget commit, never authority.
-        require_permit(self.permit);clock=self.permit.boundary.clock
+        policy=require_permit(self.permit);s=w.check_subject(s)
+        w.require(s['subject_id'] in policy['subject_ids'],'OUT_OF_POLICY')
+        clock=self.permit.boundary.clock
         for attempt in range(MAX_ATTEMPTS):
             require_permit(self.permit)
             if self.last_request is not None:clock.sleep(max(0,1-(clock.elapsed-self.last_request)))

@@ -73,6 +73,9 @@ application ceilings, not verified endpoint allowances. Future operation must us
 the lower applicable verified provider allowance. HTTP 429 stops/defer the run;
 401/403 stops/defer rather than evasion. Only eligible transient 408/5xx failures
 retry; no name search, scraping, bulk download or fallback provider exists.
+The isolated policy is suspended for further acquisition after a 429 or permission
+restriction, including across restart or configuration changes; a new independently
+issued reviewed policy is required. Restart cannot erase a provider restriction.
 
 The exact request is `GET https://api.scryfall.com/cards/{id}` with application-
 specific User-Agent and JSON Accept, TLS minimum 1.2, bounded UTF-8 JSON. The original

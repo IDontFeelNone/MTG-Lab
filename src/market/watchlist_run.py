@@ -148,7 +148,8 @@ class WatchlistMonitor:
             preceding=[self.store.read(x)['body'] for r in state['runs'].values() for x in r['receipts'][-1:]]
             if preceding and max(preceding,key=lambda r:r['collected_at'])['acquisition_status']!='SUCCESS':
                 health.append('PRIOR_ACQUISITION_FAILURE')
-            deferred=False
+            deferred=state['acquisition_restriction'] is not None and state['acquisition_restriction']['policy_id']==c['policy_id']
+            if deferred:health.append('PROVIDER_RESTRICTION_REQUIRES_REVIEW')
             for s in c['subjects']:
                 sid=s['subject_id']
                 if sid in run['observations']:continue
@@ -175,8 +176,10 @@ class WatchlistMonitor:
                         obs=w.observation(s,state='RETRIEVAL_FAILED',retrieved_at=clock.now,policy_id=c['policy_id'])
                 self.store.put(obs)
                 if obs['record_id'] not in state['observations']:state['observations'].append(obs['record_id'])
-                run['observations'][sid]=obs['record_id'];self.store.commit(state)
-                if obs['body']['state'] in ('RATE_LIMITED','RESTRICTED'):deferred=True
+                run['observations'][sid]=obs['record_id']
+                if obs['body']['state'] in ('RATE_LIMITED','RESTRICTED'):
+                    deferred=True;state['acquisition_restriction']=dict(policy_id=c['policy_id'],state=obs['body']['state'],observed_at=obs['body']['retrieved_at'])
+                self.store.commit(state)
             comparisons=[];advance={};text=['MTG Lab — private market watchlist',
                 'Monitoring UTC date: '+now[:10]+' | interval '+str(c['interval_days'])+' day(s)',
                 'Collected '+now+' | '+str(len(run['observations']))+'/'+str(len(c['subjects']))+' subjects',

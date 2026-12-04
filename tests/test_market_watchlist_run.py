@@ -122,8 +122,16 @@ class Lifecycle(unittest.TestCase):
         first=sorted(self.f.subjects,key=lambda s:s['subject_id'])[0]
         self.f.http.responses[first['provider_printing_id']]=[(403,b'PRIVATE_BODY',{})]
         self.f.monitor.run();self.assertEqual(len(self.f.http.requests),1)
-        self.f.next();self.f.http.responses[first['provider_printing_id']]=[(404,b'NO_RETAIN',{})]
-        r=self.f.monitor.run();self.assertEqual(r['status'],'PARTIAL');self.assertEqual(len(self.f.http.requests),11)
+        self.f.next();self.f.monitor.run();self.assertEqual(len(self.f.http.requests),1)
+        other=Fixture();self.addCleanup(other.close)
+        other.http.responses[first['provider_printing_id']]=[(404,b'NO_RETAIN',{})]
+        r=other.monitor.run();self.assertEqual(r['status'],'PARTIAL');self.assertEqual(len(other.http.requests),10)
+
+    def test_429_restart_does_not_automatically_retry_provider_restriction(self):
+        first=sorted(self.f.subjects,key=lambda s:s['subject_id'])[0]
+        self.f.http.responses[first['provider_printing_id']]=[(429,b'',{})]
+        self.f.monitor.run();self.f.next();self.f.restart();d=self.digest(self.f.monitor.run())
+        self.assertEqual(len(self.f.http.requests),1);self.assertIn('PROVIDER_RESTRICTION_REQUIRES_REVIEW',d['health'])
 
     def test_transient_retry_bound_rate_spacing_and_request_receipts(self):
         first=sorted(self.f.subjects,key=lambda s:s['subject_id'])[0]

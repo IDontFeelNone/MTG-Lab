@@ -46,9 +46,9 @@ class WatchlistStore:
 
     def state(self):
         self.guard();p=self.root/'state.json'
-        if not p.exists():return dict(version=w.VERSION,configs=[],observations=[],previous={},material={},runs={},outbox={},attempts={},last_request=None,last_run=None,last_success=None)
+        if not p.exists():return dict(version=w.VERSION,configs=[],observations=[],previous={},material={},runs={},outbox={},attempts={},acquisition_restriction=None,last_request=None,last_run=None,last_success=None)
         value=w.verify(self._read(p,STATE_BYTES),'market-operational-head-v1')['body']
-        w.require(set(value)=={'version','configs','observations','previous','material','runs','outbox','attempts','last_request','last_run','last_success'} and value['version']==w.VERSION,'STATE_SHAPE')
+        w.require(set(value)=={'version','configs','observations','previous','material','runs','outbox','attempts','acquisition_restriction','last_request','last_run','last_success'} and value['version']==w.VERSION,'STATE_SHAPE')
         w.require(len(value['observations'])<=2048 and len(value['configs'])<=128 and len(value['runs'])<=64 and len(value['outbox'])<=128,'STORE_BUDGET')
         for key in ('configs','observations'):
             for rid in value[key]:self.read(rid)
@@ -82,8 +82,12 @@ class WatchlistStore:
 
     def put(self,record):
         self.guard();r=w.verify(record)
-        if r['kind']=='provider-market-observation-v1':w.check_observation(r)
-        if r['kind']=='watchlist-configuration-v1':w.check_config(r)
+        w.require(r['kind'] in ('provider-market-observation-v1','watchlist-configuration-v1',
+            'watchlist-digest-v1','watchlist-run-receipt-v1','watchlist-delivery-receipt-v1'),'RECORD_KIND')
+        if r['kind']=='provider-market-observation-v1':
+            b=w.check_observation(r)['body'];policy=require_permit(self.permit)
+            w.require(b['policy_id']==self.permit.record['record_id'] and b['subject']['subject_id'] in policy['subject_ids'],'OUT_OF_POLICY')
+        if r['kind']=='watchlist-configuration-v1':require_permit(self.permit,config=w.check_config(r))
         path=self.root/'records'/(r['record_id'][7:]+'.json');raw=w.documents.owned(r,limit=131072)
         w.require(not path.is_symlink(),'STORE_PATH')
         if path.exists():w.require(path.read_bytes()==raw,'IMMUTABLE_CONFLICT');return r['record_id']
