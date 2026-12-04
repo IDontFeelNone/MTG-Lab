@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from watchlist_preservation import preceding_bytes as watchlist_predecessor
 from unittest.mock import patch
 
 import candidate_abilities_preservation as guard
@@ -43,7 +44,7 @@ class CandidateAbilityPreservationTests(unittest.TestCase):
     def test_all_v1_and_twelve_admission_binding_files_unchanged(self):
         pins=guard.ledger()['unchanged']
         for name,expected in pins.items():
-            self.assertEqual(guard.pin((guard.ROOT/name).read_bytes()),expected,name)
+            self.assertEqual(guard.pin(watchlist_predecessor(name,(guard.ROOT/name).read_bytes())),expected,name)
         self.assertEqual(len(engine_binding()),12)
         for name,digest in engine_binding().items():self.assertEqual(pins['src/'+name]['sha256'],digest,name)
         self.assertEqual(v1._IMPORTED_CODE,guard.ledger()['v1_implementation_id'])

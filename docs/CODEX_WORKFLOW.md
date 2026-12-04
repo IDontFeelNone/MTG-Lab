@@ -64,3 +64,26 @@ Then verify the current branch, recent commits, remotes, and working-tree status
 - Open a new PR or update the existing PR for the milestone.
 - Include scope, rationale, and exact validation commands in the PR description.
 - Stop after the PR is ready for review. Do not begin another milestone, merge the PR, or make post-PR changes without a new instruction.
+
+## Lightweight engineering resilience
+
+Before lengthy regression, create recoverable local implementation commits, record
+exact commit/tree identities, verify an appropriately scoped implementation-only Git
+bundle where supported, and retain full validation evidence outside temporary storage.
+Do not push unvalidated work contrary to the authorized delivery sequence. Exclude
+credentials, private operational records and restricted historical source assets from
+public recovery artifacts. Recovery copies require appropriate authorization.
+
+After interruption, distinguish temporary execution-access failure from permanent
+environment loss. Reconnect non-destructively; verify workspace, objects, commit/tree,
+working tree and logs. Determine whether validation completed, remains active or
+terminated. Reuse only complete independently verifiable evidence bound to unchanged
+implementation; partial discovery is never a full pass. Do not duplicate an active
+run. Do not replace environments, reset worktrees or discard commits without authority.
+
+Private Git is not independent backup. Recoverability of private factual publications,
+restricted archives and prepared admission evidence remains an operational risk until
+established; this practice authorizes no new copies or recovery infrastructure project.
+The nested validation deadline remains 3600 seconds. Measure margin; if demonstrated
+to block validation, checkpoint and request the smallest reviewed repair rather than
+skipping tests, increasing timeouts or bypassing publication/readback.

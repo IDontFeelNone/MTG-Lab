@@ -1,0 +1,39 @@
+name: Propose private market watchlist revision
+description: iPhone-accessible proposal; submission is not operating authorization.
+title: "Watchlist revision"
+body:
+  - type: textarea
+    id: subjects
+    attributes:
+      label: Exact Printings (10–25)
+      description: One UUID,finish,language per line. Finishes nonfoil/foil/etched; no names or Oracle IDs.
+      placeholder: "00000000-0000-0000-0000-000000000001,nonfoil,en"
+    validations:
+      required: true
+  - type: input
+    id: absolute_usd
+    attributes:
+      label: Absolute USD threshold
+      value: '1'
+  - type: input
+    id: percentage
+    attributes:
+      label: Percentage threshold
+      value: '10'
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Require both thresholds or either threshold
+      options: [AND, OR]
+  - type: dropdown
+    id: interval
+    attributes:
+      label: Observation interval (days)
+      options: ['1', '2', '3', '4', '5', '6', '7']
+  - type: textarea
+    id: overrides
+    attributes:
+      label: Optional per-subject overrides
+      description: Up to one override per configured UUID/finish/language; absolute USD, percentage and AND/OR.
+# A future approved configuration service constructs identities, timestamps and
+# authorization evidence automatically. No arbitrary reviewer text grants authority.

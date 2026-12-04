@@ -1696,3 +1696,13 @@ merge, auto-merge or subsequent milestone is authorized.
 Future milestone authorized: false
 Future source projection authorized: false
 Future milestone begun: false
+
+## Private market watchlist handoff
+
+The Owner-authorized bounded implementation targets an offline synthetic vertical,
+inactive private-operations templates and preserved historical bindings. Independent
+PM review follows validated draft-PR delivery; no automatic merge or follow-on work.
+Live provider requests, deployment, recurring execution, real notification, spending
+and production operating-policy issuance remain separately gated. Current exact
+commit/tree and validation evidence belong in delivery receipts, not historical
+headings above. See PRIVATE_MARKET_WATCHLIST_MONITOR_V1.md.

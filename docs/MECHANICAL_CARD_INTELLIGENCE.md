@@ -92,3 +92,27 @@ Functional-role classification, structured ability classification, verified rule
 Tests cover production identity/source reconciliation, literal field pointers, face-aware missing values, nonstandard labels, correct denominators, deterministic serialization/replay, source integrity failures, ambiguous/missing mappings, immutable payloads, existing Card Intelligence/two-Card compatibility, and protected-data non-mutation. Complete suite and hosted checks are recorded in the milestone PR. All existing canonical, market, knowledge, historical evidence, schemas, dependencies, workflows, Architecture v12 and approved decisions remain protected.
 
 Stop for Project Manager review of this PR and its evidence. No promotion, provider acquisition, human READY attestation, functional-role milestone, Deck Intelligence, Competitive Intelligence, or follow-on implementation is automatic.
+
+## Continuing direction: reusable and coverage-driven intelligence
+
+Prefer reusable object selection/filtering/counting, mana-symbol counting, quantities,
+choices, conditions, event recognition, triggers, persistent effects, termination
+and effect composition over individually programmed card behaviors. Cards and mechanics
+are demonstrations of shared intelligence. Supporting related families should reduce
+future engineering effort. Deliver meaningful coherent capability between full
+validation cycles when shared computation, evidence and tests justify it; maintain
+bounded independent review and avoid speculative universal parsing.
+
+Coverage must distinguish written recognition, partial/complete mechanical
+interpretation, accepted semantics, conditional reasoning and executable readiness.
+Eventually identify unsupported mechanics, missing primitives/rules evidence and
+which improvements unlock the most coverage, then revisit formerly unsupported
+abilities. Synthetic cases establish no population-wide coverage. No additional real
+Oracle processing or separate coverage infrastructure is authorized.
+
+Composable State-Dependent Mana Intelligence V1 remains a completed assessment,
+awaiting implementation authorization: shared object selection/filtering/counting,
+ordinary-symbol counts, variable quantities and choice-dependent explicitly
+hypothetical evaluation. Preserve its missing-rules prerequisites and independently
+reviewed historical runtime/versioning requirement before changing any 354-file
+binding. The market milestone neither reopens nor implements that assessment.
