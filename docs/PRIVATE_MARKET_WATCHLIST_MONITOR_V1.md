@@ -42,6 +42,9 @@ per configured subject. Defaults are USD 1, 10%, AND. Revisions bind their exact
 parent and automatic creation time. Changed thresholds affect subsequent decisions;
 they never reset historical baselines. Removal preserves prior records. New subjects
 must already be within the applicable policy.
+Acquisition cadence uses elapsed UTC calendar days since the last monitoring run,
+not a global week boundary. A not-due invocation can recover pending delivery but
+performs no new acquisition; configuration revisions do not reset this clock.
 The fixed logical configuration ID is scoped to the single private operating
 destination; the sealed record ID is the exact revision identity. Digests and run
 receipts also bind the finite selected implementation identity (four new modules,

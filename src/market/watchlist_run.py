@@ -1,5 +1,6 @@
 """One offline acquisition-to-readback lifecycle; production invocation fails closed."""
 from copy import deepcopy
+from datetime import timedelta
 import hashlib
 import json
 from pathlib import Path
@@ -132,12 +133,16 @@ class WatchlistMonitor:
             implementation=implementation_identity()
             rid=w.identity('watchlist-run-v1',dict(config=config['record_id'],policy=self.permit.record['record_id'],window=window,implementation=implementation))
             incomplete=any(not previous['complete'] for previous in state['runs'].values())
-            run=state['runs'].setdefault(rid,dict(config=config['record_id'],window=window,observations={},attempts={},receipts=[],complete=False))
-            if run['complete']:
-                self.store.commit(state)
-                return dict(run_id=rid,status='REUSED_COMPLETE_RUN',outbox=deepcopy(state['outbox']),live=False)
             now=w.stamp(clock.now)
             if state['last_run']:w.require(w.time(now)>=w.time(state['last_run']),'TIMESTAMP_ORDER')
+            if rid in state['runs'] and state['runs'][rid]['complete']:
+                self.store.commit(state)
+                return dict(run_id=rid,status='REUSED_COMPLETE_RUN',outbox=deepcopy(state['outbox']),live=False)
+            if state['last_run'] and (today-w.time(state['last_run']).date()).days<c['interval_days']:
+                return dict(status='NO_ACQUISITION_NOT_DUE',config_id=config['record_id'],
+                    next_monitoring_on=(w.time(state['last_run']).date()+timedelta(days=c['interval_days'])).isoformat(),
+                    outbox=deepcopy(state['outbox']),live=False)
+            run=state['runs'].setdefault(rid,dict(config=config['record_id'],window=window,observations={},attempts={},receipts=[],complete=False))
             health=[]
             if incomplete:health.append('INTERRUPTED_RUN_RETAINED_RESULTS_AVAILABLE')
             if state['last_success']:

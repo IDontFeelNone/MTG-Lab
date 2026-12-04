@@ -73,6 +73,29 @@ class Lifecycle(unittest.TestCase):
             parent=f.config['record_id']);f.store.configure(cfg);f.monitor.run()
         self.assertTrue(set(old)<=set(f.store.state()['observations']))
 
+    def test_every_configured_interval_uses_last_monitoring_date(self):
+        for days in range(1,8):
+            with self.subTest(days=days):
+                f=Fixture()
+                try:
+                    cfg=w.configuration(f.subjects,policy_id=f.permit.record['record_id'],now=f.clock.now,
+                        parent=f.config['record_id'],interval_days=days)
+                    f.store.configure(cfg);f.monitor.run();f.next(days=days-1);f.monitor.run()
+                    self.assertEqual(len(f.http.requests),10)
+                    f.next(days=1);self.assertEqual(f.monitor.run()['status'],'SUCCESS')
+                    self.assertEqual(len(f.http.requests),20)
+                finally:f.close()
+
+    def test_week_boundary_and_revision_cannot_bypass_policy_cadence(self):
+        self.f.permit=self.f.boundary.authorize(self.f.subjects,days=30,interval_days=7)
+        cfg=w.configuration(self.f.subjects,policy_id=self.f.permit.record['record_id'],now=self.f.clock.now,
+            parent=self.f.config['record_id'],interval_days=7)
+        self.f.restart();self.f.store.configure(cfg);self.f.monitor.run();self.f.next(days=2)
+        revised=w.configuration(self.f.subjects,policy_id=self.f.permit.record['record_id'],now=self.f.clock.now,
+            parent=cfg['record_id'],interval_days=7,global_thresholds={'absolute_usd':'2','percentage':'20','mode':'OR'})
+        self.f.store.configure(revised);self.f.restart();r=self.f.monitor.run()
+        self.assertEqual(r['status'],'NO_ACQUISITION_NOT_DUE');self.assertEqual(len(self.f.http.requests),10)
+
     def test_no_duplicate_on_same_window_restart_and_retained_success_reuse(self):
         self.f.monitor.run();requests=len(self.f.http.requests);self.f.restart()
         self.assertEqual(self.f.monitor.run()['status'],'REUSED_COMPLETE_RUN')
