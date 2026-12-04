@@ -135,6 +135,7 @@ class Contracts(unittest.TestCase):
             self.assertEqual(b['material'],expected)
         b=w.compare(self.obs(state='NULL_PRICE',offset=2),self.obs(),w.thresholds())
         self.assertEqual(b['state'],'UNAVAILABLE');self.assertIsNone(b['absolute_change'])
+        self.assertEqual(w.compare(self.obs(state='NULL_PRICE'),None,w.thresholds())['state'],'UNAVAILABLE')
 
     def test_incompatible_dimensions_and_time_reversal_refuse(self):
         with self.assertRaises(w.WatchlistError):w.compare(self.obs(offset=-1),self.obs(),w.thresholds())

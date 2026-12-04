@@ -117,6 +117,8 @@ class Lifecycle(unittest.TestCase):
         states=[self.f.store.read(r)['body']['state'] for r in d['observations']]
         self.assertEqual(states.count('RATE_LIMITED'),1);self.assertEqual(states.count('DEFERRED'),9)
         self.assertEqual(d['acquisition_status'],'FAILED')
+        self.assertIn('valid collections 0/10',d['text']);self.assertIn('Evaluated',d['text'])
+        self.assertEqual(d['implementation_id'],implementation_identity())
 
     def test_restricted_response_stops_and_permanent_failure_does_not_retry(self):
         first=sorted(self.f.subjects,key=lambda s:s['subject_id'])[0]

@@ -8,7 +8,7 @@ import sys
 from . import watchlist as w
 from .watchlist_service import (IsolatedMarketBoundary,OperatingPermit,ScryfallWatchlistService,
                                require_permit,live_operation)
-from .watchlist_store import WatchlistStore
+from .watchlist_store import WatchlistStore,implementation_identity
 
 
 def github_request_document(method,recipient,body=None):
@@ -129,7 +129,8 @@ class WatchlistMonitor:
             c=config['body'];clock=self.permit.boundary.clock;started=clock.elapsed
             require_permit(self.permit,config=config)
             today=clock.now.date();window=str(today.toordinal()//c['interval_days'])
-            rid=w.identity('watchlist-run-v1',dict(config=config['record_id'],policy=self.permit.record['record_id'],window=window))
+            implementation=implementation_identity()
+            rid=w.identity('watchlist-run-v1',dict(config=config['record_id'],policy=self.permit.record['record_id'],window=window,implementation=implementation))
             incomplete=any(not previous['complete'] for previous in state['runs'].values())
             run=state['runs'].setdefault(rid,dict(config=config['record_id'],window=window,observations={},attempts={},receipts=[],complete=False))
             if run['complete']:
@@ -182,7 +183,7 @@ class WatchlistMonitor:
                 self.store.commit(state)
             comparisons=[];advance={};text=['MTG Lab — private market watchlist',
                 'Monitoring UTC date: '+now[:10]+' | interval '+str(c['interval_days'])+' day(s)',
-                'Collected '+now+' | '+str(len(run['observations']))+'/'+str(len(c['subjects']))+' subjects',
+                'Evaluated '+now+' | '+str(len(run['observations']))+'/'+str(len(c['subjects']))+' subjects',
                 'Provider price-update time: unknown; retrieval is not a provider update.']
             priced=0;valid=0
             for s in c['subjects']:
@@ -210,16 +211,18 @@ class WatchlistMonitor:
                 text.append(b['projection'].get('source_permalink',b['source_url']))
             health.append('PROVIDER_UPDATE_TIME_UNKNOWN')
             acquisition='SUCCESS' if valid==len(c['subjects']) else 'FAILED' if not valid else 'PARTIAL'
-            text+=['Health: '+', '.join(health),
+            text+=['Acquisition: '+acquisition+' | valid collections '+str(valid)+'/'+str(len(c['subjects']))+' | priced '+str(priced),
+                'Health: '+', '.join(health),
                 'Source: Scryfall. Informational daily reference prices, not offers or purchase advice.',
                 'MTG Lab is not endorsed by Scryfall or Wizards of the Coast. Email arrival is not established by issue readback.']
             body='\n'.join(text);w.require(len(body.encode())<=32768,'DIGEST_BUDGET')
-            digest=w.sealed('watchlist-digest-v1',dict(config_id=config['record_id'],policy_id=c['policy_id'],run_id=rid,
+            digest=w.sealed('watchlist-digest-v1',dict(config_id=config['record_id'],configuration_id=c['configuration_id'],
+                implementation_id=implementation,policy_id=c['policy_id'],run_id=rid,
                 window=window,observations=sorted(run['observations'].values()),comparisons=comparisons,health=health,
                 acquisition_status=acquisition,advance_baselines=advance,text=body,scope='ISOLATED_SYNTHETIC_ONLY'))
             self.store.put(digest)
             state['outbox'].setdefault(digest['record_id'],dict(record_id=digest['record_id'],status='PENDING',attempts=0,receipt=None))
-            receipt=w.sealed('watchlist-run-receipt-v1',dict(run_id=rid,config_id=config['record_id'],policy_id=c['policy_id'],
+            receipt=w.sealed('watchlist-run-receipt-v1',dict(run_id=rid,config_id=config['record_id'],implementation_id=implementation,policy_id=c['policy_id'],
                 collected_at=now,acquisition_status=acquisition,priced_subjects=priced,digest_id=digest['record_id'],health=health,
                 elapsed_seconds=str(clock.elapsed-started),live=False))
             self.store.put(receipt);run['receipts'].append(receipt['record_id']);run['complete']=True

@@ -41,7 +41,12 @@ global absolute USD/percentage thresholds and AND/OR mode, plus at most one over
 per configured subject. Defaults are USD 1, 10%, AND. Revisions bind their exact
 parent and automatic creation time. Changed thresholds affect subsequent decisions;
 they never reset historical baselines. Removal preserves prior records. New subjects
-must already be within the applicable policy. The issue-form proposal asks for UUID,
+must already be within the applicable policy.
+The fixed logical configuration ID is scoped to the single private operating
+destination; the sealed record ID is the exact revision identity. Digests and run
+receipts also bind the finite selected implementation identity (four new modules,
+market initialization/models/Decimal helper and bounded JSON contract).
+The issue-form proposal asks for UUID,
 finish, language and preferences; users do not enter hashes or timestamps. Form text
 is a proposal, not an approved revision or authentication evidence.
 

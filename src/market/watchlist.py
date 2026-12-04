@@ -103,7 +103,8 @@ def configuration(subjects, *, policy_id, now, parent=None, interval_days=1, glo
     require(parent is None or type(parent) is str and re.fullmatch('sha256:[0-9a-f]{64}',parent),'CONFIG_PARENT')
     overrides={} if overrides is None else owned(overrides)
     require(type(overrides) is dict and len(overrides)<=25 and set(overrides)<={s['subject_id'] for s in subjects},'OVERRIDES')
-    result=sealed('watchlist-configuration-v1',dict(subjects=sorted(subjects,key=lambda s:s['subject_id']),
+    result=sealed('watchlist-configuration-v1',dict(configuration_id='owner-private-market-watchlist-v1',
+        subjects=sorted(subjects,key=lambda s:s['subject_id']),
         policy_id=policy_id,source_review_id=SOURCE_REVIEW,created_at=stamp(now),parent=parent,
         interval_days=interval_days,thresholds=thresholds(global_thresholds),
         overrides={k:thresholds(v) for k,v in sorted(overrides.items())},authority='CONFIGURATION_IS_NOT_AUTHORIZATION'))
@@ -151,7 +152,8 @@ def check_observation(value):
 
 def compare(current, baseline, policy):
     current=check_observation(current);policy=thresholds(policy)
-    if baseline is None: return dict(state='INITIAL_BASELINE',reference=None,absolute_change=None,percentage_change=None,material=False)
+    if baseline is None:return dict(state='INITIAL_BASELINE' if current['body']['state']=='PRICED' else 'UNAVAILABLE',
+        reference=None,absolute_change=None,percentage_change=None,material=False)
     baseline=check_observation(baseline);a,b=current['body'],baseline['body']
     require(all(a[k]==b[k] for k in ('subject','currency','price_type','provider_field','source_review_id')),'INCOMPATIBLE_COMPARISON')
     require(time(a['retrieved_at'])>=time(b['retrieved_at']),'TIMESTAMP_ORDER')
