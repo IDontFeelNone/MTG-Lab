@@ -1057,3 +1057,14 @@ merge, auto-merge or subsequent milestone is authorized.
 Future milestone authorized: false
 Future source projection authorized: false
 Future milestone begun: false
+
+## Practical intelligence delivery priority
+
+Private Market Watchlist Monitor V1 establishes the bounded offline software vertical.
+Next operational activation requires separate policy/source/quota/storage/notification
+approval, actual iPhone usability and seven daily cycles; keep existing ChatGPT tasks
+until replacement reliability is demonstrated. Time to practical usefulness joins
+reusable intelligence, independent review and validation cost in future prioritization.
+Composable State-Dependent Mana Intelligence remains assessed, unimplemented and
+subject to its rules-evidence and reproducible predecessor-runtime prerequisites.
+No follow-on work is authorized by this roadmap entry.

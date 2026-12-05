@@ -1,0 +1,49 @@
+# INACTIVE TEMPLATE: do not install or activate without separate Owner approval.
+# Proposed schedule, deliberately not installed: cron '17 7 * * *' (best effort).
+name: Private market watchlist (disabled)
+on:
+  workflow_dispatch:
+    inputs:
+      implementation_commit:
+        description: Separately reviewed exact validated public implementation commit
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: private-market-watchlist
+  cancel-in-progress: false
+jobs:
+  monitor:
+    if: ${{ false }} # Hard disabled; a dispatch or variable cannot grant authority.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15 # Includes setup; operational calculation ceiling remains 600s.
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: operations
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: IDontFeelNone/MTG-Lab
+          ref: ${{ inputs.implementation_commit }}
+          path: implementation
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Refuse activation until reviewed production policy integration exists
+        working-directory: implementation
+        env:
+          PYTHONPATH: src
+        run: python -m market.watchlist_run
+# Future approved deployment must verify exact code SHA, private destination,
+# source/policy identity, quota and scope before credentials or provider calls.
+# Persist sanitized records and pending outbox to private Git BEFORE delivery;
+# publication/readback receipts and material baseline commits follow delivery.
+# Only scoped ephemeral GITHUB_TOKEN may be used. Never put private data in the
+# public implementation repository or public artifacts. No paid overage allowed.
+# GitHub email delivery, outage reporting and seven real cycles need verification.
+# Revocation: disable the deployed workflow AND revoke the reviewed policy.

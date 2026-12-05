@@ -1,0 +1,156 @@
+"""Bounded immutable records and atomic operational heads, separate from canonical."""
+from contextlib import contextmanager
+from copy import deepcopy
+import fcntl
+import json
+import os
+from pathlib import Path
+import hashlib
+
+from . import watchlist as w
+from .watchlist_service import require_permit
+
+STATE_BYTES=1048576
+MAX_RECORDS=4096
+
+
+def implementation_identity():
+    """Finite release inventory, not an authority or a historical hash bypass."""
+    root=Path(__file__).resolve().parents[1]
+    names=('market/watchlist.py','market/watchlist_service.py','market/watchlist_store.py',
+        'market/watchlist_run.py','market/models.py','market/intelligence.py',
+        'market/__init__.py','card_rules_pilot/contract.py')
+    return w.identity('watchlist-implementation-v1',{
+        name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in names})
+
+
+class WatchlistStore:
+    def __init__(self,permit):
+        require_permit(permit)
+        self.permit=permit;self.root=permit.boundary.root/'operations'
+        w.require(not self.root.is_symlink() and not (self.root/'records').is_symlink(),'STORE_PATH')
+        self.root.mkdir(exist_ok=True);(self.root/'records').mkdir(exist_ok=True)
+
+    def guard(self):
+        require_permit(self.permit)
+        w.require(self.root==self.permit.boundary.root/'operations','STORE_PATH')
+        w.require(not any(p.is_symlink() for p in (self.root,self.root/'records',self.root/'state.json',self.root/'run.lock')),'STORE_PATH')
+    @contextmanager
+    def locked(self):
+        self.guard()
+        with (self.root/'run.lock').open('a+b') as stream:
+            try:fcntl.flock(stream,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError:raise w.WatchlistError('RUN_ALREADY_ACTIVE') from None
+            try:yield
+            finally:fcntl.flock(stream,fcntl.LOCK_UN)
+
+    def state(self):
+        self.guard();p=self.root/'state.json'
+        if not p.exists():return dict(version=w.VERSION,configs=[],observations=[],previous={},material={},runs={},outbox={},attempts={},acquisition_restriction=None,last_request=None,last_run=None,last_success=None)
+        value=w.verify(self._read(p,STATE_BYTES),'market-operational-head-v1')['body']
+        w.require(set(value)=={'version','configs','observations','previous','material','runs','outbox','attempts','acquisition_restriction','last_request','last_run','last_success'} and value['version']==w.VERSION,'STATE_SHAPE')
+        w.require(len(value['observations'])<=2048 and len(value['configs'])<=128 and len(value['runs'])<=64 and len(value['outbox'])<=128,'STORE_BUDGET')
+        for key in ('configs','observations'):
+            for rid in value[key]:self.read(rid)
+        for rid in (*value['previous'].values(),*value['material'].values()):
+            w.require(rid in value['observations'],'BASELINE_NOT_RETAINED');w.check_observation(self.read(rid))
+        confirmed={}
+        for did,entry in value['outbox'].items():
+            digest=self.read(entry['record_id']);w.require(did==digest['record_id'],'OUTBOX_INTEGRITY')
+            if entry['status']=='DELIVERED':
+                receipt=w.verify(self.read(entry['receipt']),'watchlist-delivery-receipt-v1')['body']
+                w.require(receipt['digest_id']==did and receipt['status']=='ISSUE_READBACK_CONFIRMED','DELIVERY_RECEIPT_DRIFT')
+                for sid,rid in digest['body']['advance_baselines'].items():
+                    obs=w.check_observation(self.read(rid))['body']
+                    w.require(obs['subject']['subject_id']==sid and obs['state']=='PRICED','BASELINE_INTEGRITY')
+                    if sid not in confirmed or obs['retrieved_at']>=self.read(confirmed[sid])['body']['retrieved_at']:
+                        confirmed[sid]=rid
+        w.require(value['material']==confirmed,'UNCONFIRMED_MATERIAL_BASELINE')
+        return value
+
+    def _read(self,p,limit):
+        w.require(p.is_file() and not p.is_symlink() and p.stat().st_size<=limit,'STORE_INTEGRITY')
+        try:
+            raw=p.read_bytes();value=json.loads(raw)
+            w.require(raw==w.documents.owned(value,limit=limit),'STORE_INTEGRITY')
+            return value
+        except (ValueError,UnicodeError,RecursionError):raise w.WatchlistError('STORE_INTEGRITY') from None
+
+    def read(self,rid):
+        w.require(type(rid) is str and __import__('re').fullmatch('sha256:[0-9a-f]{64}',rid),'RECORD_ID')
+        return w.verify(self._read(self.root/'records'/(rid[7:]+'.json'),131072))
+
+    def put(self,record):
+        self.guard();r=w.verify(record)
+        w.require(r['kind'] in ('provider-market-observation-v1','watchlist-configuration-v1',
+            'watchlist-digest-v1','watchlist-run-receipt-v1','watchlist-delivery-receipt-v1'),'RECORD_KIND')
+        if r['kind']=='provider-market-observation-v1':
+            b=w.check_observation(r)['body'];policy=require_permit(self.permit)
+            w.require(b['policy_id']==self.permit.record['record_id'] and b['subject']['subject_id'] in policy['subject_ids'],'OUT_OF_POLICY')
+        if r['kind']=='watchlist-configuration-v1':require_permit(self.permit,config=w.check_config(r))
+        path=self.root/'records'/(r['record_id'][7:]+'.json');raw=w.documents.owned(r,limit=131072)
+        w.require(not path.is_symlink(),'STORE_PATH')
+        if path.exists():w.require(path.read_bytes()==raw,'IMMUTABLE_CONFLICT');return r['record_id']
+        w.require(sum(1 for _ in (self.root/'records').iterdir())<MAX_RECORDS,'STORE_BUDGET')
+        temporary=path.with_suffix('.next');w.require(not temporary.is_symlink(),'STORE_PATH')
+        try:
+            with temporary.open('wb') as stream:stream.write(raw);stream.flush();os.fsync(stream.fileno())
+            try:os.link(temporary,path)
+            except FileExistsError:w.require(path.read_bytes()==raw,'IMMUTABLE_CONFLICT')
+            fd=os.open(path.parent,os.O_RDONLY)
+            try:os.fsync(fd)
+            finally:os.close(fd)
+        finally:
+            if temporary.exists():temporary.unlink()
+        return r['record_id']
+
+    def commit(self,state):
+        self.guard()
+        raw=w.documents.owned(w.sealed('market-operational-head-v1',state),limit=STATE_BYTES)
+        path=self.root/'state.json';temporary=self.root/'state.next'
+        w.require(not temporary.is_symlink(),'STORE_PATH')
+        try:
+            with temporary.open('wb') as stream:stream.write(raw);stream.flush();os.fsync(stream.fileno())
+            self.guard();os.replace(temporary,path)
+            fd=os.open(self.root,os.O_RDONLY)
+            try:os.fsync(fd)
+            finally:os.close(fd)
+        finally:
+            if temporary.exists():temporary.unlink()
+
+    def configure(self,config):
+        require_permit(self.permit,config=config)
+        with self.locked():
+            state=self.state();r=w.check_config(config)
+            w.require(w.time(r['body']['created_at'])<=self.permit.boundary.clock.now,'FUTURE_CONFIGURATION')
+            w.require(r['body']['parent']==(state['configs'][-1] if state['configs'] else None),'CONFIG_PARENT')
+            w.require(not state['configs'] or w.time(r['body']['created_at'])>=w.time(self.read(state['configs'][-1])['body']['created_at']),'TIMESTAMP_ORDER')
+            self.put(r);state['configs'].append(r['record_id']);self.commit(state)
+        return r['record_id']
+
+    def export(self):
+        """Canonical allowlisted synthetic recovery envelope; no filesystem crawl."""
+        self.guard()
+        with self.locked():
+            state=self.state()
+            ids=set(state['configs'])|set(state['observations'])
+            for run in state['runs'].values():
+                ids.update(run.get('receipts',[]))
+            for entry in state['outbox'].values():
+                ids.add(entry['record_id'])
+                if entry.get('receipt'):ids.add(entry['receipt'])
+            value=w.sealed('watchlist-synthetic-recovery-v1',dict(implementation=implementation_identity(),
+                policy_id=self.permit.record['record_id'],state=state,records=[self.read(r) for r in sorted(ids)],
+                scope='ISOLATED_MARKET_RECORDS_ONLY_NO_CREDENTIALS_OR_CANONICAL_ASSETS'))
+            w.documents.owned(value,limit=1048576)
+            return deepcopy(value)
+
+    def restore(self,archive):
+        self.guard();r=w.verify(archive,'watchlist-synthetic-recovery-v1');b=r['body']
+        w.require(b['policy_id']==self.permit.record['record_id'],'RECOVERY_POLICY')
+        w.require(b['implementation']==implementation_identity(),'RECOVERY_IMPLEMENTATION')
+        with self.locked():
+            w.require(not (self.root/'state.json').exists(),'RESTORE_REQUIRES_EMPTY_STORE')
+            w.require(len(b['records'])<=MAX_RECORDS,'STORE_BUDGET')
+            for record in b['records']:self.put(record)
+            self.commit(b['state']);self.state()

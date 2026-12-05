@@ -12,12 +12,13 @@ from card_intelligence import candidate_snapshot_v3 as api
 from card_intelligence.rules_reasoning import load_rules_reasoner,CONTEXT_ID
 from card_rules_pilot.behavior_context import CONTEXT_REFERENCES
 import candidate_mana_choices_preservation as guard
+from watchlist_preservation import preceding_bytes as watchlist_predecessor
 
 
 class ChoicePreservationTests(unittest.TestCase):
     def test_all_five_native_bindings_and_pinned_historical_evidence(self):
         d=guard.ledger()
-        for name,pin in d['unchanged'].items():self.assertEqual(guard.pin((guard.ROOT/name).read_bytes()),pin,name)
+        for name,pin in d['unchanged'].items():self.assertEqual(guard.pin(watchlist_predecessor(name,(guard.ROOT/name).read_bytes())),pin,name)
         self.assertEqual(len(engine_binding()),12);self.assertEqual(len(tap._CODE),8)
         self.assertEqual(len(abilities._CODE),9);self.assertEqual(len(evidence.dependency_inventory()),350)
         self.assertEqual(len(previous.dependency_inventory()),352)
@@ -29,7 +30,7 @@ class ChoicePreservationTests(unittest.TestCase):
 
     def test_exact_replacements_reconstruct_without_historical_rebaseline(self):
         for name,row in guard.ledger()['replacements'].items():
-            raw=(guard.ROOT/name).read_bytes();self.assertEqual(guard.pin(raw),row['new'])
+            raw=watchlist_predecessor(name,(guard.ROOT/name).read_bytes());self.assertEqual(guard.pin(raw),row['new'])
             old=guard.preceding_bytes(name,raw);self.assertEqual(guard.pin(old),row['old'])
             self.assertEqual(guard.preceding_bytes(name,old),old)
             for bad in (raw+b'future',raw[:-1],b'X'+raw[1:],bytearray(raw),None):

@@ -3,6 +3,7 @@ import ast
 from copy import deepcopy
 import tempfile
 import unittest
+from watchlist_preservation import preceding_bytes as watchlist_predecessor
 from pathlib import Path
 from unittest.mock import patch
 
@@ -16,7 +17,7 @@ from candidate_mana_choices_preservation import preceding_bytes as choice_predec
 class GenericManaPreservationTests(unittest.TestCase):
     def test_four_inventories_and_all_pinned_predecessor_files_unchanged(self):
         d=guard.ledger()
-        for name,pin in d['unchanged'].items():self.assertEqual(guard.pin((guard.ROOT/name).read_bytes()),pin,name)
+        for name,pin in d['unchanged'].items():self.assertEqual(guard.pin(watchlist_predecessor(name,(guard.ROOT/name).read_bytes())),pin,name)
         self.assertEqual(len(engine_binding()),12);self.assertEqual(len(tap._CODE),8)
         self.assertEqual(len(abilities._CODE),9);self.assertEqual(len(evidence.dependency_inventory()),350)
         self.assertEqual(tap._code_identity(),d['mana_implementation_id'])

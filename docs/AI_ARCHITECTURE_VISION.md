@@ -70,3 +70,31 @@ Rather than asking, "Does this store more data?", ask:
 MTG Lab exists to transform structured collectible data into actionable intelligence.
 
 Every repository, dataset, analytical model, simulation, API, and AI capability should contribute toward that objective.
+
+## Continuous mechanical learning and independence
+
+The target combines AI hypotheses and unfamiliar-concept reasoning, persistent
+structured mechanical knowledge, Rules Intelligence for dependencies/exceptions,
+deterministic supported computation, Research Intelligence for counterexamples and
+opportunities, and governance for accepted knowledge and permitted operations. AI
+should propose interpretations developers have not individually programmed; proposals
+must remain distinct from independently supported and accepted semantics. Deterministic
+execution requires supported, verified, appropriately authorized behavior.
+
+Category A expansion means newly released cards using existing capabilities should
+be interpreted without source changes or Codex intervention. Category B means new
+mechanics composed of existing computational capabilities should eventually be
+proposed, researched, verified and integrated as versioned structured knowledge where
+technically appropriate. Category C identifies fundamentally missing computation,
+explains why existing primitives cannot express it and produces evidence-backed
+engineering recommendations; separately authorized engineering may add that capability.
+Not every future mechanic is representable without code changes. These categories
+authorize neither self-modification nor automatic acceptance of AI conclusions.
+
+Ultimately discover releases, new mechanics and official rules updates automatically;
+compare versioned rules, preserve historical definitions/applicable rules, identify
+exceptions/dependencies, verify evidence, test interactions and reassess affected
+historical cards. A newly introduced mechanic should trigger independent investigation
+rather than automatically require a developer-written subsystem. No AI integration,
+autonomous-learning infrastructure or unrestricted definition language is implemented
+by the market-watchlist milestone. See VISION for product success criteria.
