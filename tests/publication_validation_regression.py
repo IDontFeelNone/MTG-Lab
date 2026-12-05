@@ -17,7 +17,11 @@ import unittest
 
 from catalog_admission_helpers import prepare_reference_rehearsal, RECOMMENDED_DIGEST
 from production_evidence.automatic_updates import (
-    AutomaticCanonicalUpdate, GitHubPersistence, IsolatedAdmissionTestBoundary, digest,
+    AutomaticCanonicalUpdate, IsolatedAdmissionTestBoundary, digest,
+)
+from production_evidence.admission_validation_v2 import (
+    IsolatedRegressionPersistenceV2, ADMISSION_VALIDATION_TIMEOUT_SECONDS,
+    POLICY_VERSION, implementation_identity,
 )
 from test_automatic_update_publication import FictionalGitHubTransport
 
@@ -131,7 +135,7 @@ class ExpandedPublicationValidationRegression(unittest.TestCase):
         transport = FictionalGitHubTransport(self)
         # No validation replacement: this calls the publication helper, real
         # writer-output integrity checks and its complete unittest subprocess.
-        result = GitHubPersistence(transport).publish_admission(
+        result = IsolatedRegressionPersistenceV2(transport).publish_admission(
             engine, plan, self.base, decision, repository="IDontFeelNone/MTG-Lab")
         publication_finished = time.monotonic()
         if result["status"] != "published":
@@ -152,6 +156,9 @@ class ExpandedPublicationValidationRegression(unittest.TestCase):
         completed = time.monotonic()
         print(json.dumps({"simulated_platform_only": True, "actual_writer_card_count": 654,
             "validation": result["validation"], "nested_discovery": nested,
+            "validation_budget": {"policy": POLICY_VERSION, "implementation_id": implementation_identity(),
+                "deadline_seconds": ADMISSION_VALIDATION_TIMEOUT_SECONDS,
+                "remaining_seconds": ADMISSION_VALIDATION_TIMEOUT_SECONDS - nested["elapsed_seconds"]},
             "timings_seconds": {"preparation": prepared - started,
                 "publication_integration": publication_finished - prepared,
                 "total_integration": completed - started},

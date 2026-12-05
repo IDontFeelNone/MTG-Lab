@@ -222,3 +222,69 @@ Finite pinned test/document successors reconstruct predecessor bytes; old ledger
 are not rebaselined. Prepared real factual admission evidence is unchanged. Its
 future executability still requires live input/pre-state/authenticated authority
 verification; actual admission remains HOLD. Authentication remains deferred.
+
+## Bounded disposable validation budget V2
+
+The runtime-budget continuation adds `production_evidence/admission_validation_v2.py`.
+`IsolatedRegressionPersistenceV2` inherits the native publication, inventory, live
+boundary, local bare-remote and independent readback checks. Its only validation
+change is a fixed 7,200-second discovery allowance. A native isolated-test boundary
+and isolated decision are mandatory; production admission is refused by this
+successor. It has no caller timeout, environment override or scheduling switch.
+The original `automatic_updates.py` and its 3,600-second production/publication
+helper remain byte-identical. Only the explicit disposable publication regression
+selects V2. No network/Git deadline or workflow requirement changes.
+
+The copied discovery helper is deliberately small: tests compare its complete AST
+with the predecessor helper, while separately checking the different fixed module
+constants. This preserves all six predecessor inventories and avoids changing
+historical interpretation identities for a test-budget adjustment. The new policy
+is `isolated-admission-validation-budget-v2`; its implementation identity commits
+to both the predecessor publisher and the additive budget module. It grants no
+admission authority. The complete suite still runs, and timeout, failure, zero
+count or missing final success still block publication. Partial timeout output is
+not a completed validation result. Improving timeout-log retention is deferred;
+the existing helper buffers output and writes its diagnostic log after completion.
+
+Reproduce the original runtime without rewriting its identities:
+
+```sh
+git worktree add --detach ../mtg-lab-watchlist-predecessor cf25c7180de90dfe1930b76b9a3587a82a65314c
+cd ../mtg-lab-watchlist-predecessor
+PYTHONPATH=src:tests PYTHONDONTWRITEBYTECODE=1 python -m unittest \
+  test_market_watchlist_preservation.WatchlistPreservation.test_all_six_bindings_exact_native_identities_and_bytes \
+  test_candidate_mana_choices_preservation.ChoicePreservationTests.test_original_golden_mana_and_segmentation_replay_interfaces \
+  test_private_factual_candidate.PrivateFactualCandidateAdversarialTests.test_replay_freshly_revalidates_live_source_and_authority \
+  test_candidate_snapshot_v2.NativeGenericSnapshotTests.test_fresh_replay_and_original_archive_independence \
+  test_candidate_snapshot_v3.NativeChoiceSnapshotTests.test_fresh_replay_restart_and_original_source_not_needed -v
+```
+
+The original tree is `dd5d4b39b2418b160492049f205783424b520843`.
+The recorded environment and actual pre-edit replay result are retained in
+`tests/fixtures/validation_budget_v2/predecessor-runtime.json`. These are original
+synthetic fixtures and live isolated capabilities, not serialized production
+approvals. Reproduction needs the exact Git runtime, its tracked fixtures and
+review packages, Python and the recorded dependency versions; possessing a commit
+alone is insufficient. The same original interfaces remain usable in the new tree
+because all selected predecessor production bytes remain unchanged. No historical
+ledger, manifest or report is rebaselined.
+
+The existing `python-validation.yml` continues full outer discovery followed by
+real disposable writer expansion, full nested discovery, publication and readback.
+It has no shorter explicit job/step timeout for these gates. GitHub's documented
+hosted-job limit is six hours ([Actions limits](https://docs.github.com/en/actions/reference/limits),
+reviewed 2026-12-05). The prior 4,598.512-second outer run plus the 7,200-second
+nested maximum totals 11,798.512 seconds before setup/publication overhead; this
+is compatible with that ceiling, not a guarantee about future runtimes. The prior
+outer pass does not validate this changed tree. New complete local and hosted
+validation remain required. A larger allowance is not a performance improvement.
+
+Future candidate **Evidence Verification Performance and Dependency Precision**
+retains the measured repeated source-record validation concern. It requires separate
+authorization, fresh verification and a reviewed historical runtime strategy;
+`repository/cards.py` and production verification are not optimized here.
+F-005–F-008 remain with the separately proposed Market Intelligence Integrity V1.
+This monitor rejects incompatible dimensions, preserves actual reference dates and
+avoids the affected legacy analytics paths. F-007 remains explicit: retrieval time
+does not establish knowledge availability or look-ahead-safe backtests. The
+malformed-Unicode recognizer robustness finding remains independently open.
