@@ -1,0 +1,225 @@
+{
+  "additions": {
+    "tests/test_market_watchlist_storage_integrity.py": {
+      "bytes": 8975,
+      "sha256": "c93ef6e21f7cdad56a1df11d893089a38e82f8a26ed373c62a7ed31847e75e05"
+    }
+  },
+  "base": "348e86cb2a65d980f72db4b6b25ce88f219d904c",
+  "historical_ledgers": {
+    "tests/fixtures/candidate_abilities_v1/successors.json": {
+      "bytes": 48287,
+      "sha256": "60d6111c03182098e386a3aa6ff7f12dffb3424dd0bc1a70abbd74b6c3ed4c38"
+    },
+    "tests/fixtures/candidate_mana_choices_v1/successors.json": {
+      "bytes": 169157,
+      "sha256": "19dacecb928dd16a0362cc1b1801036fe6ff7007de400deaa7d36d2f690772cb"
+    },
+    "tests/fixtures/candidate_mana_costs_v1/successors.json": {
+      "bytes": 96135,
+      "sha256": "461fa2d52f3ee80ac1d58a992816f0e73316bcc504aa7caf4fbd5f923de3170d"
+    },
+    "tests/fixtures/candidate_mana_v1/successors.json": {
+      "bytes": 84924,
+      "sha256": "96035ea5bab59fdc36d9b1d1a329e7c665ba9f63457ed7f13f42cdef39c24760"
+    },
+    "tests/fixtures/canonical_import_recovery/source-successors.json": {
+      "bytes": 9622,
+      "sha256": "2e1b9bafbad0e9976437d42358720ccff11d78225e9d43865fb9c57f1ef07e1f"
+    },
+    "tests/fixtures/ci_workflow_v1/successors.json": {
+      "bytes": 24927,
+      "sha256": "b5a31080d71a874532f11383b6b9c06af40168996106a786941dedfa08698af9"
+    },
+    "tests/fixtures/collection_deck_analysis_v1/successors.json": {
+      "bytes": 5146,
+      "sha256": "3949aebfe05012cc01415b79c9fc65295862cf8e8f67cffd55b7bdb9480151b9"
+    },
+    "tests/fixtures/documentation_continuity_v1/successors.json": {
+      "bytes": 18554,
+      "sha256": "1028116c72b31751ac6e4aba4d5ae4fe477d43264b928225603f332fb0985057"
+    },
+    "tests/fixtures/draw_access_v1/successors.json": {
+      "bytes": 2652,
+      "sha256": "b9805847403bd97cd42a081123cc59032e5c516c2ffe62526ef640912a16ec16"
+    },
+    "tests/fixtures/draw_failure_v1/source-successors.json": {
+      "bytes": 8688,
+      "sha256": "890f626d95ae8f02534a28181a26b39d9254bcc036033de22f2a207904e52f70"
+    },
+    "tests/fixtures/factual_admission_v1/successors.json": {
+      "bytes": 14795,
+      "sha256": "92531fff5c1544406fc08061116985f5f78d6bff28b0794d4bfaeb882b521291"
+    },
+    "tests/fixtures/factual_limited_retention_v1/successors.json": {
+      "bytes": 16722,
+      "sha256": "a4480afaaf3ae033c1c1ffc36e7d98dab6d2b4686042458c2214c58d44847be6"
+    },
+    "tests/fixtures/gameplay_session_v0/source-successors.json": {
+      "bytes": 1136,
+      "sha256": "782629828b7823369c358b01df1ee88e3ef3090661232d9f92c783ce618867e4"
+    },
+    "tests/fixtures/local_workbench_v1/successors.json": {
+      "bytes": 1617,
+      "sha256": "7c83b47659a33b09baacd0434ff81806b9dd3e7a3a087c460b66b6dde6ab1515"
+    },
+    "tests/fixtures/mana_window_v1/source-successors.json": {
+      "bytes": 1005,
+      "sha256": "814944bb1c293b68be71b16a322bca4de3fd906d1ce331cf9aeb2e144dfdf4c0"
+    },
+    "tests/fixtures/market_watchlist_v1/successors.json": {
+      "bytes": 137904,
+      "sha256": "40d7c14f188823690074f27b65d7c786fd61dd44485476d27d6f6521bc0180a9"
+    },
+    "tests/fixtures/mtgjson_evidence_v1/successors.json": {
+      "bytes": 16018,
+      "sha256": "2b1998ce0c33618be1ffbfb1c02095560848eeb51be61a769705eed468e4255b"
+    },
+    "tests/fixtures/pack_simulation_v01/source-successors.json": {
+      "bytes": 14344,
+      "sha256": "533f451c131df9e5268a2459cc47ce8105c9c92b69c95e28a5316f9c490471de"
+    },
+    "tests/fixtures/pack_simulation_v02/source-successors.json": {
+      "bytes": 21270,
+      "sha256": "9d8640d524f84dea3da63aa12e3e9d1b27cd3b7da66d27f0c622bc9b2df9ff12"
+    },
+    "tests/fixtures/pack_target_odds_v1/successors.json": {
+      "bytes": 4940,
+      "sha256": "c195d944bb7fa672207d476de919da721ec30ca901e896adcc0ca4269a0de946"
+    },
+    "tests/fixtures/portable_research_v1/successors.json": {
+      "bytes": 2469,
+      "sha256": "c7aba41b404be611cc955fa83eed41d3971d2b08e2f6a280762e2c6b338583ed"
+    },
+    "tests/fixtures/private_activation_v1/successors.json": {
+      "bytes": 4186,
+      "sha256": "d1cb7baf0baecf0150ca2d79c8f816213434e503a2dcb530bdb51b3ccb72d0d4"
+    },
+    "tests/fixtures/private_factual_candidate_v1/successors.json": {
+      "bytes": 94390,
+      "sha256": "264185bf93e77be7867abb60cdcc575529d2af511be80c34ae4da4340a5280c1"
+    },
+    "tests/fixtures/private_mtgjson_v1/successors.json": {
+      "bytes": 7692,
+      "sha256": "9c7db032d239568fecd7e322a7239ffdec8299fa0c3fbfefbf832ec5a2e74f1c"
+    },
+    "tests/fixtures/release_reconciliation_v1/successors.json": {
+      "bytes": 3202,
+      "sha256": "602ab5215846e6047fbfcd7a3e98488047b8a6baf648ddb70f8891bbb7a5fb1d"
+    },
+    "tests/fixtures/resource_assignment_v1/successors.json": {
+      "bytes": 2296,
+      "sha256": "0f5b49fb78d2798749c31cd4acbd73896eb430b246a58523c98a45597a1ca726"
+    },
+    "tests/fixtures/rules_composition_v1/successors.json": {
+      "bytes": 3629,
+      "sha256": "0ebfef3ae46739a4e261daa71d350c2fd60c40fc5827c11ca8ac4cdba39dc49e"
+    },
+    "tests/fixtures/rules_reasoning_v1/successors.json": {
+      "bytes": 3056,
+      "sha256": "747750e5698fd6efda6cd44459135458dcae0238aea1e8cae611af3bea1fc25d"
+    },
+    "tests/fixtures/semantic_closure_v1/source-successors.json": {
+      "bytes": 2974,
+      "sha256": "c83b4b5ef48eb775eb0edeb66fa3ccee320aebf269d2f4535c5db7f496f6aa69"
+    },
+    "tests/fixtures/set_preparation_v1/successors.json": {
+      "bytes": 870,
+      "sha256": "41c0375340930dbc0fdd95165a264171b7c187d0658d0f2735d2e03faf6b1126"
+    },
+    "tests/fixtures/stack_abilities_v1/source-successors.json": {
+      "bytes": 20958,
+      "sha256": "5ede86c6667625ee44cbbe4cb7eb14f11aaaff0334746211229832f7e59fb5f9"
+    },
+    "tests/fixtures/standard_envelope_v1/successors.json": {
+      "bytes": 12828,
+      "sha256": "85771bd4e31de0e6ecba8315ca24dae910ca38f8d4588970c64df09ff8cfaa14"
+    },
+    "tests/fixtures/supplied_deck_consistency_v1/successors.json": {
+      "bytes": 1995,
+      "sha256": "0703ef4afbc95d0ac0877807236e967a1b4e54c374fd7ed2cc768ef96004d019"
+    },
+    "tests/fixtures/turn_lifecycle_v1/source-successors.json": {
+      "bytes": 14939,
+      "sha256": "52316bf9c54ebf5b7202ac7fc6e5dcaed3a9130f6562ae3fc4332f0c022fa516"
+    },
+    "tests/fixtures/turn_structure_v2/source-successors.json": {
+      "bytes": 16361,
+      "sha256": "0374d89b29489db3806b0ad6fcc5861e37d720837f4e4a3ecaaf08034f8618e3"
+    },
+    "tests/fixtures/validation_budget_v2/successors.json": {
+      "bytes": 92470,
+      "sha256": "a8bebf8d9097240c6aa0eccfdca37657989df984114bf0cb92d1796c605b02a3"
+    }
+  },
+  "new_implementation": "sha256:69af179db28ed7591595097bd552e360bbf451310d4839ccda6c285fe4384030",
+  "old_implementation": "sha256:9817d64ef14fdc84260741ec38a1eebf146a1299c4ab2b7d9598d18cd1a728de",
+  "purpose": "EXACT_REVIEWED_STORAGE_SUCCESSOR_TEST_ONLY_NO_RUNTIME_AUTHORITY",
+  "replacements": {
+    "docs/PRIVATE_MARKET_WATCHLIST_MONITOR_V1.md": {
+      "edit": {
+        "end": 21644,
+        "new_sha256": "cb6748a5772a16c2876c43914dabe4509afdb6fc480968faac1c7ffc56fa38b6",
+        "old": "",
+        "start": 19842
+      },
+      "new": {
+        "bytes": 21644,
+        "sha256": "a248c74c0257377d3dd02c96f57f3959c22acb9c7e11dcbf9b1fe62265dd339f"
+      },
+      "old": {
+        "bytes": 19842,
+        "sha256": "a34273a7fab5a24f899fbd70f6833e64c500c107e87a1965e1eab9fda96a1eae"
+      }
+    },
+    "src/market/watchlist_store.py": {
+      "edit": {
+        "end": 9076,
+        "new_sha256": "9ecf0fe9ec221b911568b1cf793c6d06c38ded28089eacf285e61bf13054fcd5",
+        "old": "w.require(set(value)=={'version','configs','observations','previous','material','runs','outbox','attempts','acquisition_restriction','last_request','last_run','last_success'} and value['version']==w.VERSION,'STATE_SHAPE')\n        w.require(len(value['observations'])<=2048 and len(value['configs'])<=128 and len(value['runs'])<=64 and len(value['outbox'])<=128,'STORE_BUDGET')\n        for key in ('configs','observations'):\n            for rid in value[key]:self.read(rid)\n        for rid in (*value['previous'].values(),*value['material'].values()):\n            w.require(rid in value['observations'],'BASELINE_NOT_RETAINED');w.check_observation(self.read(rid))\n        confirmed={}\n        for did,entry in value['outbox'].items():\n            digest=self.read(entry['record_id']);w.require(did==digest['record_id'],'OUTBOX_INTEGRITY')\n            if entry['status']=='DELIVERED':\n                receipt=w.verify(self.read(entry['receipt']),'watchlist-delivery-receipt-v1')['body']\n                w.require(receipt['digest_id']==did and receipt['status']=='ISSUE_READBACK_CONFIRMED','DELIVERY_RECEIPT_DRIFT')\n                for sid,rid in digest['body']['advance_baselines'].items():\n                    obs=w.check_observation(self.read(rid))['body']\n                    w.require(obs['subject']['subject_id']==sid and obs['state']=='PRICED','BASELINE_INTEGRITY')\n                    if sid not in confirmed or obs['retrieved_at']>=self.read(confirmed[sid])['body']['retrieved_at']:\n                        confirmed[sid]=rid\n        w.require(value['material']==confirmed,'UNCONFIRMED_MATERIAL_BASELINE')\n        return value\n\n    def _read(self,p,limit):\n        w.require(p.is_file() and not p.is_symlink() and p.stat().st_size<=limit,'STORE_INTEGRITY')\n        try:\n            raw=p.read_bytes();value=json.loads(raw)\n            w.require(raw==w.documents.owned(value,limit=limit),'STORE_INTEGRITY')\n            return value\n        except (ValueError,UnicodeError,RecursionError):raise w.WatchlistError('STORE_INTEGRITY') from None\n\n    def read(self,rid):\n        w.require(type(rid) is str and __import__('re').fullmatch('sha256:[0-9a-f]{64}',rid),'RECORD_ID')\n        return w.verify(self._read(self.root/'records'/(rid[7:]+'.json'),131072))\n\n    def put(self,record):\n        self.guard();r=w.verify(record)\n        w.require(r['kind'] in ('provider-market-observation-v1','watchlist-configuration-v1',\n            'watchlist-digest-v1','watchlist-run-receipt-v1','watchlist-delivery-receipt-v1'),'RECORD_KIND')\n        if r['kind']=='provider-market-observation-v1':\n            b=w.check_observation(r)['body'];policy=require_permit(self.permit)\n            w.require(b['policy_id']==self.permit.record['record_id'] and b['subject']['subject_id'] in policy['subject_ids'],'OUT_OF_POLICY')\n        if r['kind']=='watchlist-configuration-v1':require_permit(self.permit,config=w.check_config(r))\n        path=self.root/'records'/(r['record_id'][7:]+'.json');raw=w.documents.owned(r,limit=131072)\n        w.require(not path.is_symlink(),'STORE_PATH')\n        if path.exists():w.require(path.read_bytes()==raw,'IMMUTABLE_CONFLICT');return r['record_id']\n        w.require(sum(1 for _ in (self.root/'records').iterdir())<MAX_RECORDS,'STORE_BUDGET')\n        temporary=path.with_suffix('.next');w.require(not temporary.is_symlink(),'STORE_PATH')\n        try:\n            with temporary.open('wb') as stream:stream.write(raw);stream.flush();os.fsync(stream.fileno())\n            try:os.link(temporary,path)\n            except FileExistsError:w.require(path.read_bytes()==raw,'IMMUTABLE_CONFLICT')\n            fd=os.open(path.parent,os.O_RDONLY)\n            try:os.fsync(fd)\n            finally:os.close(fd)\n        finally:\n            if temporary.exists():temporary.unlink()\n        return r['record_id']\n\n    def commit(self,state):\n        self.guard()\n        raw=w.documents.owned(w.sealed('market-operational-head-v1',state),limit=STATE_BYTES)\n        path=self.root/'state.json';temporary=self.root/'state.next'\n        w.require(not temporary.is_symlink(),'STORE_PATH')\n        try:\n            with temporary.open('wb') as stream:stream.write(raw);stream.flush();os.fsync(stream.fileno())\n            self.guard();os.replace(temporary,path)\n            fd=os.open(self.root,os.O_RDONLY)\n            try:os.fsync(fd)\n            finally:os.close(fd)\n        finally:\n            if temporary.exists():temporary.unlink()\n\n    def configure(self,config):\n        require_permit(self.permit,config=config)\n        with self.locked():\n            state=self.state();r=w.check_config(config)\n            w.require(w.time(r['body']['created_at'])<=self.permit.boundary.clock.now,'FUTURE_CONFIGURATION')\n            w.require(r['body']['parent']==(state['configs'][-1] if state['configs'] else None),'CONFIG_PARENT')\n            w.require(not state['configs'] or w.time(r['body']['created_at'])>=w.time(self.read(state['configs'][-1])['body']['created_at']),'TIMESTAMP_ORDER')\n            self.put(r);state['configs'].append(r['record_id']);self.commit(state)\n        return r['record_id']\n\n    def export(self):\n        \"\"\"Canonical allowlisted synthetic recovery envelope; no filesystem crawl.\"\"\"\n        self.guard()\n        with self.locked():\n            state=self.state()\n            ids=set(state['configs'])|set(state['observations'])\n            for run in state['runs'].values():\n                ids.update(run.get('receipts',[]))\n            for entry in state['outbox'].values():\n                ids.add(entry['record_id'])\n                if entry.get('receipt'):ids.add(entry['receipt'])\n            value=w.sealed('watchlist-synthetic-recovery-v1',dict(implementation=implementation_identity(),\n                policy_id=self.permit.record['record_id'],state=state,records=[self.read(r) for r in sorted(ids)],\n                scope='ISOLATED_MARKET_RECORDS_ONLY_NO_CREDENTIALS_OR_CANONICAL_ASSETS'))\n            w.documents.owned(value,limit=1048576)\n            return deepcopy(value)\n\n    def restore(self,archive):\n        self.guard();r=w.verify(archive,'watchlist-synthetic-recovery-v1');b=r['body']\n        w.require(b['policy_id']==self.permit.record['record_id'],'RECOVERY_POLICY')\n        w.require(b['implementation']==implementation_identity(),'RECOVERY_IMPLEMENTATION')\n        with self.locked():\n            w.require(not (self.root/'state.json').exists(),'RESTORE_REQUIRES_EMPTY_STORE')\n            w.require(len(b['records'])<=MAX_RECORDS,'STORE_BUDGET')\n            for record in b['records']:self.put(record",
+        "start": 2226
+      },
+      "new": {
+        "bytes": 9127,
+        "sha256": "36a2a8829e8f43e4aa76dafbd2a138f8feb65b80982b030096059b00280d861e"
+      },
+      "old": {
+        "bytes": 8830,
+        "sha256": "87dcec08faa0b188958e32705d89ae0da0119c620dfd4686f3335dfcc5fd9270"
+      }
+    },
+    "tests/test_admission_validation_budget_v2.py": {
+      "edit": {
+        "end": 9325,
+        "new_sha256": "b44c2365c6142d94068d04e3190398b13487feade6f859da7f93931afc0b9760",
+        "old": "value = guard.ledger()\n        for name, row in value['replacements'].items():\n            raw = (guard.ROOT / name).read_bytes()\n            self.assertEqual(guard.pin(raw), row['new'])\n            self.assertEqual(guard.pin(guard.preceding_bytes(name, raw)), row['old'])\n            with self.assertRaises(AssertionError):guard.preceding_bytes(name, raw + b'foreign')\n        from draw_access_preservation import is_addition\n        for name in guard.ADDITIONS:self.assertTrue(is_addition(guard.ROOT / name))\n        for name, pin in value['unchanged_production'].items():\n            self.assertEqual(guard.pin((guard.ROOT / name).read_bytes(",
+        "start": 8569
+      },
+      "new": {
+        "bytes": 9641,
+        "sha256": "02ca464a6f075d6efeb0997b2833d8505b84fb7149c53ffaa1687dfee8eb826f"
+      },
+      "old": {
+        "bytes": 9530,
+        "sha256": "300f048dbc90844435a55128065986799d82bdd570c27541d3cfa2f760e567af"
+      }
+    },
+    "tests/validation_budget_preservation.py": {
+      "edit": {
+        "end": 2756,
+        "new_sha256": "f4cce39d76374a604e2f68e793a5a087c3d711b0daa98ffee35d1a804935eeb9",
+        "old": "if type(name) is not str or type(raw) is not bytes:\n        raise AssertionError('named exact predecessor bytes required')\n    if name not in REPLACEMENTS:\n        return raw\n    row = ledger()['replacements'][name]\n    if pin(raw) == row['old']:\n        return raw\n    if pin(raw) != row['new']:\n        raise AssertionError('unrecognized validation-budget successor')\n    edit = row['edit']; start, end = edit['start'], edit['end']\n    if hashlib.sha256(raw[start:end]).hexdigest() != edit['new_sha256']:\n        raise AssertionError('exact validation-budget delta required')\n    result = raw[:start] + edit['old'].encode() + raw[end:]\n    if pin(result) != row['old']:\n        raise AssertionError('exact budget predecessor required')\n    return result\n\n\ndef is_addition(path, root=ROOT):\n    name = path.relative_to(root).as_posix()\n    if name not in ADDITIONS:\n        return False\n    if (any(p.is_symlink() for p in (path, *path.parents)) or not path.is_file()\n            or path.stat().st_mode & 0o111\n            or pin(path.read_bytes(",
+        "start": 1381
+      },
+      "new": {
+        "bytes": 2891,
+        "sha256": "3a5c232a846d2bf413cf228dbb5ac73dbe1d60587cf0cc5b89c128fc34000772"
+      },
+      "old": {
+        "bytes": 2563,
+        "sha256": "9876e65676d920f9812d5216ff56c23604a9a075a525fedbdd809e77c35b5d9e"
+      }
+    }
+  },
+  "tree": "974edfb9356619a8850d29aae011f6cd6d38defd"
+}

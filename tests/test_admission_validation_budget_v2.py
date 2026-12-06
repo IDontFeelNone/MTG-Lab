@@ -137,16 +137,17 @@ class RegressionBudgetTests(unittest.TestCase):
         self.assertFalse(any('push' in c or c[0] == 'gh' for c in fixture.transport.calls))
 
     def test_exact_successors_and_all_predecessor_production_bytes(self):
+        from storage_integrity_preservation import preceding_bytes as reviewed
         value = guard.ledger()
         for name, row in value['replacements'].items():
-            raw = (guard.ROOT / name).read_bytes()
+            raw = reviewed(name, (guard.ROOT / name).read_bytes())
             self.assertEqual(guard.pin(raw), row['new'])
             self.assertEqual(guard.pin(guard.preceding_bytes(name, raw)), row['old'])
             with self.assertRaises(AssertionError):guard.preceding_bytes(name, raw + b'foreign')
         from draw_access_preservation import is_addition
         for name in guard.ADDITIONS:self.assertTrue(is_addition(guard.ROOT / name))
         for name, pin in value['unchanged_production'].items():
-            self.assertEqual(guard.pin((guard.ROOT / name).read_bytes()), pin, name)
+            self.assertEqual(guard.pin(reviewed(name, (guard.ROOT / name).read_bytes())), pin, name)
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'ledger';path.write_bytes(guard.LEDGER.read_bytes() + b' ')
             with patch.object(guard, 'LEDGER', path), self.assertRaises(AssertionError):guard.ledger()

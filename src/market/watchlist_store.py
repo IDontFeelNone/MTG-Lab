@@ -48,6 +48,10 @@ class WatchlistStore:
         self.guard();p=self.root/'state.json'
         if not p.exists():return dict(version=w.VERSION,configs=[],observations=[],previous={},material={},runs={},outbox={},attempts={},acquisition_restriction=None,last_request=None,last_run=None,last_success=None)
         value=w.verify(self._read(p,STATE_BYTES),'market-operational-head-v1')['body']
+        return self._validate_state(value)
+
+    def _validate_state(self,value):
+        """Validate retained references before a recovery head can be published."""
         w.require(set(value)=={'version','configs','observations','previous','material','runs','outbox','attempts','acquisition_restriction','last_request','last_run','last_success'} and value['version']==w.VERSION,'STATE_SHAPE')
         w.require(len(value['observations'])<=2048 and len(value['configs'])<=128 and len(value['runs'])<=64 and len(value['outbox'])<=128,'STORE_BUDGET')
         for key in ('configs','observations'):
@@ -78,7 +82,9 @@ class WatchlistStore:
 
     def read(self,rid):
         w.require(type(rid) is str and __import__('re').fullmatch('sha256:[0-9a-f]{64}',rid),'RECORD_ID')
-        return w.verify(self._read(self.root/'records'/(rid[7:]+'.json'),131072))
+        record=w.verify(self._read(self.root/'records'/(rid[7:]+'.json'),131072))
+        w.require(record['record_id']==rid,'RECORD_ID_MISMATCH')
+        return record
 
     def put(self,record):
         self.guard();r=w.verify(record)
@@ -153,4 +159,5 @@ class WatchlistStore:
             w.require(not (self.root/'state.json').exists(),'RESTORE_REQUIRES_EMPTY_STORE')
             w.require(len(b['records'])<=MAX_RECORDS,'STORE_BUDGET')
             for record in b['records']:self.put(record)
+            self._validate_state(b['state'])
             self.commit(b['state']);self.state()

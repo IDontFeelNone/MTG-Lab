@@ -288,3 +288,32 @@ This monitor rejects incompatible dimensions, preserves actual reference dates a
 avoids the affected legacy analytics paths. F-007 remains explicit: retrieval time
 does not establish knowledge availability or look-ahead-safe backtests. The
 malformed-Unicode recognizer robustness finding remains independently open.
+
+## Targeted storage-integrity review
+
+The PR #268 reviewed checkpoint is `348e86cb2a65d980f72db4b6b25ce88f219d904c`,
+tree `974edfb9356619a8850d29aae011f6cd6d38defd`. Native original synthetic
+reproductions confirmed valid-record filename substitution and publication of
+an invalid recovery head before restore refused. Reads now require the requested
+ID (which selects the filename) to equal the verified internal record ID.
+Restore shares the unchanged operational-state validation expressions with
+`state()` and validates installed references **before** atomic head publication.
+The final post-publication read remains. Failed semantic validation can leave
+verified unreferenced immutable records, but no active head; a valid restore can
+retry using those records. Existing populated-store refusal and atomic writes
+are unchanged.
+
+This correction changes the source-bound watchlist implementation identity;
+the reviewed identity was
+`sha256:9817d64ef14fdc84260741ec38a1eebf146a1299c4ab2b7d9598d18cd1a728de`.
+The corrected identity is
+`sha256:69af179db28ed7591595097bd552e360bbf451310d4839ccda6c285fe4384030`.
+Recovery envelopes remain bound to their exact implementation: old envelopes
+are not silently relabeled or accepted by the revised runtime. Reproduce old
+reports/exports using the exact reviewed Git runtime, its original fixtures and
+recorded Python/dependency environment. No cross-release migration is implied.
+The new finite test-only successor ledger records both source identities and
+exact reversible deltas; every historical ledger and all six predecessor
+production bindings remain unchanged. It grants no runtime verification or
+source-use exception. The accepted fixed 7,200-second isolated validation
+policy, all existing tests/assertions and publication/readback gates remain.
