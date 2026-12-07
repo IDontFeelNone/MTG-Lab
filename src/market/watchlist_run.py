@@ -1,4 +1,4 @@
-"""One offline acquisition-to-readback lifecycle; production invocation fails closed."""
+"""One acquisition-to-readback lifecycle with closed, verified transport choices."""
 from copy import deepcopy
 from datetime import timedelta
 import hashlib
@@ -59,10 +59,13 @@ class SyntheticGitHub:
 class GitHubIssueDelivery:
     def __init__(self,permit,transport):
         require_permit(permit)
-        w.require(type(transport) is SyntheticGitHub and transport.boundary is permit.boundary,'OFFLINE_DELIVERY_REQUIRED')
+        from .watchlist_authority import ProductionPermit
+        from .watchlist_platform import GitHubREST
+        approved=(type(permit)is OperatingPermit and type(transport)is SyntheticGitHub) or (type(permit)is ProductionPermit and type(transport)is GitHubREST)
+        w.require(approved and transport.boundary is permit.boundary,'OFFLINE_DELIVERY_REQUIRED')
         self.permit=permit;self.transport=transport
     def find(self,digest):
-        policy=require_permit(self.permit)
+        policy=require_permit(self.permit,action='deliver')
         w.require(self.transport.repository==policy['recipient'],'PRIVATE_DESTINATION_REQUIRED')
         b=w.verify(digest,'watchlist-digest-v1')['body']
         w.require(b['policy_id']==self.permit.record['record_id'],'DELIVERY_POLICY_MISMATCH')
@@ -76,7 +79,7 @@ class GitHubIssueDelivery:
         w.require(found[0]['body']==expected,'DELIVERY_UNCERTAIN')
         return w.sealed('watchlist-delivery-receipt-v1',dict(digest_id=digest['record_id'],comment_id=found[0]['id'],
             body_sha256=hashlib.sha256(expected.encode()).hexdigest(),recipient=policy['recipient'],
-            status='ISSUE_READBACK_CONFIRMED',email_arrival='NOT_ESTABLISHED',scope='ISOLATED_SYNTHETIC_ONLY'))
+            status='ISSUE_READBACK_CONFIRMED',email_arrival='NOT_ESTABLISHED',scope=policy['scope']))
     def deliver(self,digest,*,uncertain=False):
         found=self.find(digest)
         if found:return found
@@ -122,7 +125,7 @@ class WatchlistMonitor:
             self.store.commit(state)
 
     def run(self):
-        require_permit(self.permit)
+        require_permit(self.permit,action='observe')
         with self.store.locked():
             state=self.store.state();w.require(bool(state['configs']),'NO_CONFIGURATION')
             config=self.store.read(state['configs'][-1]);policy=require_permit(self.permit,config=config)
@@ -137,11 +140,12 @@ class WatchlistMonitor:
             if state['last_run']:w.require(w.time(now)>=w.time(state['last_run']),'TIMESTAMP_ORDER')
             if rid in state['runs'] and state['runs'][rid]['complete']:
                 self.store.commit(state)
-                return dict(run_id=rid,status='REUSED_COMPLETE_RUN',outbox=deepcopy(state['outbox']),live=False)
+                return dict(run_id=rid,status='REUSED_COMPLETE_RUN',outbox=deepcopy(state['outbox']),live=policy['scope']!='ISOLATED_SYNTHETIC_ONLY')
             if state['last_run'] and (today-w.time(state['last_run']).date()).days<c['interval_days']:
                 return dict(status='NO_ACQUISITION_NOT_DUE',config_id=config['record_id'],
                     next_monitoring_on=(w.time(state['last_run']).date()+timedelta(days=c['interval_days'])).isoformat(),
-                    outbox=deepcopy(state['outbox']),live=False)
+                    outbox=deepcopy(state['outbox']),live=policy['scope']!='ISOLATED_SYNTHETIC_ONLY')
+            w.require(rid in state['runs'] or len(state['runs'])<policy.get('max_windows',64),'PILOT_WINDOW_BUDGET')
             run=state['runs'].setdefault(rid,dict(config=config['record_id'],window=window,observations={},attempts={},receipts=[],complete=False))
             health=[]
             if incomplete:health.append('INTERRUPTED_RUN_RETAINED_RESULTS_AVAILABLE')
@@ -154,7 +158,7 @@ class WatchlistMonitor:
             preceding=[self.store.read(x)['body'] for r in state['runs'].values() for x in r['receipts'][-1:]]
             if preceding and max(preceding,key=lambda r:r['collected_at'])['acquisition_status']!='SUCCESS':
                 health.append('PRIOR_ACQUISITION_FAILURE')
-            deferred=state['acquisition_restriction'] is not None and state['acquisition_restriction']['policy_id']==c['policy_id']
+            deferred=state['acquisition_restriction'] is not None
             if deferred:health.append('PROVIDER_RESTRICTION_REQUIRES_REVIEW')
             for s in c['subjects']:
                 sid=s['subject_id']
@@ -171,9 +175,9 @@ class WatchlistMonitor:
                         used=run['attempts'].get(sid,0)
                         w.require(used<3,'ATTEMPT_BUDGET')
                         if state['last_request']:
-                            clock.sleep(max(0,1-(clock.now-w.time(state['last_request'])).total_seconds()))
+                            clock.sleep(max(0,policy.get('minimum_interval_ms',1000)/1000-(clock.now-w.time(state['last_request'])).total_seconds()))
                         day=w.stamp(clock.now)[:10];n=state['attempts'].get(day,0)
-                        w.require(n<75,'DAILY_REQUEST_BUDGET');state['attempts'][day]=n+1
+                        w.require(n<policy['max_daily_attempts'],'DAILY_REQUEST_BUDGET');state['attempts'][day]=n+1
                         run['attempts'][sid]=used+1
                         state['last_request']=w.stamp(clock.now);self.store.commit(state)
                     try:obs=self.service.collect(s,started=started,begin_attempt=begin_attempt)
@@ -231,17 +235,17 @@ class WatchlistMonitor:
             digest=w.sealed('watchlist-digest-v1',dict(config_id=config['record_id'],configuration_id=c['configuration_id'],
                 implementation_id=implementation,policy_id=c['policy_id'],run_id=rid,
                 window=window,observations=sorted(run['observations'].values()),comparisons=comparisons,health=health,
-                acquisition_status=acquisition,advance_baselines=advance,text=body,scope='ISOLATED_SYNTHETIC_ONLY'))
+                acquisition_status=acquisition,advance_baselines=advance,text=body,scope=policy['scope']))
             self.store.put(digest)
             state['outbox'].setdefault(digest['record_id'],dict(record_id=digest['record_id'],status='PENDING',attempts=0,receipt=None))
             receipt=w.sealed('watchlist-run-receipt-v1',dict(run_id=rid,config_id=config['record_id'],implementation_id=implementation,policy_id=c['policy_id'],
                 collected_at=now,acquisition_status=acquisition,priced_subjects=priced,digest_id=digest['record_id'],health=health,
-                elapsed_seconds=str(clock.elapsed-started),live=False))
+                elapsed_seconds=str(clock.elapsed-started),live=policy['scope']!='ISOLATED_SYNTHETIC_ONLY'))
             self.store.put(receipt);run['receipts'].append(receipt['record_id']);run['complete']=True
             state['last_run']=now
             if acquisition=='SUCCESS':state['last_success']=now
             self.store.commit(state);self._deliver(state)
-            return dict(run_id=rid,status=acquisition,digest_id=digest['record_id'],outbox=deepcopy(state['outbox']),live=False)
+            return dict(run_id=rid,status=acquisition,digest_id=digest['record_id'],outbox=deepcopy(state['outbox']),live=policy['scope']!='ISOLATED_SYNTHETIC_ONLY')
 
 
 def parse_subject_form(text):
