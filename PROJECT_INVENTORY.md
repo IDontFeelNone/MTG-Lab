@@ -1758,3 +1758,11 @@ merge, auto-merge or subsequent milestone is authorized.
 Future milestone authorized: false
 Future source projection authorized: false
 Future milestone begun: false
+
+## Private Market Watchlist Monitor V1 — additive implementation
+
+Four `market.watchlist*` modules implement provider-scoped offline acquisition,
+minimized immutable observations, dual-baseline thresholds, durable outbox and
+isolated publication/readback/recovery. See [owning contract](docs/PRIVATE_MARKET_WATCHLIST_MONITOR_V1.md).
+No live acquisition, private operations deployment or actual notification is enabled.
+All six predecessor production inventories remain unchanged.

@@ -4,7 +4,7 @@ from pathlib import Path
 import threading
 import unittest
 
-from test_local_workbench_browser import AVAILABLE, BROWSER
+from test_local_workbench_browser import AVAILABLE, BROWSER, wait_for_idle_condition
 from workbench.research import create_research_server
 from workbench.investigations import open_investigation
 
@@ -31,10 +31,14 @@ class ResearchBrowserTests(unittest.TestCase):
         self.page.on('download',lambda d:self.downloads.append(d))
         self.page.goto(self.origin+'/research')
 
+    def wait_idle(self, *, calculation=False):
+        # Preserve the original predicates, CSP and fixed wait deadline.
+        wait_for_idle_condition(self.page,'() => !busy' if calculation else '() => !researchBusy')
+
     def action(self,selector):
         with self.page.expect_response(lambda r:r.url==self.origin+'/research') as info:
             self.page.locator(selector).click()
-        self.page.wait_for_function('!researchBusy')
+        self.wait_idle()
         return info.value.json()
 
     def example(self):
@@ -57,7 +61,7 @@ class ResearchBrowserTests(unittest.TestCase):
         self.page.reload();self.assertEqual(self.page.locator('#research-history').inner_text(),'')
         with self.page.expect_response(lambda r:r.url==self.origin+'/research'):
             self.page.locator('#research-open').set_input_files(dict(name='saved.json',mimeType='application/json',buffer=raw))
-        self.page.wait_for_function('!researchBusy')
+        self.wait_idle()
         self.assertEqual(json.loads(self.download('#research-save')),artifact)
         self.assertEqual(self.action('#research-replay')['calculations_verified'],3)
         self.assertEqual(self.errors,[]);self.assertEqual(self.external,[])
@@ -82,7 +86,7 @@ class ResearchBrowserTests(unittest.TestCase):
         candidate.get_by_label('Copies',exact=True).nth(0).fill('55')
         with self.page.expect_response(lambda r:r.url==self.origin+'/assess'):
             self.page.locator('#calculate').click()
-        self.page.wait_for_function('!busy');self.action('#research-record')
+        self.wait_idle(calculation=True);self.action('#research-record')
         v=json.loads(self.download('#research-save'));self.assertEqual(len(v['revisions']),5)
         self.assertEqual(v['revisions'][2]['analytical_input']['analysis']['decks'][1]['entries'][1]['quantity'],4)
         self.page.locator('#research-notes').fill('New unrecorded thought')
@@ -103,7 +107,7 @@ class ResearchBrowserTests(unittest.TestCase):
         self.example();old=json.loads(self.download('#research-save'));bad=json.loads(json.dumps(old));bad['question']='tampered'
         with self.page.expect_response(lambda r:r.url==self.origin+'/research'):
             self.page.locator('#research-open').set_input_files(dict(name='bad.json',mimeType='application/json',buffer=json.dumps(bad).encode()))
-        self.page.wait_for_function('!researchBusy')
+        self.wait_idle()
         self.assertIn('REFUSED',self.page.locator('#research-status').inner_text())
         self.assertEqual(self.page.evaluate('investigation.artifact_id'),old['artifact_id'])
 
@@ -118,7 +122,7 @@ class ResearchBrowserTests(unittest.TestCase):
 
     def test_invalid_utf8_file_is_refused_without_replacement_decoding(self):
         self.page.locator('#research-open').set_input_files(dict(name='bad.json',mimeType='application/json',buffer=b'{"note":"\xff"}'))
-        self.page.wait_for_function('!researchBusy')
+        self.wait_idle()
         self.assertIn('REFUSED',self.page.locator('#research-status').inner_text())
         self.assertIsNone(self.page.evaluate('investigation'))
 

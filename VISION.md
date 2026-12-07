@@ -215,3 +215,30 @@ under bounded standing policies. Verified observations, accepted interpretations
 rules-supported interactions, hypotheses, simulation results and competitive
 validation remain distinct. Sleeper-card discovery remains a research benchmark
 requiring verifiable evidence and eventual real-world validation.
+
+## Owner direction: practical usefulness and independent intelligence
+
+Time to practical usefulness is a product and development priority. Market,
+Product, Competitive, Collection, Acquisition and Research Intelligence, including
+proactive monitoring, can deliver recurring value before comprehensive mechanical
+understanding or real gameplay execution. Select independently reviewable milestones
+by useful capability, reusable understanding, existing maturity, actual dependencies,
+opportunity cost and validation cost. Preserve evidence and source-use safeguards.
+The private market-watchlist implementation is an offline vertical; actual operation
+requires separate approval and demonstrated acquisition, history, delivery and recovery.
+
+The ultimate product is a proactive Magic research and decision-intelligence platform.
+Judge its long-term success by comprehensiveness (historical card/mechanic understanding),
+composability (complex abilities from reusable primitives), adaptability (independently
+investigating new mechanics), autonomy (routine learning and research without continuous
+developer or Owner intervention), and discovery (powerful overlooked cards/interactions
+and opportunities supported by reproducible evidence and later validation).
+
+Codex builds MTG Lab's intelligence; MTG Lab should progressively perform its own
+intellectual work. Learning may expand verified persistent knowledge rather than
+retrain an underlying AI model. Preserve iPhone-first authenticated authorization,
+automatic identity/timestamp/request/audit evidence, bounded explicitly approved
+standing policies and escalation of conflicts, consequential decisions and authority
+expansions. This direction grants no standing-policy execution or authentication
+implementation authority. Existing ChatGPT tasks remain active until replacement
+coverage and actual delivery are demonstrated.

@@ -5,6 +5,7 @@ import hashlib
 from pathlib import Path
 import tempfile
 import unittest
+from watchlist_preservation import preceding_bytes as watchlist_predecessor
 from unittest.mock import patch
 
 from canonical_import.mtgjson_factual import engine_binding
@@ -18,7 +19,7 @@ from candidate_mana_costs_preservation import preceding_bytes as cost_predecesso
 class PrivateFactualCandidatePreservationTests(unittest.TestCase):
     def test_all_twelve_eight_nine_bindings_and_authority_files_unchanged(self):
         data=guard.ledger()
-        for name,pin in data['unchanged'].items():self.assertEqual(guard.pin((guard.ROOT/name).read_bytes()),pin,name)
+        for name,pin in data['unchanged'].items():self.assertEqual(guard.pin(watchlist_predecessor(name,(guard.ROOT/name).read_bytes())),pin,name)
         self.assertEqual(len(engine_binding()),12);self.assertEqual(len(mana._CODE),8);self.assertEqual(len(abilities._CODE),9)
         for name,sha in engine_binding().items():self.assertEqual(data['unchanged']['src/'+name]['sha256'],sha)
         self.assertEqual(mana._IMPORTED_CODE,data['mana_implementation_id'])

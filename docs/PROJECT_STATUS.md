@@ -1943,3 +1943,12 @@ merge, auto-merge or subsequent milestone is authorized.
 Future milestone authorized: false
 Future source projection authorized: false
 Future milestone begun: false
+
+## Private Market Watchlist Monitor V1
+
+Bounded implementation adds the original synthetic market vertical and inactive
+operations templates. Local/hosted validation disposition belongs in the delivery
+receipts and draft PR. Deployment and seven actual daily cycles remain separately
+gated; no operational-readiness claim follows from synthetic success. Architecture
+v13 and Accepted Decision 017 are unchanged; actual private admission remains HOLD.
+See [contract](PRIVATE_MARKET_WATCHLIST_MONITOR_V1.md).

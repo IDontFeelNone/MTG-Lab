@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import tempfile
 import threading
+import time
 import unittest
 
 from probability.supplied_deck import assess_supplied_decks
@@ -13,6 +14,15 @@ from workbench.server import create_server
 
 BROWSER = shutil.which('chromium') or shutil.which('google-chrome')
 AVAILABLE = importlib.util.find_spec('playwright') is not None and BROWSER is not None
+
+
+def wait_for_idle_condition(page, predicate):
+    """Same 30-second wait without deferred string eval under strict CSP."""
+    deadline=time.monotonic()+30
+    while time.monotonic()<deadline:
+        if page.evaluate(predicate) is True:return
+        page.wait_for_timeout(16)
+    raise AssertionError('UI did not become idle within 30 seconds')
 
 
 @unittest.skipUnless(AVAILABLE, 'actual browser acceptance requires optional Playwright and Chromium')
@@ -39,7 +49,7 @@ class WorkbenchBrowserTests(unittest.TestCase):
     def calculate(self):
         with self.page.expect_response(lambda r:r.url==self.origin+'/assess') as response:
             self.page.get_by_role('button',name='Calculate exact access').click()
-        value=response.value.json();self.page.wait_for_function("!document.getElementById('calculate').disabled")
+        value=response.value.json();wait_for_idle_condition(self.page,"() => !document.getElementById('calculate').disabled")
         return value
 
     def download(self):
@@ -133,7 +143,7 @@ class WorkbenchBrowserTests(unittest.TestCase):
         self.page.get_by_role('button',name='Calculate exact access').click();self.page.wait_for_timeout(100)
         self.assertEqual(len(pending),1)
         self.page.get_by_label('Card label',exact=True).nth(0).fill('Changed while calculating')
-        pending[0].continue_();self.page.wait_for_function("!document.getElementById('calculate').disabled")
+        pending[0].continue_();wait_for_idle_condition(self.page,"() => !document.getElementById('calculate').disabled")
         self.assertTrue(self.page.locator('#download').is_disabled());self.assertEqual(self.page.locator('#results').inner_text(),'')
         self.page.unroute('**/assess');r=self.calculate();self.assertEqual(self.download(),r)
 
