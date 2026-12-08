@@ -9,7 +9,7 @@ import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
 LEDGER=ROOT/'tests/fixtures/watchlist_activation_v1/successors.json'
-LEDGER_SHA256='da4c160b1e4db7f4072dbd8c3c47f514892f85d8b9683efd5db2f2c9414a71c7'
+LEDGER_SHA256='fb28ff1d025d17f041b784a3d7663612b9e751ff9f729e41c85464ce621ab051'
 BASE='fd16b516c5f10a7f595538d6116a5ef33487cda0'
 TREE='3043f915163b26e0ae4d9ab03ad238ddfa9ba60f'
 
@@ -29,7 +29,7 @@ def preceding_bytes(name,raw):
     if type(name)is not str or type(raw)is not bytes:raise AssertionError('named exact activation bytes required')
     row=ledger()['replacements'].get(name)
     if row is None:return raw
-    if pin(raw)==row['old']:return raw
+    if pin(raw)==row['old'] or pin(raw) in row['ancestors']:return raw
     if pin(raw)!=row['new']:raise AssertionError('unrecognized activation successor')
     e=row['edit'];start,end=e['start'],e['end']
     if hashlib.sha256(raw[start:end]).hexdigest()!=e['new_sha256']:raise AssertionError('exact activation delta required')

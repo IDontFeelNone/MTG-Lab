@@ -1519,12 +1519,3 @@ merge, auto-merge or subsequent milestone is authorized.
 Future milestone authorized: false
 Future source projection authorized: false
 Future milestone begun: false
-
-## Market pilot activation continuation
-
-Current bounded implementation: Private Market Watchlist Production Activation V1
-under the explicit 30-day Actions revocation amendment. Original checkpoints and
-closed GraphQL proof evidence are preserved. Exact new-tree validation evidence
-and PR receipts, rather than older results, establish delivery. Separate hosting,
-spending, credential enrollment, live acquisition, deployment and merge are not
-authorized. Canonical admission remains HOLD; authentication remains deferred.

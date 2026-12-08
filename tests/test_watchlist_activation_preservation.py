@@ -17,6 +17,15 @@ class ActivationPreservation(unittest.TestCase):
             raw=(guard.ROOT/name).read_bytes()
             self.assertEqual(guard.pin(raw),row['new'])
             self.assertEqual(guard.pin(guard.preceding_bytes(name,raw)),row['old'])
+            # Already reconstructed views must remain composable. Only exact
+            # historical pins from the independently pinned ledgers qualify.
+            expected=[]
+            for path in sorted(d['historical_ledgers']):
+                prior=json.loads((guard.ROOT/path).read_bytes()).get('replacements',{}).get(name)
+                if prior is not None:
+                    for pin in (prior['old'],prior['new'],*prior.get('ancestors',[])):
+                        if pin not in (row['old'],row['new']) and pin not in expected:expected.append(pin)
+            self.assertEqual(row['ancestors'],sorted(expected,key=lambda pin:(pin['sha256'],pin['bytes'])))
             for bad in(raw+b'future',raw[:-1],None,bytearray(raw)):
                 with self.subTest(name=name),self.assertRaises(AssertionError):guard.preceding_bytes(name,bad)
         for name,row in d['additions'].items():self.assertTrue(guard.is_addition(guard.ROOT/name))
