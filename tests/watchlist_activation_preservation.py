@@ -9,7 +9,7 @@ import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
 LEDGER=ROOT/'tests/fixtures/watchlist_activation_v1/successors.json'
-LEDGER_SHA256='7c3a1a7bd5fba4c900d2d121cdfec0622625eb805d832d62e8ea78f54d8b6a38'
+LEDGER_SHA256='da4c160b1e4db7f4072dbd8c3c47f514892f85d8b9683efd5db2f2c9414a71c7'
 BASE='fd16b516c5f10a7f595538d6116a5ef33487cda0'
 TREE='3043f915163b26e0ae4d9ab03ad238ddfa9ba60f'
 

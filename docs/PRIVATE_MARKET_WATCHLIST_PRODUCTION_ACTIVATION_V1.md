@@ -121,6 +121,11 @@ first request. Lost or unused slots are not refunded. The 925-request rolling-ho
 client ceiling counts metadata, approval, failed/uncertain calls, lookup pages,
 independent readback and restart. No GraphQL polling is used. Git protocol work
 is separate and bounded by deadlines and conflict checks, not misreported as REST.
+GitHub REST reads are paced at four/second and REST mutations at least one second apart;
+these do not change Scryfall's one-request/second ceiling. The controlled proof
+uses 300-second identity assertions, matching the reviewed documentation's
+example without treating it as a guaranteed platform lifetime. Token expiry is
+still enforced; slower live runs stop rather than extending identity authority.
 The first confirmed accounting block also anchors the signed GitHub run ID's
 600-second deadline. Retrying that run cannot restart its clock. A distinct
 workflow invocation needs fresh admission and retains all request charges.

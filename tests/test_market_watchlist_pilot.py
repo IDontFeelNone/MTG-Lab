@@ -34,6 +34,7 @@ class PilotFixture(ControlledProduction):
         self.revoke_on_read=None;self.fail_on_read=None
     def claims(self):
         c=super().claims();c.update(repository_visibility='private',run_attempt=str(getattr(self,'attempt',1)),run_id=str(getattr(self,'run_id',123)))
+        c['exp']=c['iat']+300 # Exercise the shorter assertion shown in official documentation.
         return c
     def authority(self,token=None):
         return PilotAuthority(self.token()if token is None else token,source_root=self.source,record_root=self.records,policy_pr=4)

@@ -51,6 +51,7 @@ def proposal(subjects,*,workflow_id,**fields):
             emergency_stop='DISABLE_WORKFLOW_AND_SEPARATELY_CANCEL_ACTIVE_RUN; PENDING_UNTIL_RUN_ENDS',
             automatic_renewal=False),
         github_budget=dict(rest_per_rolling_hour=REST_CEILING,reservation_block=BLOCK,
+            read_minimum_interval_ms=250,mutation_minimum_interval_ms=1000,
             bootstrap_scope='SIGNED_PRIVATE_WORKFLOW_BUDGET_AUDIT_ONLY_NOT_MARKET_APPROVAL'))
     return w.sealed(PROPOSAL_KIND,base)
 
@@ -149,7 +150,8 @@ class RequestLedger:
     def reserve(self,method,path):
         self.ensure()
         clock=self.authority.boundary.clock
-        if self.last is not None:clock.sleep(max(0,1-(clock.elapsed-self.last)))
+        interval=1 if method=='POST'else .25
+        if self.last is not None:clock.sleep(max(0,interval-(clock.elapsed-self.last)))
         self.authority.boundary.check_root(self.root)
         self.remaining-=1;self.last=clock.elapsed
         self.calls.append(dict(method=method,path=path,at=w.stamp(a.utcnow())))
