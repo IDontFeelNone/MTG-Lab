@@ -1,0 +1,5 @@
+{
+  "thresholds": {"absolute_usd": "1", "percentage": "10", "mode": "AND"},
+  "interval_days": 1,
+  "overrides": []
+}

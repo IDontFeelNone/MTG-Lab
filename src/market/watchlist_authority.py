@@ -106,6 +106,9 @@ class ProductionPermit:
     def __init__(self,*a,**k):raise w.WatchlistError('VERIFIED_PLATFORM_APPROVAL_REQUIRED')
     def check(self,*,root=None,config=None,action='storage'):
         w.require(_PERMITS.get(id(self))is self,'VERIFIED_PLATFORM_APPROVAL_REQUIRED')
+        from .watchlist_pilot import PilotAuthority
+        if type(self.authority)is PilotAuthority:
+            return self.authority.check(self,root=root,config=config,action=action)
         self.boundary.check_root(self.boundary.root if root is None else root)
         current=self.authority.verify()
         w.require(current==self.record,'POLICY_APPROVAL_DRIFT')
@@ -126,6 +129,8 @@ class ProductionBoundary:
         w.require(Path(root).resolve()==self.root and self.root.is_dir()and(self.root/'.git').exists()
             and not any(p.is_symlink()for p in(self.root,*self.root.parents)),'PRODUCTION_STORE_PATH')
         w.require(self.clock.elapsed<600,'RUN_BUDGET')
+        if hasattr(self,'pilot_started'):
+            w.require(0<=(utcnow()-w.time(self.pilot_started)).total_seconds()<600,'RUN_BUDGET')
 
 
 class GitHubMarketAuthority:
@@ -135,6 +140,7 @@ class GitHubMarketAuthority:
         w.require(type(policy_pr)is int and policy_pr>0,'POLICY_PR')
         self.token=token;self.api=PlatformHTTP();self.source_root=Path(source_root).resolve()
         self.boundary=ProductionBoundary(record_root);self.policy_pr=policy_pr
+    def subject_claim(self,c):return c['sub']==f'repo:{REPOSITORY}:ref:refs/heads/main'
     def claims(self):
         try:
             keys=self.api.json('GET',JWKS)['keys'];header=jwt.get_unverified_header(self.token)
@@ -150,13 +156,14 @@ class GitHubMarketAuthority:
                 and _id(c['repository_id'])and c['ref']=='refs/heads/main'
                 and c['workflow_ref']==REPOSITORY+'/'+WORKFLOW+'@refs/heads/main'
                 and c['sha']==c['workflow_sha']and _sha(c['sha'])
-                and c['sub']==f'repo:{REPOSITORY}:ref:refs/heads/main'
+                and self.subject_claim(c)
                 and c['event_name']in('schedule','workflow_dispatch')and c['runner_environment']=='github-hosted'
                 and _id(c['run_id'])and type(c['jti'])is str and 1<=int(c['run_attempt'])<=3,'PLATFORM_CONTEXT')
             return c
         except w.WatchlistError:raise
         except Exception:raise w.WatchlistError('PLATFORM_SIGNATURE')from None
     def get(self,path):return self.api.json('GET','https://api.github.com/repos/'+REPOSITORY+path)
+    def proposal_record(self,record):return check_proposal(record)
     def verify(self):
         c=self.claims();repo=self.get('')
         w.require(repo.get('private')is True and str(repo.get('id'))==str(c['repository_id'])
@@ -190,7 +197,7 @@ class GitHubMarketAuthority:
         except Exception:raise w.WatchlistError('PROPOSAL_BLOB')from None
         w.require(len(raw)<=32768 and item.get('sha')==blob_id(raw)
             and next(x['sha']for x in files if x['filename']==name)==blob_id(raw),'PROPOSAL_BLOB')
-        r=check_proposal(json.loads(raw));w.require(raw==w.documents.owned(r)and name=='proposals/'+r['record_id'][7:]+'.json','PROPOSAL_BLOB')
+        r=self.proposal_record(json.loads(raw));w.require(raw==w.documents.owned(r)and name=='proposals/'+r['record_id'][7:]+'.json','PROPOSAL_BLOB')
         b=r['body'];w.require(str(b['storage']['repository_id'])==str(c['repository_id'])
             and b['workflow_commit']==c['workflow_sha'],'WORKFLOW_DRIFT')
         wf=self.get('/contents/'+WORKFLOW+'?ref='+c['workflow_sha'])

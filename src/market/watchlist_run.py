@@ -77,6 +77,10 @@ class GitHubIssueDelivery:
         if not found:return None
         expected=marker+'\n'+b['text']
         w.require(found[0]['body']==expected,'DELIVERY_UNCERTAIN')
+        from .watchlist_authority import ProductionPermit
+        from .watchlist_pilot import PilotAuthority
+        if type(self.permit)is ProductionPermit and type(self.permit.authority)is PilotAuthority:
+            self.transport.readback(found[0])
         return w.sealed('watchlist-delivery-receipt-v1',dict(digest_id=digest['record_id'],comment_id=found[0]['id'],
             body_sha256=hashlib.sha256(expected.encode()).hexdigest(),recipient=policy['recipient'],
             status='ISSUE_READBACK_CONFIRMED',email_arrival='NOT_ESTABLISHED',scope=policy['scope']))
@@ -102,21 +106,28 @@ class WatchlistMonitor:
             digest=self.store.read(entry['record_id'])
             w.require(did==digest['record_id'],'OUTBOX_INTEGRITY')
             if entry['status']=='DELIVERED':
+                if getattr(self,'pilot',False):continue # Retained receipt is historical, not a live availability claim.
                 receipt=self.delivery.find(digest)
                 w.require(receipt is not None and receipt['record_id']==entry['receipt'],'DELIVERY_RECEIPT_DRIFT')
                 continue
             if entry['attempts']>=3 and entry['status']!='DELIVERY_UNCERTAIN':continue
+            if getattr(self,'pilot',False):
+                if self.delivery_remaining==0:break
+                self.delivery_remaining-=1
             uncertain=entry['status']=='DELIVERY_UNCERTAIN'
             # Durable intent BEFORE external side effect; a lost response is
             # uncertain on restart, never evidence that posting failed.
             entry.update(status='DELIVERY_UNCERTAIN',attempts=entry['attempts']+1)
+            if getattr(self,'pilot',False):entry['dispatch_invocation']=self.permit.authority.invocation
             self.store.commit(state)
             try:
                 receipt=self.delivery.deliver(digest,uncertain=uncertain)
             except w.WatchlistError as error:
                 entry['status']='FAILED' if error.code=='DEFINITE_DELIVERY_FAILURE' else 'DELIVERY_UNCERTAIN'
                 entry['diagnostic']=error.code;self.store.commit(state);continue
-            self.store.put(receipt);entry.update(status='DELIVERED',receipt=receipt['record_id'],diagnostic=None)
+            self.store.put(receipt)
+            if getattr(self,'pilot',False):self.store.checkpoint.publish()
+            entry.update(status='DELIVERED',receipt=receipt['record_id'],diagnostic=None)
             # The exact source records in the confirmed digest advance baseline.
             for sid,rid in digest['body']['advance_baselines'].items():
                 new=w.check_observation(self.store.read(rid))
@@ -126,6 +137,10 @@ class WatchlistMonitor:
 
     def run(self):
         require_permit(self.permit,action='observe')
+        from .watchlist_authority import ProductionPermit
+        from .watchlist_pilot import PilotAuthority
+        self.pilot=type(self.permit)is ProductionPermit and type(self.permit.authority)is PilotAuthority
+        self.delivery_remaining=2
         with self.store.locked():
             state=self.store.state();w.require(bool(state['configs']),'NO_CONFIGURATION')
             config=self.store.read(state['configs'][-1]);policy=require_permit(self.permit,config=config)
@@ -179,6 +194,7 @@ class WatchlistMonitor:
                         day=w.stamp(clock.now)[:10];n=state['attempts'].get(day,0)
                         w.require(n<policy['max_daily_attempts'],'DAILY_REQUEST_BUDGET');state['attempts'][day]=n+1
                         run['attempts'][sid]=used+1
+                        if self.pilot:run.setdefault('reservation_invocations',{})[sid]=self.permit.authority.invocation
                         state['last_request']=w.stamp(clock.now);self.store.commit(state)
                     try:obs=self.service.collect(s,started=started,begin_attempt=begin_attempt)
                     except w.WatchlistError as error:

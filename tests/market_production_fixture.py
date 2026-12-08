@@ -92,7 +92,9 @@ class ControlledProduction:
                     status,body=outer.route(method,host,self.path,raw)
                     if status=='DROP':self.connection.shutdown(socket.SHUT_RDWR);return
                     raw=body if type(body)is bytes else json.dumps(body).encode()
-                    self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(raw)));self.end_headers()
+                    self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(raw)))
+                    for name,value in getattr(outer,'response_headers',{}).items():self.send_header(name,value)
+                    self.end_headers()
                     self.wfile.write(raw)
                 except (BrokenPipeError,ConnectionResetError):pass
                 except Exception as e:outer.network_errors.append(type(e).__name__)

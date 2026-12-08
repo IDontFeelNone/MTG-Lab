@@ -144,9 +144,11 @@ class StorageIntegrity(unittest.TestCase):
 
     def test_exact_repair_pins_and_all_historical_ledgers_are_unchanged(self):
         ledger=guard.ledger()
-        self.assertEqual(implementation_identity(),ledger['new_implementation'])
+        from watchlist_activation_preservation import preceding_bytes,predecessor_runtime,ledger as successor
+        self.assertEqual(predecessor_runtime(),ledger['new_implementation'])
+        self.assertEqual(implementation_identity(),successor()['successor_implementation'])
         for name,row in ledger['replacements'].items():
-            raw=(guard.ROOT/name).read_bytes()
+            raw=preceding_bytes(name,(guard.ROOT/name).read_bytes())
             self.assertEqual(guard.pin(raw),row['new'])
             self.assertEqual(guard.pin(guard.preceding_bytes(name,raw)),row['old'])
             for bad in (raw+b'foreign',raw[:-1],None,bytearray(raw)):
@@ -154,7 +156,7 @@ class StorageIntegrity(unittest.TestCase):
         for name,pin in ledger['historical_ledgers'].items():
             self.assertEqual(guard.pin((guard.ROOT/name).read_bytes()),pin,name)
         for name,pin in ledger['additions'].items():
-            self.assertEqual(guard.pin((guard.ROOT/name).read_bytes()),pin,name)
+            self.assertEqual(guard.pin(preceding_bytes(name,(guard.ROOT/name).read_bytes())),pin,name)
 
 
 if __name__=='__main__':unittest.main()

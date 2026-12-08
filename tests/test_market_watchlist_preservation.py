@@ -25,7 +25,8 @@ class WatchlistPreservation(unittest.TestCase):
 
     def test_exact_finite_successors_and_original_ledgers(self):
         for name,row in guard.ledger()['replacements'].items():
-            raw=(guard.ROOT/name).read_bytes();self.assertEqual(guard.pin(raw),row['new'])
+            from watchlist_activation_preservation import preceding_bytes
+            raw=preceding_bytes(name,(guard.ROOT/name).read_bytes());self.assertEqual(guard.pin(raw),row['new'])
             self.assertEqual(guard.pin(guard.preceding_bytes(name,raw)),row['old'])
             for bad in (raw+b'future',raw[:-1],bytearray(raw),None):
                 with self.assertRaises(AssertionError):guard.preceding_bytes(name,bad)

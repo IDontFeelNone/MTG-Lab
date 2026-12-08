@@ -1188,3 +1188,11 @@ merge, auto-merge or subsequent milestone is authorized.
 Future milestone authorized: false
 Future source projection authorized: false
 Future milestone begun: false
+
+## Private Market Watchlist Production Activation V1 candidate
+
+Added the bounded Actions pilot's versioned Owner-admission and per-effect stop
+checks, conservative restart-safe REST accounting, production checkpoint/delivery
+integration and V3 recovery wrapper. Retained historical interfaces and inactive
+deployment templates. Offline validation and independently reviewed draft delivery
+are distinct from deployment and demonstrated recurring reliability.

@@ -19,12 +19,12 @@ def implementation_files():
     return ('market/watchlist.py','market/watchlist_service.py','market/watchlist_store.py',
         'market/watchlist_run.py','market/models.py','market/intelligence.py',
         'market/__init__.py','card_rules_pilot/contract.py',
-        'market/watchlist_authority.py','market/watchlist_platform.py','market/watchlist_operation.py')
+        'market/watchlist_authority.py','market/watchlist_platform.py','market/watchlist_operation.py','market/watchlist_pilot.py')
 
 
 def implementation_identity():
     root=Path(__file__).resolve().parents[1]
-    return w.identity('watchlist-production-implementation-v2',{
+    return w.identity('watchlist-pilot-implementation-v3',{
         name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in implementation_files()})
 
 

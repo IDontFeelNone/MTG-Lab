@@ -169,6 +169,7 @@ class ScryfallWatchlistService:
             require_permit(self.permit,action='acquire')
             w.require(clock.elapsed-started<RUN_SECONDS,'RUN_BUDGET')
             try:status,raw,headers=self.transport.request(request_document(s))
+            except w.WatchlistError:raise
             except Exception:raise w.WatchlistError('TRANSPORT_FIXTURE_FAILURE') from None
             require_permit(self.permit,action='acquire')
             w.require(clock.elapsed-started<RUN_SECONDS,'RUN_BUDGET')

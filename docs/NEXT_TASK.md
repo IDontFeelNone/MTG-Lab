@@ -1404,3 +1404,11 @@ merge, auto-merge or subsequent milestone is authorized.
 Future milestone authorized: false
 Future source projection authorized: false
 Future milestone begun: false
+
+## Owner-approved market pilot completion boundary
+
+Complete the amended Actions pilot through focused proof, preservation/native
+predecessor replay, full local outer/nested validation, actual 654-Card disposable
+publication/readback and validated draft delivery/hosted CI. Keep the 7,200-second
+isolated deadline unchanged. Stop on a material focused blocker or at draft
+delivery for PM review. Do not begin operational activation or another milestone.

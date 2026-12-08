@@ -1766,3 +1766,12 @@ minimized immutable observations, dual-baseline thresholds, durable outbox and
 isolated publication/readback/recovery. See [owning contract](docs/PRIVATE_MARKET_WATCHLIST_MONITOR_V1.md).
 No live acquisition, private operations deployment or actual notification is enabled.
 All six predecessor production inventories remain unchanged.
+
+## Private market production activation candidate
+
+The bounded GitHub Actions market pilot adds versioned admission-time Owner approval,
+a fresh action-bound workflow stop, durable REST accounting, production adapter/Git
+integration and V3 bounded recovery. See
+[the owning contract](docs/PRIVATE_MARKET_WATCHLIST_PRODUCTION_ACTIVATION_V1.md).
+Exact validation/PR receipts determine delivery disposition. Live acquisition,
+deployment, credentials, spending and merge remain separately gated.

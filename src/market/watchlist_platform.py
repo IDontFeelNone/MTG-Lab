@@ -20,6 +20,8 @@ UA='MTGLab-Watchlist/2.0 (+https://github.com/IDontFeelNone/MTG-Lab)'
 class PlatformHTTP:
     """No redirects or caller-selected credentials, CA, destination or TLS policy."""
     def request(self,method,url,*,body=None,limit=1048576):
+        effect=getattr(self,'effect',None)
+        if effect is not None:del self.effect
         u=urlsplit(url)
         w.require(u.scheme=='https' and u.hostname in ('api.github.com','api.scryfall.com','token.actions.githubusercontent.com')
             and not u.username and not u.password and u.port is None and not u.fragment,'TRANSPORT_DESTINATION')
@@ -34,9 +36,18 @@ class PlatformHTTP:
         if body is not None:
             payload=w.documents.owned(body,limit=65536);headers['Content-Type']='application/json'
         context=ssl.create_default_context();context.minimum_version=ssl.TLSVersion.TLSv1_2
+        budget=getattr(self,'budget',None)
+        if u.hostname=='api.github.com'and budget is not None:budget.reserve(method,u.path)
         conn=http.client.HTTPSConnection(u.hostname,timeout=10,context=context)
         started=time.monotonic()
         try:
+            if effect is not None:
+                permit,evidence,action,target,content=effect
+                w.require(url==target and method==('GET'if action=='acquire'else'POST'),'PILOT_EFFECT_BINDING')
+                if action=='deliver':w.require(content==body,'PILOT_EFFECT_BINDING')
+                # No REST/Git reservation or pacing may occur after this final
+                # local expiry/integrity and single-use check, before sending.
+                permit.authority.consume_effect(permit,evidence,action,target,content)
             conn.request(method,u.path+('?' +u.query if u.query else ''),payload,headers)
             response=conn.getresponse();chunks=[];size=0
             while True:
@@ -45,7 +56,11 @@ class PlatformHTTP:
                 w.require(size<=limit,'RESPONSE_BUDGET')
                 if not part:break
                 chunks.append(part)
-            return response.status,b''.join(chunks),{'Content-Type':response.getheader('Content-Type','')}
+            headers={key:response.getheader(key,'')for key in('Content-Type','x-ratelimit-remaining','x-ratelimit-reset','retry-after')}
+            if budget is not None and u.hostname=='api.github.com'and (response.status in(401,403,429)or headers['x-ratelimit-remaining']=='0'):
+                budget.restrict(response.status,headers)
+                raise w.WatchlistError('GITHUB_RESTRICTION_DEFER')
+            return response.status,b''.join(chunks),headers
         except w.WatchlistError:raise
         except Exception:raise w.WatchlistError('HTTPS_REQUEST_UNCERTAIN' if method=='POST' else 'HTTPS_REQUEST_FAILED')from None
         finally:conn.close()
@@ -75,6 +90,10 @@ class ScryfallHTTPS:
         from .watchlist_service import request_document,RESPONSE_BYTES
         p=self.permit.check(action='acquire');s=w.check_subject(request.get('subject'))
         w.require(request==request_document(s) and s['subject_id']in p['subject_ids'],'TRANSPORT_DESTINATION')
+        from .watchlist_pilot import PilotAuthority
+        if type(self.permit.authority)is PilotAuthority:
+            context=self.permit.authority.before_effect(self.permit,'acquire',request['url'],request)
+            self.http.effect=(self.permit,context,'acquire',request['url'],request)
         result=self.http.request('GET',request['url'],limit=RESPONSE_BYTES)
         self.permit.check(action='acquire')
         return result
@@ -85,6 +104,7 @@ class GitHubREST:
         from .watchlist_authority import ProductionPermit
         w.require(type(permit)is ProductionPermit,'PRODUCTION_PERMIT_REQUIRED')
         self.permit=permit;self.boundary=permit.boundary;self.repository=permit.record['body']['recipient'];self.http=PlatformHTTP()
+        if hasattr(permit.authority,'ledger'):self.http.budget=permit.authority.ledger
     def destination(self):
         p=self.permit.check(action='deliver');r=p['recipient'];w.require(r==self.repository,'PRIVATE_DESTINATION_REQUIRED')
         repo=self.http.json('GET',API+'/repos/'+r['repository'])
@@ -106,13 +126,20 @@ class GitHubREST:
                 and type(row.get('body'))is str and len(row['body'].encode())<=32768,'DELIVERY_READ_FAILED')
             # A separate endpoint read, not trust in a previous POST response.
             if '<!-- mtglab-digest:' in row['body']:
-                current=self.http.json('GET',API+'/repos/'+self.repository['repository']+'/issues/comments/'+str(row['id']))
-                w.require(current.get('id')==row['id']and current.get('body')==row['body'],'DELIVERY_UNCERTAIN')
+                from .watchlist_pilot import PilotAuthority
+                if type(self.permit.authority)is not PilotAuthority:self.readback(row)
             checked.append({'id':row['id'],'body':row['body']})
         self.permit.check(action='deliver');return checked
+    def readback(self,row):
+        current=self.http.json('GET',API+'/repos/'+self.repository['repository']+'/issues/comments/'+str(row['id']))
+        w.require(current.get('id')==row['id']and current.get('body')==row['body'],'DELIVERY_UNCERTAIN')
     def post(self,body):
         w.require(type(body)is str and len(body.encode())<=32768,'DIGEST_BUDGET')
         url=self.destination()
+        from .watchlist_pilot import PilotAuthority
+        if type(self.permit.authority)is PilotAuthority:
+            context=self.permit.authority.before_effect(self.permit,'deliver',url,{'body':body})
+            self.http.effect=(self.permit,context,'deliver',url,{'body':body})
         try:status,raw,headers=self.http.request('POST',url,body={'body':body})
         except w.WatchlistError:raise w.WatchlistError('AMBIGUOUS_DELIVERY')from None
         if status in (400,401,403,404,410,422,429):raise w.WatchlistError('DEFINITE_DELIVERY_FAILURE')
@@ -163,6 +190,10 @@ class PrivateGitCheckpoint:
             if remote==head:self.expected=head
         return remote
     def publish(self):
+        if hasattr(self.permit.authority,'ledger'):
+            # Budget commits must not interleave with this checkpoint's
+            # expected-parent/push/readback sequence (two metadata reads).
+            self.permit.authority.ledger.ensure(2)
         remote=self.reconcile();head=self.git('rev-parse','HEAD')[1]
         if head!=self.expected:
             # Only a previously uncertain checkpoint may be ahead of the remote.

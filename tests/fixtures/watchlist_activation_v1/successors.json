@@ -1,0 +1,454 @@
+{
+  "additions": {
+    "docs/PRIVATE_MARKET_WATCHLIST_PRODUCTION_ACTIVATION_V1.md": {
+      "bytes": 13481,
+      "sha256": "ac171f3c710eb9cc79cb8e28e5e4fa3cbdca1bf0e186d15782b990c8da3464b4"
+    },
+    "operations/private-market-watchlist/settings.json.template": {
+      "bytes": 118,
+      "sha256": "8588c38f92d091c4ca6821d406185ab0bc9bec3e545e4365e97ff1f4b6ae4543"
+    },
+    "src/market/watchlist_authority.py": {
+      "bytes": 16186,
+      "sha256": "00c6a031ae1def45f684fb405acfbefa0a369e2b179f115d2a25858ff2b86f76"
+    },
+    "src/market/watchlist_operation.py": {
+      "bytes": 9046,
+      "sha256": "a130d9b68fc350f3329d17b2be09f833b6b8c22018210c3c164c97c86950ce35"
+    },
+    "src/market/watchlist_pilot.py": {
+      "bytes": 20692,
+      "sha256": "45729472d84d60d56a981dbbbbca6208e0ea267bf0c42af5bec4d5b9db6320de"
+    },
+    "src/market/watchlist_platform.py": {
+      "bytes": 12953,
+      "sha256": "bae4f4cb80dad3fc8dd7140c664fadcc775441f07b287141be965180c4debd0c"
+    },
+    "tests/market_production_fixture.py": {
+      "bytes": 12744,
+      "sha256": "573e6d1360b1536ecb8f7cc0fe79d05ab1c2832d4e073f6b094e1c4e149c4435"
+    },
+    "tests/test_market_watchlist_operation_read_consistency.py": {
+      "bytes": 11277,
+      "sha256": "b094662925efd3edc7a5eb694bd2ea3c51b914263c02e2b649d78e81d1e0eb86"
+    },
+    "tests/test_market_watchlist_pilot.py": {
+      "bytes": 29156,
+      "sha256": "0409aac1525ac2707dd9c94e5f0cf26ed1a554ee1df16dd6ebbdc261847e1f14"
+    },
+    "tests/test_market_watchlist_production_boundary.py": {
+      "bytes": 7370,
+      "sha256": "f2b07f7f92f1dc6753e2bead42d22e8c5e2a3c1233f76f16e1fc70baab84c116"
+    },
+    "tests/test_watchlist_activation_preservation.py": {
+      "bytes": 2413,
+      "sha256": "0a59bf4d8f13c024185a861c93d982cbf7ce8a1093a3fbaf6e5ad3c3d63be4eb"
+    }
+  },
+  "base": "fd16b516c5f10a7f595538d6116a5ef33487cda0",
+  "historical_ledgers": {
+    "tests/fixtures/candidate_abilities_v1/successors.json": {
+      "bytes": 48287,
+      "sha256": "60d6111c03182098e386a3aa6ff7f12dffb3424dd0bc1a70abbd74b6c3ed4c38"
+    },
+    "tests/fixtures/candidate_mana_choices_v1/successors.json": {
+      "bytes": 169157,
+      "sha256": "19dacecb928dd16a0362cc1b1801036fe6ff7007de400deaa7d36d2f690772cb"
+    },
+    "tests/fixtures/candidate_mana_costs_v1/successors.json": {
+      "bytes": 96135,
+      "sha256": "461fa2d52f3ee80ac1d58a992816f0e73316bcc504aa7caf4fbd5f923de3170d"
+    },
+    "tests/fixtures/candidate_mana_v1/successors.json": {
+      "bytes": 84924,
+      "sha256": "96035ea5bab59fdc36d9b1d1a329e7c665ba9f63457ed7f13f42cdef39c24760"
+    },
+    "tests/fixtures/ci_workflow_v1/successors.json": {
+      "bytes": 24927,
+      "sha256": "b5a31080d71a874532f11383b6b9c06af40168996106a786941dedfa08698af9"
+    },
+    "tests/fixtures/collection_deck_analysis_v1/successors.json": {
+      "bytes": 5146,
+      "sha256": "3949aebfe05012cc01415b79c9fc65295862cf8e8f67cffd55b7bdb9480151b9"
+    },
+    "tests/fixtures/documentation_continuity_v1/successors.json": {
+      "bytes": 18554,
+      "sha256": "1028116c72b31751ac6e4aba4d5ae4fe477d43264b928225603f332fb0985057"
+    },
+    "tests/fixtures/draw_access_v1/successors.json": {
+      "bytes": 2652,
+      "sha256": "b9805847403bd97cd42a081123cc59032e5c516c2ffe62526ef640912a16ec16"
+    },
+    "tests/fixtures/factual_admission_v1/successors.json": {
+      "bytes": 14795,
+      "sha256": "92531fff5c1544406fc08061116985f5f78d6bff28b0794d4bfaeb882b521291"
+    },
+    "tests/fixtures/factual_limited_retention_v1/successors.json": {
+      "bytes": 16722,
+      "sha256": "a4480afaaf3ae033c1c1ffc36e7d98dab6d2b4686042458c2214c58d44847be6"
+    },
+    "tests/fixtures/local_workbench_v1/successors.json": {
+      "bytes": 1617,
+      "sha256": "7c83b47659a33b09baacd0434ff81806b9dd3e7a3a087c460b66b6dde6ab1515"
+    },
+    "tests/fixtures/market_watchlist_storage_integrity/successors.json": {
+      "bytes": 17301,
+      "sha256": "8df86e835bc86ff77f8a3b8af4fdf78a25d2a0050700542a2910ffaf374373af"
+    },
+    "tests/fixtures/market_watchlist_v1/successors.json": {
+      "bytes": 137904,
+      "sha256": "40d7c14f188823690074f27b65d7c786fd61dd44485476d27d6f6521bc0180a9"
+    },
+    "tests/fixtures/mtgjson_evidence_v1/successors.json": {
+      "bytes": 16018,
+      "sha256": "2b1998ce0c33618be1ffbfb1c02095560848eeb51be61a769705eed468e4255b"
+    },
+    "tests/fixtures/pack_target_odds_v1/successors.json": {
+      "bytes": 4940,
+      "sha256": "c195d944bb7fa672207d476de919da721ec30ca901e896adcc0ca4269a0de946"
+    },
+    "tests/fixtures/portable_research_v1/successors.json": {
+      "bytes": 2469,
+      "sha256": "c7aba41b404be611cc955fa83eed41d3971d2b08e2f6a280762e2c6b338583ed"
+    },
+    "tests/fixtures/private_activation_v1/successors.json": {
+      "bytes": 4186,
+      "sha256": "d1cb7baf0baecf0150ca2d79c8f816213434e503a2dcb530bdb51b3ccb72d0d4"
+    },
+    "tests/fixtures/private_factual_candidate_v1/successors.json": {
+      "bytes": 94390,
+      "sha256": "264185bf93e77be7867abb60cdcc575529d2af511be80c34ae4da4340a5280c1"
+    },
+    "tests/fixtures/private_mtgjson_v1/successors.json": {
+      "bytes": 7692,
+      "sha256": "9c7db032d239568fecd7e322a7239ffdec8299fa0c3fbfefbf832ec5a2e74f1c"
+    },
+    "tests/fixtures/release_reconciliation_v1/successors.json": {
+      "bytes": 3202,
+      "sha256": "602ab5215846e6047fbfcd7a3e98488047b8a6baf648ddb70f8891bbb7a5fb1d"
+    },
+    "tests/fixtures/resource_assignment_v1/successors.json": {
+      "bytes": 2296,
+      "sha256": "0f5b49fb78d2798749c31cd4acbd73896eb430b246a58523c98a45597a1ca726"
+    },
+    "tests/fixtures/rules_composition_v1/successors.json": {
+      "bytes": 3629,
+      "sha256": "0ebfef3ae46739a4e261daa71d350c2fd60c40fc5827c11ca8ac4cdba39dc49e"
+    },
+    "tests/fixtures/rules_reasoning_v1/successors.json": {
+      "bytes": 3056,
+      "sha256": "747750e5698fd6efda6cd44459135458dcae0238aea1e8cae611af3bea1fc25d"
+    },
+    "tests/fixtures/set_preparation_v1/successors.json": {
+      "bytes": 870,
+      "sha256": "41c0375340930dbc0fdd95165a264171b7c187d0658d0f2735d2e03faf6b1126"
+    },
+    "tests/fixtures/standard_envelope_v1/successors.json": {
+      "bytes": 12828,
+      "sha256": "85771bd4e31de0e6ecba8315ca24dae910ca38f8d4588970c64df09ff8cfaa14"
+    },
+    "tests/fixtures/supplied_deck_consistency_v1/successors.json": {
+      "bytes": 1995,
+      "sha256": "0703ef4afbc95d0ac0877807236e967a1b4e54c374fd7ed2cc768ef96004d019"
+    },
+    "tests/fixtures/validation_budget_v2/successors.json": {
+      "bytes": 92470,
+      "sha256": "a8bebf8d9097240c6aa0eccfdca37657989df984114bf0cb92d1796c605b02a3"
+    }
+  },
+  "predecessor_implementation": "sha256:69af179db28ed7591595097bd552e360bbf451310d4839ccda6c285fe4384030",
+  "predecessor_sources": {
+    "card_rules_pilot/contract.py": {
+      "bytes": 4503,
+      "sha256": "6ab87a46c13d91b799e1c30e96323898feb08d05ec80d486c4204784d27334e5"
+    },
+    "market/__init__.py": {
+      "bytes": 1196,
+      "sha256": "e14aa38a3114f9b254175515f792a7372191f4d50ec1992d4c6b880c6d2dc707"
+    },
+    "market/intelligence.py": {
+      "bytes": 14919,
+      "sha256": "1d785b3f600910dd5176dbd3100dec6e5afcfcd16de5c66248f942d135ee2cec"
+    },
+    "market/models.py": {
+      "bytes": 6857,
+      "sha256": "aace93bda92d6e8a86ebf7418061fc17a4fec2db64e26c120f8bff96ce0bef22"
+    },
+    "market/watchlist.py": {
+      "bytes": 10104,
+      "sha256": "e3df728971d86e0367dfda399a4d4880eafcb9890deea72a36dd165c77a1cd87"
+    },
+    "market/watchlist_run.py": {
+      "bytes": 18333,
+      "sha256": "d05f5fe6d9e5c32bc306be2e9d5694e2af19ef80fe10e3be4c6883d58e3015c1"
+    },
+    "market/watchlist_service.py": {
+      "bytes": 9904,
+      "sha256": "f4265813cfa6d60df8134ec34f959e8fc42117547e9592701bdc36063fc74bf1"
+    },
+    "market/watchlist_store.py": {
+      "bytes": 9127,
+      "sha256": "36a2a8829e8f43e4aa76dafbd2a138f8feb65b80982b030096059b00280d861e"
+    }
+  },
+  "replacements": {
+    "CHANGELOG.md": {
+      "edit": {
+        "end": 83244,
+        "new_sha256": "9ff370e5c3464177e6f9fa78fea999dc0b01915bb3d76edd736576cd2d8466e9",
+        "old": "",
+        "start": 82784
+      },
+      "new": {
+        "bytes": 83244,
+        "sha256": "d505e2191ed99fc08cd8cb010e203ae1655c51cf87031675af76eb624c10076a"
+      },
+      "old": {
+        "bytes": 82784,
+        "sha256": "130d13cfcf6def0f1b1be53f1864a3eec4acde70b65bc104333b317db3a2f42f"
+      }
+    },
+    "PROJECT_INVENTORY.md": {
+      "edit": {
+        "end": 126806,
+        "new_sha256": "6c84f7f24530c1764a60d36c4149055b72fe3b17d012a112dd976a372de0bf74",
+        "old": "",
+        "start": 126313
+      },
+      "new": {
+        "bytes": 126806,
+        "sha256": "e7491599268a5d91a186d78878bde986846b9afe1342beeda3b7bfc95dde7f85"
+      },
+      "old": {
+        "bytes": 126313,
+        "sha256": "dae3da11eec756aac085ca52389612a5500559e5534c6554500e2d1f21799602"
+      }
+    },
+    "docs/CODEX_WORKFLOW.md": {
+      "edit": {
+        "end": 5476,
+        "new_sha256": "2b2f028f036956fd99d4e89ea06fa025253995d71d94701d6a5376dbacbccb72",
+        "old": "",
+        "start": 4623
+      },
+      "new": {
+        "bytes": 5476,
+        "sha256": "975e02b7110e2456c67dab2585d6245e23dd87aeb92a80f6d62bc97437deb20a"
+      },
+      "old": {
+        "bytes": 4623,
+        "sha256": "bf7d4f9d4f16e81c97b6f4bf8a362bbc2d3e23b47d09851ad6a4a33160ea32dd"
+      }
+    },
+    "docs/HANDOFF.md": {
+      "edit": {
+        "end": 126037,
+        "new_sha256": "1ae9f72cb3817415f8896ed1485da5b8afda835ee9bba2c5b19ca0e7c61361a5",
+        "old": "",
+        "start": 125612
+      },
+      "new": {
+        "bytes": 126037,
+        "sha256": "babfefb89bd1fddd99178f2eab9c56ea46e8dc3861e159e33759aa0efc1f469d"
+      },
+      "old": {
+        "bytes": 125612,
+        "sha256": "a08abf10a5b185fc82ba588a7e66d78cb4a4555c912a5c9cd1b5f8f22d2e34cf"
+      }
+    },
+    "docs/NEXT_TASK.md": {
+      "edit": {
+        "end": 95025,
+        "new_sha256": "2984063668f2bc313c05283be356a119605ee8ae0f7ff32970e06f9e43dcce4c",
+        "old": "",
+        "start": 94570
+      },
+      "new": {
+        "bytes": 95025,
+        "sha256": "ce2c966f89862bdaba43535fe5c63f2962fc7d162e1d9ea5546e6f10c99cc304"
+      },
+      "old": {
+        "bytes": 94570,
+        "sha256": "aeddc167264ac8255575ff1349b072ac6b6eb5c5de3e982f05c9bc088b7dbaf3"
+      }
+    },
+    "docs/PROJECT_STATUS.md": {
+      "edit": {
+        "end": 146035,
+        "new_sha256": "1e9ce1b1f756e21196d25b966c380c0424c740bed89d1a799c88f956e4207156",
+        "old": "",
+        "start": 145582
+      },
+      "new": {
+        "bytes": 146035,
+        "sha256": "377ea2100149523c67f1e0a41e5a0f09a135d7448f894d41a5d4cdfe1c794e55"
+      },
+      "old": {
+        "bytes": 145582,
+        "sha256": "4d9679550f549b972280272d8174b0af85b9ac9f993a59e4d1e83d3dc3624e53"
+      }
+    },
+    "docs/ROADMAP.md": {
+      "edit": {
+        "end": 75406,
+        "new_sha256": "39762ce23713b2bf94c60f3313e634b5284f5e76cae6eb5c9dc2c6e7d3a3a1e8",
+        "old": "",
+        "start": 74886
+      },
+      "new": {
+        "bytes": 75406,
+        "sha256": "f3531e29bff6bfaba46bb46649df9085116437365278850a8bf4d3a19dc5b9a1"
+      },
+      "old": {
+        "bytes": 74886,
+        "sha256": "bf7d1190728d801a0ddaa23a18193cae984f32f65e397c99e1d35318a4011d5b"
+      }
+    },
+    "docs/SESSION_STATE.md": {
+      "edit": {
+        "end": 112861,
+        "new_sha256": "47bc83d956691016c411839bf1208663d4597557984937f9560fc0655e1bcab6",
+        "old": "",
+        "start": 112335
+      },
+      "new": {
+        "bytes": 112861,
+        "sha256": "9a242a8c57e1bc459e3529d9e82a2be243cd32075372c8e21dbdf496207cd492"
+      },
+      "old": {
+        "bytes": 112335,
+        "sha256": "7568a24cd69c6fd397176da915e1bb0b9df6aec674dafa900add5b55c557bdac"
+      }
+    },
+    "operations/private-market-watchlist/workflow.yml.template": {
+      "edit": {
+        "end": 3678,
+        "new_sha256": "1b6bd4d79845493d7787cc0973ad23563725520d987ee9eea602a8f28c7be550",
+        "old": ": do not install or activate without separate Owner approval.\n# Proposed schedule, deliberately not installed: cron '17 7 * * *' (best effort).\nname: Private market watchlist (disabled)\non:\n  workflow_dispatch:\n    inputs:\n      implementation_commit:\n        description: Separately reviewed exact validated public implementation commit\n        required: true\npermissions:\n  contents: read\nconcurrency:\n  group: private-market-watchlist\n  cancel-in-progress: false\njobs:\n  monitor:\n    if: ${{ false }} # Hard disabled; a dispatch or variable cannot grant authority.\n    runs-on: ubuntu-latest\n    timeout-minutes: 15 # Includes setup; operational calculation ceiling remains 600s.\n    permissions:\n      contents: write\n      issues: write\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          path: operations\n          persist-credentials: false\n      - uses: actions/checkout@v4\n        with:\n          repository: IDontFeelNone/MTG-Lab\n          ref: ${{ inputs.implementation_commit }}\n          path: implementation\n          persist-credentials: false\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - name: Refuse activation until reviewed production policy integration exists\n        working-directory: implementation\n        env:\n          PYTHONPATH: src\n        run: python -m market.watchlist_run\n# Future approved deployment must verify exact code SHA, private destination,\n# source/policy identity, quota and scope before credentials or provider calls.\n# Persist sanitized records and pending outbox to private Git BEFORE delivery;\n# publication/readback receipts and material baseline commits follow delivery.\n# Only scoped ephemeral GITHUB_TOKEN may be used. Never put private data in the\n# public implementation repository or public artifacts. No paid overage allowed.\n# GitHub email delivery, outage reporting and seven real cycles need verification.\n# Revocation: disable the deployed workflow AND revoke the reviewed policy",
+        "start": 19
+      },
+      "new": {
+        "bytes": 3680,
+        "sha256": "6741f57dd8b0b9889b08fc94045865b0ff71c3d0f6f449712ebfb7719dfe3be0"
+      },
+      "old": {
+        "bytes": 2025,
+        "sha256": "fd2da28d0e005f0976cfee21070ff5e05d52bb35a357f98eecbec911636c9900"
+      }
+    },
+    "src/market/watchlist_run.py": {
+      "edit": {
+        "end": 19223,
+        "new_sha256": "e3820969ece121f553ed02b7a97593c9562654e26748fb88492bec9c8248363d",
+        "old": "offline acquisition-to-readback lifecycle; production invocation fails closed.\"\"\"\nfrom copy import deepcopy\nfrom datetime import timedelta\nimport hashlib\nimport json\nfrom pathlib import Path\nimport sys\n\nfrom . import watchlist as w\nfrom .watchlist_service import (IsolatedMarketBoundary,OperatingPermit,ScryfallWatchlistService,\n                               require_permit,live_operation)\nfrom .watchlist_store import WatchlistStore,implementation_identity\n\n\ndef github_request_document(method,recipient,body=None):\n    \"\"\"Exact REST adapter specification; no credentials or network invocation.\"\"\"\n    w.require(method in ('GET','POST') and recipient==dict(repository='isolated/operations',private=True,issue=1),'PRIVATE_DESTINATION_REQUIRED')\n    request=dict(method=method,url='https://api.github.com/repos/'+recipient['repository']+'/issues/1/comments',\n        headers={'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',\n            'User-Agent':'MTGLab-Watchlist/1.0'},scope='ISOLATED_SYNTHETIC_ONLY')\n    if method=='POST':\n        w.require(type(body) is str and len(body.encode())<=32768,'DIGEST_BUDGET')\n        request['json']={'body':body}\n    return request\n\n\nclass SyntheticGitHub:\n    \"\"\"Durable isolated remote fixture, independent of the application's state.\"\"\"\n    def __init__(self,boundary):\n        w.require(type(boundary) is IsolatedMarketBoundary,'ISOLATED_BOUNDARY')\n        self.boundary=boundary;self.path=boundary.root/'remote-comments.json';self.mode='OK';self.posts=0;self.requests=[]\n        self.repository=dict(repository='isolated/operations',private=True,issue=1)\n    def comments(self):\n        self.boundary.check_root(self.boundary.root)\n        w.require(self.path==self.boundary.root/'remote-comments.json' and not self.path.is_symlink(),'DELIVERY_PATH')\n        self.requests.append(github_request_document('GET',self.repository))\n        if self.mode=='READ_FAILURE':raise w.WatchlistError('DELIVERY_READ_FAILED')\n        if not self.path.exists():return []\n        w.require(self.path.stat().st_size<=1048576,'DELIVERY_SCAN_BUDGET')\n        try:rows=json.loads(self.path.read_text())\n        except (ValueError,UnicodeError):raise w.WatchlistError('DELIVERY_READ_FAILED') from None\n        w.require(type(rows) is list and len(rows)<=128,'DELIVERY_SCAN_BUDGET')\n        for row in rows:\n            w.require(type(row) is dict and set(row)=={'id','body'} and type(row['id']) is int\n                and row['id']>0 and type(row['body']) is str and len(row['body'].encode())<=32768,'DELIVERY_READ_FAILED')\n        return rows\n    def post(self,body):\n        self.boundary.check_root(self.boundary.root)\n        if self.mode=='FAIL_BEFORE':raise w.WatchlistError('DEFINITE_DELIVERY_FAILURE')\n        self.requests.append(github_request_document('POST',self.repository,body))\n        rows=self.comments();comment=dict(id=len(rows)+1,body=body);rows.append(comment)\n        self.path.write_bytes(w.documents.owned(rows));self.posts+=1\n        if self.mode=='TIMEOUT_AFTER':raise w.WatchlistError('AMBIGUOUS_DELIVERY')\n        if self.mode=='TAMPER_READBACK':\n            rows[-1]['body']+=' tampered';self.path.write_bytes(w.documents.owned(rows))\n        return comment['id']\n\n\nclass GitHubIssueDelivery:\n    def __init__(self,permit,transport):\n        require_permit(permit)\n        w.require(type(transport) is SyntheticGitHub and transport.boundary is permit.boundary,'OFFLINE_DELIVERY_REQUIRED')\n        self.permit=permit;self.transport=transport\n    def find(self,digest):\n        policy=require_permit(self.permit)\n        w.require(self.transport.repository==policy['recipient'],'PRIVATE_DESTINATION_REQUIRED')\n        b=w.verify(digest,'watchlist-digest-v1')['body']\n        w.require(b['policy_id']==self.permit.record['record_id'],'DELIVERY_POLICY_MISMATCH')\n        rows=self.transport.comments()\n        w.require(len(rows)<=128,'DELIVERY_SCAN_BUDGET')\n        marker='<!-- mtglab-digest:'+digest['record_id']+' -->'\n        found=[r for r in rows if marker in r.get('body','')]\n        w.require(len(found)<=1,'DELIVERY_UNCERTAIN')\n        if not found:return None\n        expected=marker+'\\n'+b['text']\n        w.require(found[0]['body']==expected,'DELIVERY_UNCERTAIN')\n        return w.sealed('watchlist-delivery-receipt-v1',dict(digest_id=digest['record_id'],comment_id=found[0]['id'],\n            body_sha256=hashlib.sha256(expected.encode()).hexdigest(),recipient=policy['recipient'],\n            status='ISSUE_READBACK_CONFIRMED',email_arrival='NOT_ESTABLISHED',scope='ISOLATED_SYNTHETIC_ONLY'))\n    def deliver(self,digest,*,uncertain=False):\n        found=self.find(digest)\n        if found:return found\n        w.require(not uncertain,'DELIVERY_UNCERTAIN')\n        self.transport.post('<!-- mtglab-digest:'+digest['record_id']+' -->\\n'+digest['body']['text'])\n        found=self.find(digest)\n        w.require(found is not None,'DELIVERY_UNCERTAIN')\n        return found\n\n\nclass WatchlistMonitor:\n    def __init__(self,store,service,delivery):\n        w.require(type(store) is WatchlistStore and type(service) is ScryfallWatchlistService and\n            type(delivery) is GitHubIssueDelivery,'NATIVE_COMPONENTS_REQUIRED')\n        w.require(store.permit is service.permit is delivery.permit,'POLICY_MISMATCH')\n        self.store=store;self.service=service;self.delivery=delivery;self.permit=store.permit\n\n    def _deliver(self,state):\n        for did,entry in sorted(state['outbox'].items()):\n            digest=self.store.read(entry['record_id'])\n            w.require(did==digest['record_id'],'OUTBOX_INTEGRITY')\n            if entry['status']=='DELIVERED':\n                receipt=self.delivery.find(digest)\n                w.require(receipt is not None and receipt['record_id']==entry['receipt'],'DELIVERY_RECEIPT_DRIFT')\n                continue\n            if entry['attempts']>=3 and entry['status']!='DELIVERY_UNCERTAIN':continue\n            uncertain=entry['status']=='DELIVERY_UNCERTAIN'\n            # Durable intent BEFORE external side effect; a lost response is\n            # uncertain on restart, never evidence that posting failed.\n            entry.update(status='DELIVERY_UNCERTAIN',attempts=entry['attempts']+1)\n            self.store.commit(state)\n            try:\n                receipt=self.delivery.deliver(digest,uncertain=uncertain)\n            except w.WatchlistError as error:\n                entry['status']='FAILED' if error.code=='DEFINITE_DELIVERY_FAILURE' else 'DELIVERY_UNCERTAIN'\n                entry['diagnostic']=error.code;self.store.commit(state);continue\n            self.store.put(receipt);entry.update(status='DELIVERED',receipt=receipt['record_id'],diagnostic=None)\n            # The exact source records in the confirmed digest advance baseline.\n            for sid,rid in digest['body']['advance_baselines'].items():\n                new=w.check_observation(self.store.read(rid))\n                old=self.store.read(state['material'][sid]) if sid in state['material'] else None\n                if old is None or w.time(new['body']['retrieved_at'])>=w.time(old['body']['retrieved_at']):state['material'][sid]=rid\n            self.store.commit(state)\n\n    def run(self):\n        require_permit(self.permit)\n        with self.store.locked():\n            state=self.store.state();w.require(bool(state['configs']),'NO_CONFIGURATION')\n            config=self.store.read(state['configs'][-1]);policy=require_permit(self.permit,config=config)\n            self._deliver(state)\n            c=config['body'];clock=self.permit.boundary.clock;started=clock.elapsed\n            require_permit(self.permit,config=config)\n            today=clock.now.date();window=str(today.toordinal()//c['interval_days'])\n            implementation=implementation_identity()\n            rid=w.identity('watchlist-run-v1',dict(config=config['record_id'],policy=self.permit.record['record_id'],window=window,implementation=implementation))\n            incomplete=any(not previous['complete'] for previous in state['runs'].values())\n            now=w.stamp(clock.now)\n            if state['last_run']:w.require(w.time(now)>=w.time(state['last_run']),'TIMESTAMP_ORDER')\n            if rid in state['runs'] and state['runs'][rid]['complete']:\n                self.store.commit(state)\n                return dict(run_id=rid,status='REUSED_COMPLETE_RUN',outbox=deepcopy(state['outbox']),live=False)\n            if state['last_run'] and (today-w.time(state['last_run']).date()).days<c['interval_days']:\n                return dict(status='NO_ACQUISITION_NOT_DUE',config_id=config['record_id'],\n                    next_monitoring_on=(w.time(state['last_run']).date()+timedelta(days=c['interval_days'])).isoformat(),\n                    outbox=deepcopy(state['outbox']),live=False)\n            run=state['runs'].setdefault(rid,dict(config=config['record_id'],window=window,observations={},attempts={},receipts=[],complete=False))\n            health=[]\n            if incomplete:health.append('INTERRUPTED_RUN_RETAINED_RESULTS_AVAILABLE')\n            if state['last_success']:\n                gap=(clock.now-w.time(state['last_success'])).total_seconds()\n                if gap>c['interval_days']*86400*1.5:health.append('STALE_COLLECTION')\n            gap=(clock.now-w.time(state['last_run'] or c['created_at'])).total_seconds()\n            if gap>c['interval_days']*86400+7200:health.append('MISSED_OR_LATE_WINDOW')\n            if any(e['status']!='DELIVERED' for e in state['outbox'].values()):health.append('DELIVERY_PENDING_FAILED_OR_UNCERTAIN')\n            preceding=[self.store.read(x)['body'] for r in state['runs'].values() for x in r['receipts'][-1:]]\n            if preceding and max(preceding,key=lambda r:r['collected_at'])['acquisition_status']!='SUCCESS':\n                health.append('PRIOR_ACQUISITION_FAILURE')\n            deferred=state['acquisition_restriction'] is not None and state['acquisition_restriction']['policy_id']==c['policy_id']\n            if deferred:health.append('PROVIDER_RESTRICTION_REQUIRES_REVIEW')\n            for s in c['subjects']:\n                sid=s['subject_id']\n                if sid in run['observations']:continue\n                require_permit(self.permit,config=config)\n                # Reuse a committed same-day result across config revisions.\n                prior=next((self.store.read(x) for x in reversed(state['observations'])\n                    if self.store.read(x)['body']['subject']==s and self.store.read(x)['body']['retrieved_at'][:10]==now[:10]\n                    and self.store.read(x)['body']['policy_id']==c['policy_id']),None)\n                if prior is not None:obs=prior\n                elif deferred:obs=w.observation(s,state='DEFERRED',retrieved_at=clock.now,policy_id=c['policy_id'])\n                else:\n                    def begin_attempt():\n                        used=run['attempts'].get(sid,0)\n                        w.require(used<3,'ATTEMPT_BUDGET')\n                        if state['last_request']:\n                            clock.sleep(max(0,1-(clock.now-w.time(state['last_request'])).total_seconds()))\n                        day=w.stamp(clock.now)[:10];n=state['attempts'].get(day,0)\n                        w.require(n<75,'DAILY_REQUEST_BUDGET');state['attempts'][day]=n+1\n                        run['attempts'][sid]=used+1\n                        state['last_request']=w.stamp(clock.now);self.store.commit(state)\n                    try:obs=self.service.collect(s,started=started,begin_attempt=begin_attempt)\n                    except w.WatchlistError as error:\n                        if error.code!='ATTEMPT_BUDGET':raise\n                        obs=w.observation(s,state='RETRIEVAL_FAILED',retrieved_at=clock.now,policy_id=c['policy_id'])\n                self.store.put(obs)\n                if obs['record_id'] not in state['observations']:state['observations'].append(obs['record_id'])\n                run['observations'][sid]=obs['record_id']\n                if obs['body']['state'] in ('RATE_LIMITED','RESTRICTED'):\n                    deferred=True;state['acquisition_restriction']=dict(policy_id=c['policy_id'],state=obs['body']['state'],observed_at=obs['body']['retrieved_at'])\n                self.store.commit(state)\n            retained=[self.store.read(x) for x in state['observations']]\n            priced_history={}\n            for item in retained:\n                if item['body']['state']=='PRICED':priced_history.setdefault(item['body']['subject']['subject_id'],[]).append(item)\n            comparisons=[];advance={};text=['MTG Lab \u2014 private market watchlist',\n                'Monitoring UTC date: '+now[:10]+' | interval '+str(c['interval_days'])+' day(s)',\n                'Evaluated '+now+' | '+str(len(run['observations']))+'/'+str(len(c['subjects']))+' subjects',\n                'Provider price-update time: unknown; retrieval is not a provider update.']\n            priced=0;valid=0\n            for s in c['subjects']:\n                sid=s['subject_id'];obs=self.store.read(run['observations'][sid]);b=obs['body']\n                # Retained priced evidence from an interrupted earlier window is\n                # still a successful observation, even without a completed digest.\n                old=next((r for r in reversed(priced_history.get(sid,[])) if r['record_id']!=obs['record_id']\n                    and w.time(r['body']['retrieved_at'])<=w.time(b['retrieved_at'])),None)\n                baseline=self.store.read(state['material'][sid]) if sid in state['material'] else None\n                threshold=c['overrides'].get(sid,c['thresholds'])\n                previous=w.compare(obs,old,threshold);material=w.compare(obs,baseline,threshold)\n                comparisons.append(dict(subject_id=sid,observation_id=obs['record_id'],previous=previous,material=material,threshold=threshold))\n                label=w.mobile_text(b['projection'].get('name',s['provider_printing_id']))\n                text.append(label+' | '+s['finish']+'/'+s['language']+' | '+b['state']+' | USD '+str(b['price']))\n                if b['state']=='PRICED':\n                    priced+=1;state['previous'][sid]=obs['record_id']\n                    if baseline is None or material['material']:advance[sid]=obs['record_id']\n                    text.append('Previous: '+str(old['body']['price'] if old else None)+'; material baseline: '+str(baseline['body']['price'] if baseline else None))\n                    text.append('Changes: '+str(previous.get('absolute_change'))+' USD / '+str(previous.get('percentage_change'))+'%; material '+str(material.get('absolute_change'))+' USD / '+str(material.get('percentage_change'))+'%; significant='+str(material['material']))\n                    text.append('Reference dates: '+str(previous.get('reference_time'))+' / '+str(material.get('reference_time')))\n                if b['state'] in ('PRICED','NULL_PRICE','ABSENT_PRICE'):valid+=1\n                else:\n                    prior_success=next((self.store.read(x)['body'] for x in reversed(state['observations'])\n                        if self.store.read(x)['body']['subject']==s and self.store.read(x)['body']['state'] in ('PRICED','NULL_PRICE','ABSENT_PRICE')),None)\n                    if prior_success is None:text.append('Health: NO_SUCCESSFUL_COLLECTION')\n                    elif (clock.now-w.time(prior_success['retrieved_at'])).total_seconds()>c['interval_days']*86400*1.5:\n                        text.append('Health: STALE_SUBJECT_COLLECTION; last success '+prior_success['retrieved_at'])\n                text.append(b['projection'].get('source_permalink',b['source_url']))\n            health.append('PROVIDER_UPDATE_TIME_UNKNOWN')\n            acquisition='SUCCESS' if valid==len(c['subjects']) else 'FAILED' if not valid else 'PARTIAL'\n            text+=['Acquisition: '+acquisition+' | valid collections '+str(valid)+'/'+str(len(c['subjects']))+' | priced '+str(priced),\n                'Health: '+', '.join(health),\n                'Source: Scryfall. Informational daily reference prices, not offers or purchase advice.',\n                'MTG Lab is not endorsed by Scryfall or Wizards of the Coast. Email arrival is not established by issue readback.']\n            body='\\n'.join(text);w.require(len(body.encode())<=32768,'DIGEST_BUDGET')\n            digest=w.sealed('watchlist-digest-v1',dict(config_id=config['record_id'],configuration_id=c['configuration_id'],\n                implementation_id=implementation,policy_id=c['policy_id'],run_id=rid,\n                window=window,observations=sorted(run['observations'].values()),comparisons=comparisons,health=health,\n                acquisition_status=acquisition,advance_baselines=advance,text=body,scope='ISOLATED_SYNTHETIC_ONLY'))\n            self.store.put(digest)\n            state['outbox'].setdefault(digest['record_id'],dict(record_id=digest['record_id'],status='PENDING',attempts=0,receipt=None))\n            receipt=w.sealed('watchlist-run-receipt-v1',dict(run_id=rid,config_id=config['record_id'],implementation_id=implementation,policy_id=c['policy_id'],\n                collected_at=now,acquisition_status=acquisition,priced_subjects=priced,digest_id=digest['record_id'],health=health,\n                elapsed_seconds=str(clock.elapsed-started),live=False))\n            self.store.put(receipt);run['receipts'].append(receipt['record_id']);run['complete']=True\n            state['last_run']=now\n            if acquisition=='SUCCESS':state['last_success']=now\n            self.store.commit(state);self._deliver(state)\n            return dict(run_id=rid,status=acquisition,digest_id=digest['record_id'],outbox=deepcopy(state['outbox']),live=False",
+        "start": 7
+      },
+      "new": {
+        "bytes": 19927,
+        "sha256": "46516fb9f0d2bdf778e8370b783da2693e9203c242d3b86cf5eaa4b3e5142077"
+      },
+      "old": {
+        "bytes": 18333,
+        "sha256": "d05f5fe6d9e5c32bc306be2e9d5694e2af19ef80fe10e3be4c6883d58e3015c1"
+      }
+    },
+    "src/market/watchlist_service.py": {
+      "edit": {
+        "end": 10392,
+        "new_sha256": "574e30ea09efd3f7e72409e4e803cbcef732d9386d1e3c8285a0af3da800826f",
+        "old": "request/response adapter. Shipped transports are isolated, never live.\"\"\"\nfrom copy import deepcopy\nfrom datetime import timedelta\nimport hashlib\nimport json\nfrom pathlib import Path\nimport re\nimport ssl\nimport tempfile\nimport time as clocks\n\nfrom . import watchlist as w\n\nRESPONSE_BYTES=65536\nMAX_ATTEMPTS=3\nRUN_SECONDS=600\n\n\nclass SyntheticClock:\n    def __init__(self,now): self.now=w.time(w.stamp(now));self.elapsed=0.0\n    def sleep(self,seconds):\n        w.require(type(seconds) in (int,float) and 0<=seconds<=600,'CLOCK_BUDGET')\n        self.now+=timedelta(seconds=seconds);self.elapsed+=seconds\n\n\nclass IsolatedMarketBoundary:\n    \"\"\"Actual temporary-directory lifetime capability, explicitly nonproduction.\n\n    Production issuance is intentionally unavailable. Neither configuration,\n    serialized policy nor caller credentials can manufacture live authority.\n    \"\"\"\n    def __init__(self,temporary,clock):\n        w.require(type(temporary) is tempfile.TemporaryDirectory and temporary._finalizer.alive,'ISOLATED_BOUNDARY')\n        w.require(type(clock) is SyntheticClock,'ISOLATED_CLOCK')\n        self.temporary=temporary;self.root=Path(temporary.name).resolve();self.clock=clock;self.revoked=False\n        self._policies={}\n\n    def authorize(self,subjects,*,days=7,interval_days=1):\n        self.check_root(self.root)\n        w.require(type(days) is int and 1<=days<=30,'POLICY_PERIOD')\n        checked=[w.check_subject(s) for s in subjects]\n        w.require(10<=len(checked)<=25 and len({s['subject_id'] for s in checked})==len(checked),'POLICY_SUBJECTS')\n        w.require(type(interval_days) is int and 1<=interval_days<=7,'INTERVAL')\n        record=w.sealed('isolated-market-operating-policy-v1',dict(scope='ISOLATED_SYNTHETIC_ONLY',\n            provider='scryfall',method='GET /cards/{id}',source_review_id=w.SOURCE_REVIEW,\n            subject_ids=sorted(s['subject_id'] for s in checked),permitted_fields=list(w.FIELDS),\n            transient_mixed_decoding=True,requests_per_second=1,max_attempts=3,max_daily_attempts=75,\n            endpoint_quota='SYNTHETIC_ONLY_LIVE_QUOTA_UNVERIFIED',interval_days=interval_days,\n            storage='TEMPORARY_BOUNDARY_ONLY',recipient=dict(repository='isolated/operations',private=True,issue=1),\n            retention='NO_DELETION_SYNTHETIC_PILOT',recovery='SYNTHETIC_RECORDS_ONLY',\n            effective_at=w.stamp(self.clock.now),expires_at=w.stamp(self.clock.now+timedelta(days=days)),\n            revocation='NATIVE_BOUNDARY_REVOCATION_OR_TEMPORARY_LIFETIME_END'))\n        permit=object.__new__(OperatingPermit)\n        permit.boundary=self;permit.record=deepcopy(record)\n        self._policies[record['record_id']]=deepcopy(record)\n        return permit\n\n    def check_root(self,root):\n        w.require(self.temporary._finalizer.alive and self.root==Path(self.temporary.name).resolve()\n            and self.root.is_dir() and Path(root).resolve()==self.root,'ISOLATED_BOUNDARY')\n        w.require(not self.revoked,'POLICY_REVOKED')\n\n\nclass OperatingPermit:\n    def __init__(self,*args,**kwargs):raise w.WatchlistError('NATIVE_PERMIT_REQUIRED')\n    def check(self,*,root=None,config=None):\n        b=self.boundary;b.check_root(b.root if root is None else root)\n        w.require(type(b) is IsolatedMarketBoundary and b._policies.get(self.record['record_id'])==self.record,'POLICY_INTEGRITY')\n        p=self.record['body'];now=b.clock.now\n        w.require(w.time(p['effective_at'])<=now<w.time(p['expires_at']),'POLICY_EXPIRED')\n        if config is not None:\n            c=w.check_config(config)['body']\n            w.require(c['policy_id']==self.record['record_id'] and c['source_review_id']==p['source_review_id'],'POLICY_MISMATCH')\n            w.require({s['subject_id'] for s in c['subjects']}<=set(p['subject_ids']) and c['interval_days']>=p['interval_days'],'OUT_OF_POLICY')\n        return deepcopy(p)\n\n\ndef require_permit(permit,**kwargs):\n    w.require(type(permit) is OperatingPermit,'NATIVE_PERMIT_REQUIRED')\n    return permit.check(**kwargs)\n\n\nclass SyntheticHTTP:\n    \"\"\"Only static original fixture responses; no callbacks, sockets or delegation.\"\"\"\n    def __init__(self,boundary,responses):\n        w.require(type(boundary) is IsolatedMarketBoundary,'ISOLATED_BOUNDARY')\n        self.boundary=boundary;self.responses=deepcopy(responses);self.requests=[]\n    def request(self,request):\n        self.boundary.check_root(self.boundary.root);self.requests.append(deepcopy(request))\n        queue=self.responses.get(request['subject']['provider_printing_id'],[])\n        if not queue:return (503,b'',{})\n        response=queue.pop(0) if len(queue)>1 else queue[0]\n        return deepcopy(response)\n\n\ndef request_document(s):\n    s=w.check_subject(s)\n    context=ssl.create_default_context();context.minimum_version=ssl.TLSVersion.TLSv1_2\n    return dict(method='GET',url='https://api.scryfall.com/cards/'+s['provider_printing_id'],\n        headers={'User-Agent':'MTGLab-Watchlist/1.0 (+https://github.com/IDontFeelNone/MTG-Lab)',\n                 'Accept':'application/json'},subject=s,tls_minimum=context.minimum_version.name,\n        response_byte_limit=RESPONSE_BYTES)\n\n\ndef _decode(raw):\n    w.require(type(raw) is bytes and len(raw)<=RESPONSE_BYTES,'RESPONSE_BUDGET')\n    def pairs(items):\n        result={}\n        for key,value in items:\n            w.require(key not in result,'MALFORMED_RESPONSE');result[key]=value\n        return result\n    try:\n        value=json.loads(raw.decode('utf-8'),object_pairs_hook=pairs,\n            parse_constant=lambda _: (_ for _ in ()).throw(w.WatchlistError('MALFORMED_RESPONSE')))\n        w.require(type(value) is dict,'MALFORMED_RESPONSE')\n        return value\n    except (ValueError,UnicodeError,RecursionError):raise w.WatchlistError('MALFORMED_RESPONSE') from None\n\n\ndef minimize(raw,s,now,policy_id):\n    \"\"\"Only explicit selected fields survive. Never expose decoder/source errors.\"\"\"\n    s=w.check_subject(s)\n    digest=hashlib.sha256(raw).hexdigest() if type(raw) is bytes and len(raw)<=RESPONSE_BYTES else None\n    try:\n        d=_decode(raw)\n        w.require(d.get('object')=='card' and d.get('id')==s['provider_printing_id'],'IDENTITY_MISMATCH')\n        w.require(d.get('lang')==s['language'],'LANGUAGE_MISMATCH')\n        w.require(type(d.get('finishes')) is list and s['finish'] in d['finishes'],'UNSUPPORTED_FINISH')\n        projection={}\n        for key in ('name','set','collector_number'):\n            value=d.get(key)\n            if type(value) is str and len(value)<=120 and value.isprintable():projection[key]=value\n        uri=d.get('scryfall_uri')\n        if type(uri) is str and len(uri)<=160 and re.fullmatch(r'https://scryfall\\.com/card/[A-Za-z0-9._%~/-]+',uri):\n            projection['source_permalink']=uri\n        prices=d.get('prices');field=w.PRICE_FIELDS[s['finish']]\n        state='ABSENT_PRICE' if type(prices) is not dict or field not in prices else 'NULL_PRICE' if prices[field] is None else 'PRICED'\n        if state=='PRICED':\n            try:projection['price']=w.money(prices[field])\n            except w.WatchlistError:state='MALFORMED_PRICE'\n        projection.setdefault('price',None)\n    except w.WatchlistError as error:\n        state=error.code if error.code in w.OBSERVATION_STATES else 'MALFORMED_RESPONSE';projection={}\n    return w.observation(s,state=state,retrieved_at=now,policy_id=policy_id,source_digest=digest,projection=projection)\n\n\nclass ScryfallWatchlistService:\n    def __init__(self,permit,transport):\n        require_permit(permit)\n        w.require(type(transport) is SyntheticHTTP and transport.boundary is permit.boundary,'OFFLINE_TRANSPORT_REQUIRED')\n        self.permit=permit;self.transport=transport;self.last_request=None\n    def collect(self,s,*,started,begin_attempt):\n        # begin_attempt is the store-owned request-budget commit, never authority.\n        policy=require_permit(self.permit);s=w.check_subject(s)\n        w.require(s['subject_id'] in policy['subject_ids'],'OUT_OF_POLICY')\n        clock=self.permit.boundary.clock\n        for attempt in range(MAX_ATTEMPTS):\n            require_permit(self.permit)\n            if self.last_request is not None:clock.sleep(max(0,1-(clock.elapsed-self.last_request)))\n            w.require(clock.elapsed-started<RUN_SECONDS,'RUN_BUDGET')\n            begin_attempt();self.last_request=clock.elapsed\n            require_permit(self.permit)\n            w.require(clock.elapsed-started<RUN_SECONDS,'RUN_BUDGET')\n            try:status,raw,headers=self.transport.request(request_document(s))\n            except Exception:raise w.WatchlistError('TRANSPORT_FIXTURE_FAILURE') from None\n            require_permit(self.permit)\n            w.require(clock.elapsed-started<RUN_SECONDS,'RUN_BUDGET')\n            if status==429:return w.observation(s,state='RATE_LIMITED',retrieved_at=clock.now,policy_id=self.permit.record['record_id'])\n            if status in (401,403):return w.observation(s,state='RESTRICTED',retrieved_at=clock.now,policy_id=self.permit.record['record_id'])\n            if status in (408,500,502,503,504) and attempt+1<MAX_ATTEMPTS:\n                clock.sleep(2**attempt);continue\n            if status!=200:return w.observation(s,state='RETRIEVAL_FAILED',retrieved_at=clock.now,policy_id=self.permit.record['record_id'])\n            content_type=headers.get('Content-Type','application/json') if type(headers) is dict else ''\n            if content_type.split(';')[0].strip()!='application/json':return w.observation(s,state='MALFORMED_RESPONSE',retrieved_at=clock.now,policy_id=self.permit.record['record_id'])\n            return minimize(raw,s,clock.now,self.permit.record['record_id'])\n        raise w.WatchlistError('ATTEMPT_BUDGET')\n\n\ndef live_operation(*args,**kwargs):\n    \"\"\"No production policy issuer or live transport is shipped/activated",
+        "start": 12
+      },
+      "new": {
+        "bytes": 10479,
+        "sha256": "377635c8b652c5d300d63af69c8048ed8df9bbc33c3979230ac5349cc9df4024"
+      },
+      "old": {
+        "bytes": 9904,
+        "sha256": "f4265813cfa6d60df8134ec34f959e8fc42117547e9592701bdc36063fc74bf1"
+      }
+    },
+    "src/market/watchlist_store.py": {
+      "edit": {
+        "end": 12417,
+        "new_sha256": "54f56d4c8b0c189128642e597dcfddff8755de39c913a72afb7d379d08609d17",
+        "old": "identity():\n    \"\"\"Finite release inventory, not an authority or a historical hash bypass.\"\"\"\n    root=Path(__file__).resolve().parents[1]\n    names=('market/watchlist.py','market/watchlist_service.py','market/watchlist_store.py',\n        'market/watchlist_run.py','market/models.py','market/intelligence.py',\n        'market/__init__.py','card_rules_pilot/contract.py')\n    return w.identity('watchlist-implementation-v1',{\n        name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in names})\n\n\nclass WatchlistStore:\n    def __init__(self,permit):\n        require_permit(permit)\n        self.permit=permit;self.root=permit.boundary.root/'operations'\n        w.require(not self.root.is_symlink() and not (self.root/'records').is_symlink(),'STORE_PATH')\n        self.root.mkdir(exist_ok=True);(self.root/'records').mkdir(exist_ok=True)\n\n    def guard(self):\n        require_permit(self.permit)\n        w.require(self.root==self.permit.boundary.root/'operations','STORE_PATH')\n        w.require(not any(p.is_symlink() for p in (self.root,self.root/'records',self.root/'state.json',self.root/'run.lock')),'STORE_PATH')\n    @contextmanager\n    def locked(self):\n        self.guard()\n        with (self.root/'run.lock').open('a+b') as stream:\n            try:fcntl.flock(stream,fcntl.LOCK_EX|fcntl.LOCK_NB)\n            except BlockingIOError:raise w.WatchlistError('RUN_ALREADY_ACTIVE') from None\n            try:yield\n            finally:fcntl.flock(stream,fcntl.LOCK_UN)\n\n    def state(self):\n        self.guard();p=self.root/'state.json'\n        if not p.exists():return dict(version=w.VERSION,configs=[],observations=[],previous={},material={},runs={},outbox={},attempts={},acquisition_restriction=None,last_request=None,last_run=None,last_success=None)\n        value=w.verify(self._read(p,STATE_BYTES),'market-operational-head-v1')['body']\n        return self._validate_state(value)\n\n    def _validate_state(self,value):\n        \"\"\"Validate retained references before a recovery head can be published.\"\"\"\n        w.require(set(value)=={'version','configs','observations','previous','material','runs','outbox','attempts','acquisition_restriction','last_request','last_run','last_success'} and value['version']==w.VERSION,'STATE_SHAPE')\n        w.require(len(value['observations'])<=2048 and len(value['configs'])<=128 and len(value['runs'])<=64 and len(value['outbox'])<=128,'STORE_BUDGET')\n        for key in ('configs','observations'):\n            for rid in value[key]:self.read(rid)\n        for rid in (*value['previous'].values(),*value['material'].values()):\n            w.require(rid in value['observations'],'BASELINE_NOT_RETAINED');w.check_observation(self.read(rid))\n        confirmed={}\n        for did,entry in value['outbox'].items():\n            digest=self.read(entry['record_id']);w.require(did==digest['record_id'],'OUTBOX_INTEGRITY')\n            if entry['status']=='DELIVERED':\n                receipt=w.verify(self.read(entry['receipt']),'watchlist-delivery-receipt-v1')['body']\n                w.require(receipt['digest_id']==did and receipt['status']=='ISSUE_READBACK_CONFIRMED','DELIVERY_RECEIPT_DRIFT')\n                for sid,rid in digest['body']['advance_baselines'].items():\n                    obs=w.check_observation(self.read(rid))['body']\n                    w.require(obs['subject']['subject_id']==sid and obs['state']=='PRICED','BASELINE_INTEGRITY')\n                    if sid not in confirmed or obs['retrieved_at']>=self.read(confirmed[sid])['body']['retrieved_at']:\n                        confirmed[sid]=rid\n        w.require(value['material']==confirmed,'UNCONFIRMED_MATERIAL_BASELINE')\n        return value\n\n    def _read(self,p,limit):\n        w.require(p.is_file() and not p.is_symlink() and p.stat().st_size<=limit,'STORE_INTEGRITY')\n        try:\n            raw=p.read_bytes();value=json.loads(raw)\n            w.require(raw==w.documents.owned(value,limit=limit),'STORE_INTEGRITY')\n            return value\n        except (ValueError,UnicodeError,RecursionError):raise w.WatchlistError('STORE_INTEGRITY') from None\n\n    def read(self,rid):\n        w.require(type(rid) is str and __import__('re').fullmatch('sha256:[0-9a-f]{64}',rid),'RECORD_ID')\n        record=w.verify(self._read(self.root/'records'/(rid[7:]+'.json'),131072))\n        w.require(record['record_id']==rid,'RECORD_ID_MISMATCH')\n        return record\n\n    def put(self,record):\n        self.guard();r=w.verify(record)\n        w.require(r['kind'] in ('provider-market-observation-v1','watchlist-configuration-v1',\n            'watchlist-digest-v1','watchlist-run-receipt-v1','watchlist-delivery-receipt-v1'),'RECORD_KIND')\n        if r['kind']=='provider-market-observation-v1':\n            b=w.check_observation(r)['body'];policy=require_permit(self.permit)\n            w.require(b['policy_id']==self.permit.record['record_id'] and b['subject']['subject_id'] in policy['subject_ids'],'OUT_OF_POLICY')\n        if r['kind']=='watchlist-configuration-v1':require_permit(self.permit,config=w.check_config(r))\n        path=self.root/'records'/(r['record_id'][7:]+'.json');raw=w.documents.owned(r,limit=131072)\n        w.require(not path.is_symlink(),'STORE_PATH')\n        if path.exists():w.require(path.read_bytes()==raw,'IMMUTABLE_CONFLICT');return r['record_id']\n        w.require(sum(1 for _ in (self.root/'records').iterdir())<MAX_RECORDS,'STORE_BUDGET')\n        temporary=path.with_suffix('.next');w.require(not temporary.is_symlink(),'STORE_PATH')\n        try:\n            with temporary.open('wb') as stream:stream.write(raw);stream.flush();os.fsync(stream.fileno())\n            try:os.link(temporary,path)\n            except FileExistsError:w.require(path.read_bytes()==raw,'IMMUTABLE_CONFLICT')\n            fd=os.open(path.parent,os.O_RDONLY)\n            try:os.fsync(fd)\n            finally:os.close(fd)\n        finally:\n            if temporary.exists():temporary.unlink()\n        return r['record_id']\n\n    def commit(self,state):\n        self.guard()\n        raw=w.documents.owned(w.sealed('market-operational-head-v1',state),limit=STATE_BYTES)\n        path=self.root/'state.json';temporary=self.root/'state.next'\n        w.require(not temporary.is_symlink(),'STORE_PATH')\n        try:\n            with temporary.open('wb') as stream:stream.write(raw);stream.flush();os.fsync(stream.fileno())\n            self.guard();os.replace(temporary,path)\n            fd=os.open(self.root,os.O_RDONLY)\n            try:os.fsync(fd)\n            finally:os.close(fd)\n        finally:\n            if temporary.exists():temporary.unlink()\n\n    def configure(self,config):\n        require_permit(self.permit,config=config)\n        with self.locked():\n            state=self.state();r=w.check_config(config)\n            w.require(w.time(r['body']['created_at'])<=self.permit.boundary.clock.now,'FUTURE_CONFIGURATION')\n            w.require(r['body']['parent']==(state['configs'][-1] if state['configs'] else None),'CONFIG_PARENT')\n            w.require(not state['configs'] or w.time(r['body']['created_at'])>=w.time(self.read(state['configs'][-1])['body']['created_at']),'TIMESTAMP_ORDER')\n            self.put(r);state['configs'].append(r['record_id']);self.commit(state)\n        return r['record_id']\n\n    def export(self):\n        \"\"\"Canonical allowlisted synthetic recovery envelope; no filesystem crawl.\"\"\"\n        self.guard()\n        with self.locked():\n            state=self.state()\n            ids=set(state['configs'])|set(state['observations'])\n            for run in state['runs'].values():\n                ids.update(run.get('receipts',[]))\n            for entry in state['outbox'].values():\n                ids.add(entry['record_id'])\n                if entry.get('receipt'):ids.add(entry['receipt'])\n            value=w.sealed('watchlist-synthetic-recovery-v1',dict(implementation=implementation_identity(),\n                policy_id=self.permit.record['record_id'],state=state,records=[self.read(r) for r in sorted(ids)],\n                scope='ISOLATED_MARKET_RECORDS_ONLY_NO_CREDENTIALS_OR_CANONICAL_ASSETS'))\n            w.documents.owned(value,limit=1048576)\n            return deepcopy(value)\n\n    def restore(self,archive):\n        self.guard();r=w.verify(archive,'watchlist-synthetic-recovery-v1');b=r['body']\n        w.require(b['policy_id']==self.permit.record['record_id'],'RECOVERY_POLICY')\n        w.require(b['implementation']==implementation_identity(),'RECOVERY_IMPLEMENTATION')\n        with self.locked():\n            w.require(not (self.root/'state.json').exists(),'RESTORE_REQUIRES_EMPTY_STORE')\n            w.require(len(b['records'])<=MAX_RECORDS,'STORE_BUDGET')\n            for record in b['records']:self.put(record)\n            self._validate_state(b['state'])\n            self.commit(b['state']);self.state(",
+        "start": 361
+      },
+      "new": {
+        "bytes": 12419,
+        "sha256": "920038566e93701cfa19f2f95a0fb8d8f5116decc6d7e61beb8f5c7a85e732e7"
+      },
+      "old": {
+        "bytes": 9127,
+        "sha256": "36a2a8829e8f43e4aa76dafbd2a138f8feb65b80982b030096059b00280d861e"
+      }
+    },
+    "tests/storage_integrity_preservation.py": {
+      "edit": {
+        "end": 1518,
+        "new_sha256": "2e5ebc589b344b25058d4afa9c022b041dba6ede6c0381314b63ffe7eaf2cf0d",
+        "old": "",
+        "start": 1409
+      },
+      "new": {
+        "bytes": 2611,
+        "sha256": "593c13b2e710fbbd3f23cd399e12808700a67f8352407e7fbb0f2d58017abe91"
+      },
+      "old": {
+        "bytes": 2502,
+        "sha256": "9a33b256d0ac2114b3f576f72336c42b965a112678198ec4dc84349ef5327ba5"
+      }
+    },
+    "tests/test_market_watchlist_preservation.py": {
+      "edit": {
+        "end": 1668,
+        "new_sha256": "1a2f130ceb881f5e18de7dcbfb40adc65776e47ed906207d3e2f0ec163304bdc",
+        "old": "raw=(guard.ROOT/name).read_bytes(",
+        "start": 1539
+      },
+      "new": {
+        "bytes": 3506,
+        "sha256": "a05b942ac3c15ab28011355a750713ffcca5e04af578ba91ca103b119a4d2f46"
+      },
+      "old": {
+        "bytes": 3410,
+        "sha256": "cffbcb12613eddaf9e23a5aa4c9fe0c4c485029218ec633735988af5d5df7b6e"
+      }
+    },
+    "tests/test_market_watchlist_storage_integrity.py": {
+      "edit": {
+        "end": 9162,
+        "new_sha256": "2b287de748db0d26bfb38b4c80bcd84612f5ea1b1da86573f7c88fa2889dd55e",
+        "old": "self.assertEqual(implementation_identity(),ledger['new_implementation'])\n        for name,row in ledger['replacements'].items():\n            raw=(guard.ROOT/name).read_bytes()\n            self.assertEqual(guard.pin(raw),row['new'])\n            self.assertEqual(guard.pin(guard.preceding_bytes(name,raw)),row['old'])\n            for bad in (raw+b'foreign',raw[:-1],None,bytearray(raw)):\n                with self.assertRaises(AssertionError):guard.preceding_bytes(name,bad)\n        for name,pin in ledger['historical_ledgers'].items():\n            self.assertEqual(guard.pin((guard.ROOT/name).read_bytes()),pin,name)\n        for name,pin in ledger['additions'].items():\n            self.assertEqual(guard.pin((guard.ROOT/name).read_bytes(",
+        "start": 8183
+      },
+      "new": {
+        "bytes": 9217,
+        "sha256": "14de56559d2296f1a2e71d0ab9e4b58f4aff6d6606bcfc67de34a02f7f27de13"
+      },
+      "old": {
+        "bytes": 8975,
+        "sha256": "c93ef6e21f7cdad56a1df11d893089a38e82f8a26ed373c62a7ed31847e75e05"
+      }
+    },
+    "tests/watchlist_preservation.py": {
+      "edit": {
+        "end": 3372,
+        "new_sha256": "4c328ba800983ff36c764701dcd8b2168be1774582baf0ac2aa737116bd2c04a",
+        "old": "validation_budget_preservation import preceding_bytes as successor\n    raw=successor(name,raw)\n    if type(name) is not str or type(raw) is not bytes:raise AssertionError('named exact predecessor bytes required')\n    if name not in REPLACEMENTS:return raw\n    row=ledger()['replacements'][name]\n    if pin(raw)==row['old'] or pin(raw) in row['ancestors']:return raw\n    if pin(raw)!=row['new']:raise AssertionError('unrecognized watchlist successor')\n    e=row['edit'];start,end=e['start'],e['end']\n    if hashlib.sha256(raw[start:end]).hexdigest()!=e['new_sha256']:raise AssertionError('exact watchlist delta required')\n    result=raw[:start]+e['old'].encode()+raw[end:]\n    if pin(result)!=row['old']:raise AssertionError('historical watchlist predecessor required')\n    return result\n\n\ndef is_addition(path,root=ROOT):\n    from validation_budget_preservation import is_addition as successor,preceding_bytes as preceding\n    if successor(path,root):return True\n    name=path.relative_to(root).as_posix()\n    if name not in ADDITIONS:return False\n    if any(p.is_symlink() for p in (path,*path.parents)) or not path.is_file() or path.stat().st_mode&0o111 or pin(preceding(name,path.read_bytes(",
+        "start": 1893
+      },
+      "new": {
+        "bytes": 3497,
+        "sha256": "887a4f2ed003aea33f3d50fbff4aa58b94831c5251337eafced83c59be9a1111"
+      },
+      "old": {
+        "bytes": 3212,
+        "sha256": "6de726985952e762c1faa180c47ab84cda3a03e8adb49f8bafe03c67138df440"
+      }
+    }
+  },
+  "successor_implementation": "sha256:82690e93a8f55b36e0b914f23524bf5431c1188149284628258f86c17e03280a",
+  "tree": "3043f915163b26e0ae4d9ab03ad238ddfa9ba60f"
+}

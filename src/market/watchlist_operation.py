@@ -11,6 +11,7 @@ import sys
 
 from . import watchlist as w
 from .watchlist_authority import GitHubMarketAuthority,proposal
+from .watchlist_pilot import PilotAuthority
 from .watchlist_platform import ScryfallHTTPS,GitHubREST
 from .watchlist_run import WatchlistMonitor,GitHubIssueDelivery,parse_subject_form
 from .watchlist_service import ScryfallWatchlistService
@@ -25,11 +26,17 @@ def configuration_from_policy(permit,previous=None,*,thresholds=None,overrides=N
     permit.check(config=result,action='configure');return result
 
 
-def run_verified(authority):
+def run_verified(authority,configuration=None):
     """One native monitor; these adapters supply only verified external IO."""
-    w.require(type(authority)is GitHubMarketAuthority,'VERIFIED_PLATFORM_APPROVAL_REQUIRED')
+    w.require(type(authority)in(GitHubMarketAuthority,PilotAuthority),'VERIFIED_PLATFORM_APPROVAL_REQUIRED')
     permit=authority.issue();store=WatchlistStore(permit)
-    if not store.state()['configs']:store.configure(configuration_from_policy(permit))
+    existing=store.state()['configs'];previous=store.read(existing[-1])if existing else None
+    if configuration is not None:
+        w.require(type(configuration)is dict and set(configuration)<={'subjects','thresholds','overrides','interval_days'},'CONFIGURATION_FIELDS')
+        desired=configuration_from_policy(permit,previous,**configuration)
+        keys=('subjects','thresholds','overrides','interval_days')
+        if previous is None or any(desired['body'][k]!=previous['body'][k]for k in keys):store.configure(desired)
+    elif previous is None:store.configure(configuration_from_policy(permit))
     service=ScryfallWatchlistService(permit,ScryfallHTTPS(permit))
     delivery=GitHubIssueDelivery(permit,GitHubREST(permit))
     return WatchlistMonitor(store,service,delivery).run()
@@ -71,18 +78,58 @@ def closeout_instructions():
         deletion='Separate Owner decision must address working copies, private Git history, platform retention and recovery copies')
 
 
+def pilot_proposal_package(subject_text,*,now,platform):
+    """Generate exact pilot bytes/metadata automatically; never a grant."""
+    from .watchlist_pilot import proposal as pilot_proposal
+    fields=dict(platform);workflow_id=fields.pop('workflow_id')
+    package=proposal_package(subject_text,now=now,platform=fields)
+    p=pilot_proposal(parse_subject_form(subject_text),workflow_id=workflow_id,
+        effective_at=w.stamp(now),expires_at=w.stamp(now+timedelta(days=30)),**fields)
+    summary=package['summary'].replace('Approval grants the exact policy only. Close this PR or request changes to revoke.',
+        'Owner approval is checked at every run admission. To stop an active pilot: disable the workflow and separately cancel the active run. Stop remains pending until that run ends. PR closure or a negative review blocks later admission. A successful stop check may be followed by its single already-checked action.')
+    return dict(proposal=p,summary=summary,files=['proposals/'+p['record_id'][7:]+'.json','proposals/'+p['record_id'][7:]+'.md'])
+
+
+def parse_settings(document):
+    """Human settings omit hashes/authorization metadata; omitted fields use policy defaults."""
+    w.require(type(document)is dict and set(document)<={'subjects','thresholds','overrides','interval_days'},'CONFIGURATION_FIELDS')
+    value=dict(document)
+    def subject(row):
+        w.require(type(row)is dict and set(row)=={'printing_id','finish','language'},'SUBJECT_FORM')
+        return w.subject(row['printing_id'],row['finish'],row['language'])
+    if 'subjects'in value:
+        w.require(type(value['subjects'])is list and 10<=len(value['subjects'])<=25,'WATCHLIST_COUNT')
+        value['subjects']=[subject(s)for s in value['subjects']]
+    if 'overrides'in value:
+        rows=value['overrides'];w.require(type(rows)is list and len(rows)<=25,'OVERRIDE_BUDGET')
+        overrides={}
+        for row in rows:
+            w.require(type(row)is dict and set(row)=={'printing_id','finish','language','absolute_usd','percentage','mode'},'OVERRIDE_FIELDS')
+            sid=subject({k:row[k]for k in('printing_id','finish','language')})['subject_id']
+            w.require(sid not in overrides,'DUPLICATE_SUBJECT')
+            overrides[sid]=w.thresholds({k:row[k]for k in('absolute_usd','percentage','mode')})
+        value['overrides']=overrides
+    return value
+
+
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-root',type=Path,required=True)
     parser.add_argument('--record-root',type=Path,required=True)
     parser.add_argument('--policy-pr',type=int,required=True)
+    parser.add_argument('--configuration',type=Path)
     # A token is passed through stdin rather than a command argument/log. It is
     # untrusted input until independently verified against fixed GitHub keys.
     args=parser.parse_args(argv)
     try:
         token=sys.stdin.read(16385).strip();w.require(0<len(token)<=16384,'PLATFORM_SIGNATURE')
-        authority=GitHubMarketAuthority(token,source_root=args.source_root,record_root=args.record_root,policy_pr=args.policy_pr)
-        result=run_verified(authority)
+        authority=PilotAuthority(token,source_root=args.source_root,record_root=args.record_root,policy_pr=args.policy_pr)
+        configuration=None
+        if args.configuration is not None:
+            w.require(args.configuration.is_file()and not args.configuration.is_symlink()and args.configuration.stat().st_size<=8192,'CONFIGURATION_BUDGET')
+            try:configuration=parse_settings(w.owned(json.loads(args.configuration.read_bytes()),8192))
+            except (ValueError,UnicodeError):raise w.WatchlistError('CONFIGURATION_FIELDS')from None
+        result=run_verified(authority,configuration)
         print(json.dumps({'status':result['status'],'implementation':implementation_identity(),'email_arrival':'NOT_ESTABLISHED'}))
         return 0
     except w.WatchlistError as error:
