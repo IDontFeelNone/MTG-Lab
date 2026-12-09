@@ -4,6 +4,7 @@ No authority is derived from this CLI, a configuration flag or environment. The
 platform verifier requires a signed invocation AND an exact Owner review.
 """
 import argparse
+import base64
 from datetime import timedelta
 import json
 from pathlib import Path
@@ -12,7 +13,7 @@ import sys
 from . import watchlist as w
 from .watchlist_authority import GitHubMarketAuthority,proposal
 from .watchlist_pilot import PilotAuthority
-from .watchlist_platform import ScryfallHTTPS,GitHubREST
+from .watchlist_platform import ScryfallHTTPS,GitHubREST,PlatformHTTP,API
 from .watchlist_run import WatchlistMonitor,GitHubIssueDelivery,parse_subject_form
 from .watchlist_service import ScryfallWatchlistService
 from .watchlist_store import WatchlistStore,implementation_identity
@@ -112,7 +113,120 @@ def parse_settings(document):
     return value
 
 
+def create_pilot_proposal(subject_text,*,source_root,control_root,settings,run_id,run_attempt,
+        thresholds=None,interval_days=1):
+    """Create data for separate Owner review, never an operating grant.
+
+    Only the inactive, pinned proposal job calls this path. No proposal content
+    is executed; no approval API or market dispatch is available here. Ambiguous
+    mutations stop for reconciliation, without automatic retries or overwrites.
+    """
+    from . import watchlist_authority as a
+    import subprocess
+    w.require(a._id(run_id)and a._id(run_attempt),'PROPOSAL_INVOCATION')
+    w.require(type(settings)is dict and set(settings)=={
+        'repository_id','issue','validation_run','quota','retention_days','recovery_destination'},'PROPOSAL_SETTINGS')
+    w.require(all(a._id(settings[k])for k in('repository_id','issue','validation_run')),'PROPOSAL_SETTINGS')
+    w.require(type(settings['retention_days'])is int and 30<=settings['retention_days']<=366,'POLICY_PERIOD')
+    w.documents.owned(settings,limit=8192)
+    http=PlatformHTTP();base=API+'/repos/'+a.REPOSITORY
+    def get(path):
+        result=http.json('GET',base+path);w.require(type(result)is dict,'PROPOSAL_RESPONSE');return result
+    def repository():
+        repo=get('')
+        w.require(repo.get('private')is True and str(repo.get('id'))==str(settings['repository_id'])
+            and str(repo.get('owner',{}).get('id'))==a.OWNER_ID,'PRIVATE_DESTINATION_REQUIRED')
+        try:
+            w.require(int(http.response_headers['x-ratelimit-remaining'])>=20
+                and int(http.response_headers['x-ratelimit-reset'])>a.utcnow().timestamp(),'PROPOSAL_QUOTA_UNAVAILABLE')
+        except (KeyError,ValueError,TypeError):raise w.WatchlistError('PROPOSAL_QUOTA_UNAVAILABLE')from None
+    def git(root,*args):
+        result=subprocess.run(['git','-C',str(root),*args],capture_output=True,timeout=15)
+        w.require(result.returncode==0,'PROPOSAL_CHECKOUT');return result.stdout.decode().strip()
+    repository()
+    control=git(control_root,'rev-parse','HEAD');w.require(a._sha(control),'PROPOSAL_CHECKOUT')
+    w.require(not git(control_root,'status','--porcelain','--untracked-files=all'),'PROPOSAL_CHECKOUT')
+    run=get('/actions/runs/'+str(run_id))
+    w.require(str(run.get('id'))==str(run_id)and str(run.get('run_attempt'))==str(run_attempt)
+        and run.get('event')=='workflow_dispatch'and run.get('head_sha')==control
+        and run.get('path')=='.github/workflows/private-market-proposal.yml'
+        and all(str((run.get(k)or{}).get('id'))==a.OWNER_ID and(run.get(k)or{}).get('type')=='User'
+            for k in('actor','triggering_actor')),'PROPOSAL_OWNER_INPUT')
+    w.require(get('/git/ref/heads/main').get('object',{}).get('sha')==control,'WORKFLOW_DRIFT')
+    workflow=get('/actions/workflows/private-market-watchlist.yml')
+    w.require(a._id(workflow.get('id'))and workflow.get('path')==a.WORKFLOW,'WORKFLOW_DRIFT')
+    blob=get('/contents/'+a.WORKFLOW+'?ref='+control).get('sha')
+    issue=get('/issues/'+str(settings['issue']))
+    w.require(a._id(issue.get('id'))and issue.get('state')=='open'and'pull_request'not in issue,'DELIVERY_DESTINATION')
+    now=a.utcnow();fields=dict(repository_id=settings['repository_id'],issue=settings['issue'],issue_id=issue['id'],
+        release_commit=git(source_root,'rev-parse','HEAD'),release_tree=git(source_root,'rev-parse','HEAD^{tree}'),
+        validation_run=settings['validation_run'],workflow_commit=control,workflow_blob=blob,workflow_id=workflow['id'],
+        quota=settings['quota'],retention_until=w.stamp(now+timedelta(days=settings['retention_days'])),
+        recovery_destination=settings['recovery_destination'],thresholds=thresholds,interval_days=interval_days)
+    package=pilot_proposal_package(subject_text,now=now,platform=fields)
+    p=package['proposal'];a.quota_checked(p['body']['quota'],p['body']['subjects'])
+    w.require(w.time(p['body']['quota']['captured_at'])<=now,'SOURCE_QUOTA_UNVERIFIED')
+    # Reuse the owning exact release/code/hosted-validation verifier, without
+    # constructing a permit or treating proposal creation as authenticated approval.
+    verifier=a.GitHubMarketAuthority('',source_root=source_root,record_root=control_root,policy_pr=1)
+    verifier.api=http;verifier.verify_release(p['body'])
+    tree=get('/git/commits/'+control).get('tree',{}).get('sha');w.require(a._sha(tree),'PROPOSAL_COMMIT')
+    repository() # Current exact private destination before the first mutation.
+    def post(path,body):
+        try:
+            result=http.json('POST',base+path,body);w.require(type(result)is dict,'PROPOSAL_RESPONSE');return result
+        except w.WatchlistError:raise w.WatchlistError('PROPOSAL_CREATION_UNCERTAIN_RECONCILE_NO_RETRY')from None
+    entries=[]
+    for name,raw in zip(package['files'],(w.documents.owned(p,limit=32768),package['summary'].encode('utf-8'))):
+        w.require(len(raw)<=32768,'PROPOSAL_BUDGET')
+        result=post('/git/blobs',dict(content=base64.b64encode(raw).decode(),encoding='base64'))
+        w.require(result.get('sha')==a.blob_id(raw),'PROPOSAL_BLOB')
+        entries.append(dict(path=name,mode='100644',type='blob',sha=result['sha']))
+    built=post('/git/trees',dict(base_tree=tree,tree=entries));w.require(a._sha(built.get('sha')),'PROPOSAL_COMMIT')
+    committed=post('/git/commits',dict(message='Propose bounded private market policy '+p['record_id'],tree=built['sha'],parents=[control]))
+    head=committed.get('sha');w.require(a._sha(head),'PROPOSAL_COMMIT')
+    checked=get('/git/commits/'+head)
+    w.require([r.get('sha')for r in checked.get('parents',[])]==[control]
+        and checked.get('tree',{}).get('sha')==built['sha'],'PROPOSAL_COMMIT')
+    for row in entries:
+        item=get('/contents/'+row['path']+'?ref='+head)
+        try:raw=base64.b64decode(item['content'],validate=False)
+        except (KeyError,ValueError,TypeError):raise w.WatchlistError('PROPOSAL_BLOB')from None
+        w.require(len(raw)<=32768 and item.get('sha')==row['sha']==a.blob_id(raw),'PROPOSAL_BLOB')
+    branch='market-proposal/'+p['record_id'][7:]
+    post('/git/refs',dict(ref='refs/heads/'+branch,sha=head))
+    created=post('/pulls',dict(title='Review bounded private market policy',head=branch,base='main',body=package['summary'],draft=False))
+    number=created.get('number');w.require(a._id(number),'PROPOSAL_PR')
+    pr=get('/pulls/'+str(number))
+    w.require(pr.get('user',{}).get('login')=='github-actions[bot]'and pr.get('user',{}).get('type')=='Bot'
+        and pr.get('head',{}).get('sha')==head and str(pr.get('head',{}).get('repo',{}).get('id'))==str(settings['repository_id'])
+        and pr.get('base',{}).get('ref')=='main'and pr.get('state')=='open'and not pr.get('draft'),'PROPOSAL_PR')
+    return dict(policy_id=p['record_id'],proposal_commit=head,policy_pr=int(number),authority='NONE_PENDING_OWNER_REVIEW',
+        url='https://github.com/'+a.REPOSITORY+'/pull/'+str(number))
+
+
+def proposal_main(argv=None):
+    import os
+    parser=argparse.ArgumentParser(description='Create a bot proposal for separate authenticated Owner review')
+    for name in('source-root','control-root','settings'):parser.add_argument('--'+name,type=Path,required=True)
+    args=parser.parse_args(argv)
+    try:
+        w.require(args.settings.is_file()and not args.settings.is_symlink()and args.settings.stat().st_size<=8192,'PROPOSAL_SETTINGS')
+        settings=json.loads(args.settings.read_bytes())
+        text=os.environ.get('MTG_PROPOSAL_SUBJECTS','');w.require(len(text.encode())<=8192,'SUBJECT_FORM')
+        thresholds=w.thresholds(dict(absolute_usd=os.environ.get('MTG_PROPOSAL_ABSOLUTE','1'),
+            percentage=os.environ.get('MTG_PROPOSAL_PERCENTAGE','10'),mode=os.environ.get('MTG_PROPOSAL_MODE','AND')))
+        result=create_pilot_proposal(text,source_root=args.source_root,control_root=args.control_root,settings=settings,
+            run_id=os.environ.get('GITHUB_RUN_ID'),run_attempt=os.environ.get('GITHUB_RUN_ATTEMPT'),thresholds=thresholds,
+            interval_days=int(os.environ.get('MTG_PROPOSAL_INTERVAL','1')))
+        print(json.dumps(result));return 0
+    except (w.WatchlistError,ValueError,UnicodeError)as error:
+        print(json.dumps(dict(status='BLOCKED',code=error.code if isinstance(error,w.WatchlistError)else'PROPOSAL_SETTINGS')));return 2
+
+
 def main(argv=None):
+    argv=sys.argv[1:]if argv is None else argv
+    if argv and argv[0]=='propose':return proposal_main(argv[1:])
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-root',type=Path,required=True)
     parser.add_argument('--record-root',type=Path,required=True)

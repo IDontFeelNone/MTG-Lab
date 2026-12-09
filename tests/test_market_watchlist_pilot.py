@@ -232,7 +232,7 @@ class PilotTests(unittest.TestCase):
     def test_current_immutable_oidc_subject_and_wrong_ids(self):
         f=self.fixture();c=f.claims()
         c['sub']='repo:IDontFeelNone@'+a.OWNER_ID+'/MTG-Lab-Operations@12345:ref:refs/heads/main'
-        self.assertEqual(f.authority(f.token(c)).issue().record['kind'],'github-market-pilot-policy-v2')
+        self.assertEqual(f.authority(f.token(c)).issue().record['kind'],'github-market-pilot-policy-v3')
         c['sub']=c['sub'].replace('@12345:','@99999:')
         with self.assertRaisesRegex(w.WatchlistError,'PLATFORM_CONTEXT'):f.authority(f.token(c)).issue()
 
@@ -268,7 +268,10 @@ class PilotTests(unittest.TestCase):
                 if reads[0]==2:return 1,''
             return original(ledger,*args,**kwargs)
         with patch.object(RequestLedger,'git',uncertain),self.assertRaisesRegex(w.WatchlistError,'BUDGET_GIT_UNCERTAIN'):f.authority().issue()
-        self.assertFalse(any(h=='api.github.com'for _,h,_,_ in f.requests))
+        # The Owner-approved read-only bootstrap now precedes any budget push.
+        # Uncertainty must still block every dependent ledger-managed request.
+        self.assertEqual([(m,p)for m,h,p,_ in f.requests if h=='api.github.com'],
+            [('GET','/repos/'+a.REPOSITORY)])
         self.assertEqual(f.charged(),16)
         f.restart();self.assertEqual(run_verified(f.authority())['status'],'SUCCESS')
         self.assertGreater(f.charged(),16);self.assertEqual(f.posts,1)

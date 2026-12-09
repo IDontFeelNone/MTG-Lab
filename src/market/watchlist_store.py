@@ -24,7 +24,7 @@ def implementation_files():
 
 def implementation_identity():
     root=Path(__file__).resolve().parents[1]
-    return w.identity('watchlist-pilot-implementation-v3',{
+    return w.identity('watchlist-pilot-bootstrap-proposal-implementation-v4',{
         name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in implementation_files()})
 
 

@@ -13,7 +13,7 @@ separate-host/controller proposal is outside this implementation.
 
 ## Explicit thirty-day pilot amendment
 
-`market-pilot-operating-proposal-v2` binds the exact subjects, source review and
+`market-pilot-operating-proposal-v3` binds the exact subjects, source review and
 quota evidence, release commit/tree/validation, private repository ID, branch,
 issue ID, workflow ID/commit/blob, fields, limits, cadence, retention/recovery,
 effective period, expiry and the disclosed revocation semantics. The purpose is
@@ -116,10 +116,25 @@ Keep 10–25 subjects, USD, 1–7-day cadence, three eligible attempts/subject,
 600-second operating bound. The lower verified provider quota applies; current
 official exact-ID quota evidence remains a deployment prerequisite.
 
+The Owner-approved bootstrap exception permits exactly one read-only GET to the
+fixed repository metadata endpoint per authenticated workflow attempt, without
+retry, before any durable accounting write. Current exact repository/Owner IDs,
+private visibility and available primary-quota evidence must be established
+before the first push. A lost/unavailable response, identity/visibility drift or
+unavailable quota evidence produces zero pushes, provider requests and digest
+posts. A successful bootstrap is charged in the first confirmed block.
+An abandoned bootstrap may have no durable charge after runner loss. Therefore
+the 925-request rolling-hour ceiling applies to ledger-managed traffic; it is
+**not** a hard aggregate ceiling including abandoned bootstraps, and it does not
+guarantee unused quota for other repository activity. No automatic retry or new
+authority is derived from this exception. The installed trusted workflow invokes
+the entry point once per attempt; a workflow rerun requires fresh authentication.
+
 REST accounting reserves blocks of at most 16 slots in private Git before their
-first request. Lost or unused slots are not refunded. The 925-request rolling-hour
-client ceiling counts metadata, approval, failed/uncertain calls, lookup pages,
-independent readback and restart. No GraphQL polling is used. Git protocol work
+ledger-managed requests. Lost or unused slots are not refunded. Metadata,
+approval, failed/uncertain calls, lookup pages, independent readback and restart
+are charged. All three market checkpoints retain their standalone fresh private
+destination and expected-revision checks. No GraphQL polling is used. Git protocol work
 is separate and bounded by deadlines and conflict checks, not misreported as REST.
 GitHub REST reads are paced at four/second and REST mutations at least one second apart;
 these do not change Scryfall's one-request/second ceiling. The controlled proof
@@ -135,14 +150,16 @@ sanitized budget audit writes: repository ID, invocation digest, timestamp, slot
 and stop/defer markers. This technical preflight scope must be included in the
 separately approved deployed workflow. It cannot retain market facts, publish a
 digest, grant source permission or substitute for authenticated Owner approval.
-Budget writes use fixed private Git destination and expected revision; all actual
+The first accounting write requires current private metadata; subsequent audit
+writes retain fixed Git destination and expected revision. All actual
 market persistence still goes through fresh standalone destination verification.
 
 API restrictions stop the current path without repeated requests. HTTP 401/403/429
-or exhausted primary headers persist a conservative cooldown of at least an hour
+or exhausted primary headers stop the invocation. Where private verification succeeds,
+the ledger persists a conservative cooldown of at least an hour
 and respect longer provided reset/Retry-After values. A later invocation requires
 fresh admission. External shared usage/secondary limits can still force deferral;
-925 is a client ceiling, not a reserved provider entitlement. Untrusted/missing
+925 is the ledger-managed client ceiling, not a reserved provider entitlement. Untrusted/missing
 evidence never creates quota. Reservations are checked against committed bytes
 and cannot be erased through a coherently rehashed local ledger.
 
@@ -172,7 +189,7 @@ restore demonstration remain deployment decisions. Packages exclude credentials,
 restricted factual assets, original source archives and Oracle evidence.
 
 The successor implementation inventory explicitly binds 12 production files under
-`watchlist-pilot-implementation-v3`. The accepted watchlist predecessor remains
+`watchlist-pilot-bootstrap-proposal-implementation-v4`. The accepted watchlist predecessor remains
 `sha256:69af179db28ed7591595097bd552e360bbf451310d4839ccda6c285fe4384030`
 through its exact `fd16b516...` runtime. Native reproduction checks verify the
 eight original binding files before running the predecessor interfaces in a
@@ -213,3 +230,57 @@ Retain F-005–F-008, knowledge-time analysis, state-dependent mechanical intell
 verification performance, Unicode robustness and other intelligence domains as
 deferred work. Retrieval time is not historical knowledge availability or backtest
 safety. Prepared real admission remains HOLD; no factual reassessment is rerun.
+
+## Inactive bot-authored proposal path and reviewed runtime preservation
+
+Install `proposal-workflow.yml.template` only under separate deployment approval,
+as `.github/workflows/private-market-proposal.yml`. Its job is hard-disabled and
+has no schedule. It checks out an exact validated public release and calls
+`market.watchlist_operation propose`. Owner input supplies UUID/finish/language
+rows, thresholds and cadence through data-only environment inputs. The deployed
+`operations/proposal-settings.json` supplies separately verified repository,
+digest issue, release-validation, source-quota and retention/recovery settings;
+its template intentionally fails closed until configured. Internal policy hashes,
+current times, PR numbers and immutable commit metadata are generated, not typed
+by the Owner. The generator verifies current private destination, platform run
+and Owner actor/triggering actor, trusted main/workflow and validated release.
+
+The adapter creates exactly two blobs (policy JSON and readable summary), one
+Git tree and one commit whose sole parent is the trusted control commit. It
+independently reads the commit and both blobs, creates a deterministic proposal
+branch without overwrite, creates a `github-actions[bot]` PR, then reads the PR
+back. It never submits a review, issues a permit, dispatches an acquisition or
+activates monitoring. Ambiguous mutations stop for reconciliation; do not blindly
+rerun a partially successful creation. PR creation is not approval.
+
+Minimum proposal-job permissions are `contents: write`, `pull-requests: write`,
+`actions: read` and `issues: read`; it requires no `id-token: write`. Repository
+(and any enclosing organization) settings must permit Actions to create PRs.
+The successful creation path is bounded to 20 REST calls (14 reads and six
+mutations), separate from the scheduled monitor, without automatic retry. Current
+primary quota is checked before mutations. Shared repository usage can still
+force deferral; it is not an account-entitlement or headroom guarantee.
+No bot approval is authorized, even where the GitHub setting mentions both PR
+creation and approval. Monitor permissions remain separate. Eventual setup must
+also verify branch protections, allowed actions and account quotas. No broad PAT
+or additional spending is authorized.
+
+On iPhone, open Actions in Safari (or the GitHub app where supported), submit the
+proposal inputs, follow the emitted private PR link and review the exact policy
+and destinations before separately submitting the authenticated Owner review.
+Leave that policy PR open and unmerged; changing the trusted main revision
+requires a new exact policy and approval.
+The existing private policy pointer selects the proposal PR but cannot grant
+approval. Actual setup, accepted pointer/configuration controls, iPhone usability,
+notification subscription/delivery and seven daily cycles remain deployment gates.
+
+The reviewed `0e9f67ba5c0252da561ccfae0bfc2d3341aa0b6d` runtime remains
+`sha256:05fa4f85686e0af06d9ac5b3f020b663a078b8d7aa6555439b9af9fae5e1d02b`.
+Its recovery bundle, complete evidence and exact candidate ledger are preserved;
+`reviewed_0e9_runtime.json` independently pins the original production sources and
+native test inputs. The finite test-only inverse reconstructs those bytes and
+executes original interfaces in a fresh process. The new V4 implementation and V3
+proposal/policy identities are explicit successors, not a relabeling of old reports
+or recovery envelopes. Historical V1/V2/V3 recovery inputs are never silently
+migrated to a different implementation or policy. All six older bindings remain
+unchanged; the original publisher deadline and isolated 7,200-second gate remain.

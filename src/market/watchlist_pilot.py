@@ -16,8 +16,8 @@ import subprocess
 from . import watchlist as w
 from . import watchlist_authority as a
 
-PROPOSAL_KIND='market-pilot-operating-proposal-v2'
-POLICY_KIND='github-market-pilot-policy-v2'
+PROPOSAL_KIND='market-pilot-operating-proposal-v3'
+POLICY_KIND='github-market-pilot-policy-v3'
 CONTROL_KIND='market-pilot-request-accounting-v1'
 REST_CEILING=925
 BLOCK=16
@@ -52,7 +52,9 @@ def proposal(subjects,*,workflow_id,**fields):
             automatic_renewal=False),
         github_budget=dict(rest_per_rolling_hour=REST_CEILING,reservation_block=BLOCK,
             read_minimum_interval_ms=250,mutation_minimum_interval_ms=1000,
-            bootstrap_scope='SIGNED_PRIVATE_WORKFLOW_BUDGET_AUDIT_ONLY_NOT_MARKET_APPROVAL'))
+            bootstrap_scope='ONE_READ_ONLY_FIXED_REPOSITORY_GET_PER_AUTHENTICATED_WORKFLOW_ATTEMPT_NO_RETRY',
+            bootstrap_accounting='SUCCESS_CHARGED_IN_FIRST_VERIFIED_BLOCK_ABANDONED_CALL_MAY_BE_UNJOURNALED',
+            ceiling_scope='925_LEDGER_MANAGED_CALLS_NOT_A_HARD_AGGREGATE_BOUND_INCLUDING_ABANDONED_BOOTSTRAPS'))
     return w.sealed(PROPOSAL_KIND,base)
 
 
@@ -76,9 +78,11 @@ def check_proposal(record):
 class RequestLedger:
     """Conservative write-ahead REST blocks, never a policy issuer.
 
-    Verified signed private-workflow context permits only sanitized accounting
-    before Owner approval. Every block is confirmed in Git BEFORE its first
-    REST request. Lost/unused slots remain charged; blocks are never refunded.
+    Current private repository metadata is required before the first write.
+    One non-retried bootstrap GET per workflow attempt precedes accounting;
+    success is charged in the first block, abandoned calls may be unjournaled.
+    Every ledger-managed request has a confirmed reservation before dispatch.
+    Lost/unused slots remain charged; blocks are never refunded.
     All market state still uses the standalone PrivateGitCheckpoint verifier.
     """
     def __init__(self,authority,claims):
@@ -114,6 +118,7 @@ class RequestLedger:
             return b
         except (ValueError,UnicodeError,KeyError,TypeError):raise w.WatchlistError('GITHUB_ACCOUNTING_INTEGRITY')from None
     def _publish(self,b):
+        w.require(getattr(self,'bootstrap_verified',False),'PRIVATE_DESTINATION_REQUIRED')
         accounting(w.sealed(CONTROL_KIND,b))
         w.require(self.git('config','--get','remote.origin.url')[1]=='https://github.com/'+a.REPOSITORY+'.git'
             and self.git('symbolic-ref','--short','HEAD')[1]=='market-state','GIT_DESTINATION_DRIFT')
@@ -147,6 +152,18 @@ class RequestLedger:
                 count=min(BLOCK,REST_CEILING-used);w.require(count>=slots,'GITHUB_REQUEST_BUDGET')
                 b['blocks'].append(dict(at=w.stamp(now),slots=count,invocation=self.invocation,run_id=str(self.claims['run_id'])))
                 self._publish(b);self.remaining=count
+    def bootstrap_capacity(self):
+        """Read-only refusal before the single explicitly excepted GET."""
+        b=self._read();now=a.utcnow()
+        w.require(all(w.time(x['at'])<=now for x in b['blocks']),'GITHUB_ACCOUNTING_CLOCK')
+        w.require(not any(s.startswith('GITHUB_DEFER_UNTIL:')and now<w.time(s[len('GITHUB_DEFER_UNTIL:'):])
+            for s in b['stopped']),'GITHUB_RESTRICTION_DEFER')
+        used=sum(x['slots']for x in b['blocks']if(now-w.time(x['at'])).total_seconds()<3600)
+        w.require(used<REST_CEILING,'GITHUB_REQUEST_BUDGET')
+        return min(BLOCK,REST_CEILING-used)
+    def charge_bootstrap(self):
+        self.ensure();self.remaining-=1;self.last=self.authority.boundary.clock.elapsed
+        self.calls.append(dict(method='GET',path='/repos/'+a.REPOSITORY,at=w.stamp(a.utcnow()),bootstrap=True))
     def reserve(self,method,path):
         self.ensure()
         clock=self.authority.boundary.clock
@@ -187,7 +204,24 @@ class PilotAuthority(a.GitHubMarketAuthority):
     def claims(self):
         c=super().claims()
         if not hasattr(self,'admission_claims'):
-            self.admission_claims=deepcopy(c);self.ledger=RequestLedger(self,c);self.api.budget=self.ledger
+            w.require(not getattr(self,'bootstrap_attempted',False),'BOOTSTRAP_ALREADY_ATTEMPTED')
+            self.bootstrap_attempted=True
+            ledger=RequestLedger(self,c);capacity=ledger.bootstrap_capacity()
+            # Owner-approved exception: no durable write precedes this one GET.
+            # No retry on unavailable/lost response. A fresh runner may have no
+            # durable charge for an abandoned bootstrap; never claim otherwise.
+            repo=self.api.json('GET','https://api.github.com/repos/'+a.REPOSITORY)
+            w.require(type(repo)is dict and repo.get('private')is True and str(repo.get('id'))==str(c['repository_id'])
+                and str(repo.get('owner',{}).get('id'))==a.OWNER_ID,'PRIVATE_DESTINATION_REQUIRED')
+            headers=self.api.response_headers
+            try:
+                remaining=int(headers['x-ratelimit-remaining']);reset=int(headers['x-ratelimit-reset'])
+                w.require(remaining>=capacity and reset>a.utcnow().timestamp(),'BOOTSTRAP_QUOTA_UNAVAILABLE')
+            except (KeyError,ValueError,TypeError):raise w.WatchlistError('BOOTSTRAP_QUOTA_UNAVAILABLE')from None
+            w.require(a.utcnow().timestamp()<c['exp'],'PLATFORM_EXPIRED')
+            ledger.bootstrap_verified=True
+            ledger.charge_bootstrap()
+            self.admission_claims=deepcopy(c);self.ledger=ledger;self.api.budget=ledger
         w.require(c==self.admission_claims,'PLATFORM_RUN_DRIFT')
         return c
     def get(self,path):

@@ -1775,3 +1775,5 @@ integration and V3 bounded recovery. See
 [the owning contract](docs/PRIVATE_MARKET_WATCHLIST_PRODUCTION_ACTIVATION_V1.md).
 Exact validation/PR receipts determine delivery disposition. Live acquisition,
 deployment, credentials, spending and merge remain separately gated.
+
+Private market activation revision: the inactive bot-proposal workflow and V4 implementation preserve the reviewed runtime, require current private metadata before accounting writes, and explicitly disclose the Owner-approved single-GET bootstrap exception. See `docs/PRIVATE_MARKET_WATCHLIST_PRODUCTION_ACTIVATION_V1.md`. No deployment or live operation is authorized.

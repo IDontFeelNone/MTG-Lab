@@ -1,8 +1,16 @@
 {
   "additions": {
     "docs/PRIVATE_MARKET_WATCHLIST_PRODUCTION_ACTIVATION_V1.md": {
-      "bytes": 13884,
-      "sha256": "8716da571e4c79e44825292555857811a8b14950d8737e3f870fb17f7125cc7e"
+      "bytes": 18878,
+      "sha256": "cd2420c597bc2ff0ea269b98064c9414f6466c19963fa7df18c1dfab5ba59089"
+    },
+    "operations/private-market-watchlist/proposal-settings.json.template": {
+      "bytes": 687,
+      "sha256": "1394a3e2ac164c2c35c36bcb5b3306ea4b6ba005746b1b417d7b54dda07804f5"
+    },
+    "operations/private-market-watchlist/proposal-workflow.yml.template": {
+      "bytes": 3015,
+      "sha256": "b821956e292dd7834b576f874764e2e65a00080d017f0024791ba5d10f8e9d61"
     },
     "operations/private-market-watchlist/settings.json.template": {
       "bytes": 118,
@@ -13,36 +21,52 @@
       "sha256": "00c6a031ae1def45f684fb405acfbefa0a369e2b179f115d2a25858ff2b86f76"
     },
     "src/market/watchlist_operation.py": {
-      "bytes": 9046,
-      "sha256": "a130d9b68fc350f3329d17b2be09f833b6b8c22018210c3c164c97c86950ce35"
+      "bytes": 17535,
+      "sha256": "ac70f62e3fffde12495cc91a17b69d318e69bd3369e3ed26ffe5c62018989a47"
     },
     "src/market/watchlist_pilot.py": {
-      "bytes": 20820,
-      "sha256": "36b330e8d9f2694d60d264a65ea04104dd20ee693a8f179b0d3cfeb84d0f3a66"
+      "bytes": 23418,
+      "sha256": "57701d7394a43bd3d257062cc7c02bad542242da3e36b52053a76a8e95e9dd68"
     },
     "src/market/watchlist_platform.py": {
-      "bytes": 12953,
-      "sha256": "bae4f4cb80dad3fc8dd7140c664fadcc775441f07b287141be965180c4debd0c"
+      "bytes": 13001,
+      "sha256": "0e192f637af1ca6011b57f0d5dd98929c8e15cadd9750275f996a4f3d1599b4d"
+    },
+    "tests/fixtures/watchlist_activation_v1/reviewed_0e9_runtime.json": {
+      "bytes": 29382,
+      "sha256": "42733467395d822748e0d39eca81f2b5b33a9d07203bf5d9ca1fe49fd05facf0"
+    },
+    "tests/fixtures/watchlist_activation_v1/reviewed_0e9_successors.json": {
+      "bytes": 130606,
+      "sha256": "fb28ff1d025d17f041b784a3d7663612b9e751ff9f729e41c85464ce621ab051"
     },
     "tests/market_production_fixture.py": {
-      "bytes": 12744,
-      "sha256": "573e6d1360b1536ecb8f7cc0fe79d05ab1c2832d4e073f6b094e1c4e149c4435"
+      "bytes": 12930,
+      "sha256": "7d8e7f8d2c8aa105a38be61bf4f3b7d4f44697d0da53c52ca429a48cce932dee"
     },
     "tests/test_market_watchlist_operation_read_consistency.py": {
       "bytes": 11277,
       "sha256": "b094662925efd3edc7a5eb694bd2ea3c51b914263c02e2b649d78e81d1e0eb86"
     },
     "tests/test_market_watchlist_pilot.py": {
-      "bytes": 29252,
-      "sha256": "b056f0a7d78a10a4b51b4812a4215fda8d98ed322ddf264341ed533b167d81f2"
+      "bytes": 29462,
+      "sha256": "81d516ebfe4f0056c19777a5ba631083e9458175f4e82e5e8c60a2406807b597"
     },
     "tests/test_market_watchlist_production_boundary.py": {
       "bytes": 7370,
       "sha256": "f2b07f7f92f1dc6753e2bead42d22e8c5e2a3c1233f76f16e1fc70baab84c116"
     },
+    "tests/test_market_watchlist_revision.py": {
+      "bytes": 15697,
+      "sha256": "81b8337f41f1e046b2d7b199efb88294c6248a2e56616dd61ee8617da1d9a090"
+    },
     "tests/test_watchlist_activation_preservation.py": {
       "bytes": 3086,
       "sha256": "a2bb976fd3eac4f722a697c313d47dc1896d856db2cb0c7671c9c8d48808be5b"
+    },
+    "tests/watchlist_pilot_revision_preservation.py": {
+      "bytes": 2602,
+      "sha256": "2b913822a2dd048db581c946f151203367f36f7818559c90d7df70d50f1f038d"
     }
   },
   "base": "fd16b516c5f10a7f595538d6116a5ef33487cda0",
@@ -154,6 +178,10 @@
     "tests/fixtures/validation_budget_v2/successors.json": {
       "bytes": 92470,
       "sha256": "a8bebf8d9097240c6aa0eccfdca37657989df984114bf0cb92d1796c605b02a3"
+    },
+    "tests/fixtures/watchlist_activation_v1/reviewed_0e9_successors.json": {
+      "bytes": 130606,
+      "sha256": "fb28ff1d025d17f041b784a3d7663612b9e751ff9f729e41c85464ce621ab051"
     }
   },
   "predecessor_implementation": "sha256:69af179db28ed7591595097bd552e360bbf451310d4839ccda6c285fe4384030",
@@ -703,6 +731,10 @@
           "sha256": "e3db375efef426ce291533392dc177d46dc83a67b9b76054f83bbd177ea1adc6"
         },
         {
+          "bytes": 126806,
+          "sha256": "e7491599268a5d91a186d78878bde986846b9afe1342beeda3b7bfc95dde7f85"
+        },
+        {
           "bytes": 69051,
           "sha256": "ebf315219fda9317f99431cea4564d6a364aabb2de0618f30795c1e665a570d5"
         },
@@ -760,14 +792,14 @@
         }
       ],
       "edit": {
-        "end": 126806,
-        "new_sha256": "6c84f7f24530c1764a60d36c4149055b72fe3b17d012a112dd976a372de0bf74",
+        "end": 127177,
+        "new_sha256": "7f7193d8692d6348a8fc47588ce46c2f03c9cdbdc4b19f5f5ff4534f5a86cb16",
         "old": "",
         "start": 126313
       },
       "new": {
-        "bytes": 126806,
-        "sha256": "e7491599268a5d91a186d78878bde986846b9afe1342beeda3b7bfc95dde7f85"
+        "bytes": 127177,
+        "sha256": "923455876f9bb64775c7e66b479dcb4d8f902b6b1a2e1b2f084c3e823d869fb5"
       },
       "old": {
         "bytes": 126313,
@@ -2574,17 +2606,21 @@
         {
           "bytes": 8830,
           "sha256": "87dcec08faa0b188958e32705d89ae0da0119c620dfd4686f3335dfcc5fd9270"
+        },
+        {
+          "bytes": 12419,
+          "sha256": "920038566e93701cfa19f2f95a0fb8d8f5116decc6d7e61beb8f5c7a85e732e7"
         }
       ],
       "edit": {
-        "end": 12417,
-        "new_sha256": "54f56d4c8b0c189128642e597dcfddff8755de39c913a72afb7d379d08609d17",
+        "end": 12436,
+        "new_sha256": "718c793de6137835e50ebca2732131e98405ad4ee2582b5240a6539c08c8a6c6",
         "old": "identity():\n    \"\"\"Finite release inventory, not an authority or a historical hash bypass.\"\"\"\n    root=Path(__file__).resolve().parents[1]\n    names=('market/watchlist.py','market/watchlist_service.py','market/watchlist_store.py',\n        'market/watchlist_run.py','market/models.py','market/intelligence.py',\n        'market/__init__.py','card_rules_pilot/contract.py')\n    return w.identity('watchlist-implementation-v1',{\n        name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in names})\n\n\nclass WatchlistStore:\n    def __init__(self,permit):\n        require_permit(permit)\n        self.permit=permit;self.root=permit.boundary.root/'operations'\n        w.require(not self.root.is_symlink() and not (self.root/'records').is_symlink(),'STORE_PATH')\n        self.root.mkdir(exist_ok=True);(self.root/'records').mkdir(exist_ok=True)\n\n    def guard(self):\n        require_permit(self.permit)\n        w.require(self.root==self.permit.boundary.root/'operations','STORE_PATH')\n        w.require(not any(p.is_symlink() for p in (self.root,self.root/'records',self.root/'state.json',self.root/'run.lock')),'STORE_PATH')\n    @contextmanager\n    def locked(self):\n        self.guard()\n        with (self.root/'run.lock').open('a+b') as stream:\n            try:fcntl.flock(stream,fcntl.LOCK_EX|fcntl.LOCK_NB)\n            except BlockingIOError:raise w.WatchlistError('RUN_ALREADY_ACTIVE') from None\n            try:yield\n            finally:fcntl.flock(stream,fcntl.LOCK_UN)\n\n    def state(self):\n        self.guard();p=self.root/'state.json'\n        if not p.exists():return dict(version=w.VERSION,configs=[],observations=[],previous={},material={},runs={},outbox={},attempts={},acquisition_restriction=None,last_request=None,last_run=None,last_success=None)\n        value=w.verify(self._read(p,STATE_BYTES),'market-operational-head-v1')['body']\n        return self._validate_state(value)\n\n    def _validate_state(self,value):\n        \"\"\"Validate retained references before a recovery head can be published.\"\"\"\n        w.require(set(value)=={'version','configs','observations','previous','material','runs','outbox','attempts','acquisition_restriction','last_request','last_run','last_success'} and value['version']==w.VERSION,'STATE_SHAPE')\n        w.require(len(value['observations'])<=2048 and len(value['configs'])<=128 and len(value['runs'])<=64 and len(value['outbox'])<=128,'STORE_BUDGET')\n        for key in ('configs','observations'):\n            for rid in value[key]:self.read(rid)\n        for rid in (*value['previous'].values(),*value['material'].values()):\n            w.require(rid in value['observations'],'BASELINE_NOT_RETAINED');w.check_observation(self.read(rid))\n        confirmed={}\n        for did,entry in value['outbox'].items():\n            digest=self.read(entry['record_id']);w.require(did==digest['record_id'],'OUTBOX_INTEGRITY')\n            if entry['status']=='DELIVERED':\n                receipt=w.verify(self.read(entry['receipt']),'watchlist-delivery-receipt-v1')['body']\n                w.require(receipt['digest_id']==did and receipt['status']=='ISSUE_READBACK_CONFIRMED','DELIVERY_RECEIPT_DRIFT')\n                for sid,rid in digest['body']['advance_baselines'].items():\n                    obs=w.check_observation(self.read(rid))['body']\n                    w.require(obs['subject']['subject_id']==sid and obs['state']=='PRICED','BASELINE_INTEGRITY')\n                    if sid not in confirmed or obs['retrieved_at']>=self.read(confirmed[sid])['body']['retrieved_at']:\n                        confirmed[sid]=rid\n        w.require(value['material']==confirmed,'UNCONFIRMED_MATERIAL_BASELINE')\n        return value\n\n    def _read(self,p,limit):\n        w.require(p.is_file() and not p.is_symlink() and p.stat().st_size<=limit,'STORE_INTEGRITY')\n        try:\n            raw=p.read_bytes();value=json.loads(raw)\n            w.require(raw==w.documents.owned(value,limit=limit),'STORE_INTEGRITY')\n            return value\n        except (ValueError,UnicodeError,RecursionError):raise w.WatchlistError('STORE_INTEGRITY') from None\n\n    def read(self,rid):\n        w.require(type(rid) is str and __import__('re').fullmatch('sha256:[0-9a-f]{64}',rid),'RECORD_ID')\n        record=w.verify(self._read(self.root/'records'/(rid[7:]+'.json'),131072))\n        w.require(record['record_id']==rid,'RECORD_ID_MISMATCH')\n        return record\n\n    def put(self,record):\n        self.guard();r=w.verify(record)\n        w.require(r['kind'] in ('provider-market-observation-v1','watchlist-configuration-v1',\n            'watchlist-digest-v1','watchlist-run-receipt-v1','watchlist-delivery-receipt-v1'),'RECORD_KIND')\n        if r['kind']=='provider-market-observation-v1':\n            b=w.check_observation(r)['body'];policy=require_permit(self.permit)\n            w.require(b['policy_id']==self.permit.record['record_id'] and b['subject']['subject_id'] in policy['subject_ids'],'OUT_OF_POLICY')\n        if r['kind']=='watchlist-configuration-v1':require_permit(self.permit,config=w.check_config(r))\n        path=self.root/'records'/(r['record_id'][7:]+'.json');raw=w.documents.owned(r,limit=131072)\n        w.require(not path.is_symlink(),'STORE_PATH')\n        if path.exists():w.require(path.read_bytes()==raw,'IMMUTABLE_CONFLICT');return r['record_id']\n        w.require(sum(1 for _ in (self.root/'records').iterdir())<MAX_RECORDS,'STORE_BUDGET')\n        temporary=path.with_suffix('.next');w.require(not temporary.is_symlink(),'STORE_PATH')\n        try:\n            with temporary.open('wb') as stream:stream.write(raw);stream.flush();os.fsync(stream.fileno())\n            try:os.link(temporary,path)\n            except FileExistsError:w.require(path.read_bytes()==raw,'IMMUTABLE_CONFLICT')\n            fd=os.open(path.parent,os.O_RDONLY)\n            try:os.fsync(fd)\n            finally:os.close(fd)\n        finally:\n            if temporary.exists():temporary.unlink()\n        return r['record_id']\n\n    def commit(self,state):\n        self.guard()\n        raw=w.documents.owned(w.sealed('market-operational-head-v1',state),limit=STATE_BYTES)\n        path=self.root/'state.json';temporary=self.root/'state.next'\n        w.require(not temporary.is_symlink(),'STORE_PATH')\n        try:\n            with temporary.open('wb') as stream:stream.write(raw);stream.flush();os.fsync(stream.fileno())\n            self.guard();os.replace(temporary,path)\n            fd=os.open(self.root,os.O_RDONLY)\n            try:os.fsync(fd)\n            finally:os.close(fd)\n        finally:\n            if temporary.exists():temporary.unlink()\n\n    def configure(self,config):\n        require_permit(self.permit,config=config)\n        with self.locked():\n            state=self.state();r=w.check_config(config)\n            w.require(w.time(r['body']['created_at'])<=self.permit.boundary.clock.now,'FUTURE_CONFIGURATION')\n            w.require(r['body']['parent']==(state['configs'][-1] if state['configs'] else None),'CONFIG_PARENT')\n            w.require(not state['configs'] or w.time(r['body']['created_at'])>=w.time(self.read(state['configs'][-1])['body']['created_at']),'TIMESTAMP_ORDER')\n            self.put(r);state['configs'].append(r['record_id']);self.commit(state)\n        return r['record_id']\n\n    def export(self):\n        \"\"\"Canonical allowlisted synthetic recovery envelope; no filesystem crawl.\"\"\"\n        self.guard()\n        with self.locked():\n            state=self.state()\n            ids=set(state['configs'])|set(state['observations'])\n            for run in state['runs'].values():\n                ids.update(run.get('receipts',[]))\n            for entry in state['outbox'].values():\n                ids.add(entry['record_id'])\n                if entry.get('receipt'):ids.add(entry['receipt'])\n            value=w.sealed('watchlist-synthetic-recovery-v1',dict(implementation=implementation_identity(),\n                policy_id=self.permit.record['record_id'],state=state,records=[self.read(r) for r in sorted(ids)],\n                scope='ISOLATED_MARKET_RECORDS_ONLY_NO_CREDENTIALS_OR_CANONICAL_ASSETS'))\n            w.documents.owned(value,limit=1048576)\n            return deepcopy(value)\n\n    def restore(self,archive):\n        self.guard();r=w.verify(archive,'watchlist-synthetic-recovery-v1');b=r['body']\n        w.require(b['policy_id']==self.permit.record['record_id'],'RECOVERY_POLICY')\n        w.require(b['implementation']==implementation_identity(),'RECOVERY_IMPLEMENTATION')\n        with self.locked():\n            w.require(not (self.root/'state.json').exists(),'RESTORE_REQUIRES_EMPTY_STORE')\n            w.require(len(b['records'])<=MAX_RECORDS,'STORE_BUDGET')\n            for record in b['records']:self.put(record)\n            self._validate_state(b['state'])\n            self.commit(b['state']);self.state(",
         "start": 361
       },
       "new": {
-        "bytes": 12419,
-        "sha256": "920038566e93701cfa19f2f95a0fb8d8f5116decc6d7e61beb8f5c7a85e732e7"
+        "bytes": 12438,
+        "sha256": "3faa6814f6523b941de228b4f6831f036bb03f192026fad8c1d6fcb019566465"
       },
       "old": {
         "bytes": 9127,
@@ -2665,6 +2701,6 @@
       }
     }
   },
-  "successor_implementation": "sha256:05fa4f85686e0af06d9ac5b3f020b663a078b8d7aa6555439b9af9fae5e1d02b",
+  "successor_implementation": "sha256:b82aa6a8699f216a11d420bc7acad9f0b015455619170c8348764ca5b59beeed",
   "tree": "3043f915163b26e0ae4d9ab03ad238ddfa9ba60f"
 }

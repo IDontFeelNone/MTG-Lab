@@ -1,0 +1,79 @@
+# INACTIVE TEMPLATE. Install only after separate Owner deployment approval.
+# The proposal job creates data for review. It never approves or activates a policy.
+name: Propose private market policy (disabled)
+on:
+  workflow_dispatch:
+    inputs:
+      subjects:
+        description: '10–25 lines: exact Scryfall UUID,finish,language'
+        type: string
+        required: true
+      absolute_usd:
+        description: Absolute USD threshold
+        type: string
+        default: '1'
+      percentage:
+        description: Percentage threshold
+        type: string
+        default: '10'
+      mode:
+        description: Threshold combination
+        type: choice
+        options: [AND, OR]
+        default: AND
+      interval_days:
+        description: Observation interval in days
+        type: choice
+        options: ['1', '2', '3', '4', '5', '6', '7']
+        default: '1'
+permissions:
+  contents: read
+concurrency:
+  group: private-market-policy-proposal
+  cancel-in-progress: false
+jobs:
+  propose:
+    if: ${{ false }} # No input or environment flag activates this template.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+      issues: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: IDontFeelNone/MTG-Lab
+          ref: REPLACE_WITH_VALIDATED_40_CHARACTER_COMMIT
+          path: implementation
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r implementation/requirements.txt
+      - name: Create exact bot-authored proposal for separate Owner review
+        env:
+          PYTHONPATH: implementation/src
+          GITHUB_TOKEN: ${{ github.token }}
+          MTG_PROPOSAL_SUBJECTS: ${{ inputs.subjects }}
+          MTG_PROPOSAL_ABSOLUTE: ${{ inputs.absolute_usd }}
+          MTG_PROPOSAL_PERCENTAGE: ${{ inputs.percentage }}
+          MTG_PROPOSAL_MODE: ${{ inputs.mode }}
+          MTG_PROPOSAL_INTERVAL: ${{ inputs.interval_days }}
+        run: >-
+          python -m market.watchlist_operation propose
+          --source-root implementation --control-root control
+          --settings control/operations/proposal-settings.json
+# Install eventually as .github/workflows/private-market-proposal.yml on main.
+# Repository/organization settings must permit Actions to create PRs. This job
+# never calls an approval endpoint. Owner review is a separate authenticated act.
+# Inputs are data supplied through environment, never interpolated shell code.
+# Reconcile an ambiguous result/previous deterministic branch before any rerun.
+# Follow the emitted private PR link. Review exact subjects, dimensions, policy
+# period, destinations and source quota, then approve that exact commit.
+# PR creation alone cannot admit a monitoring run or activate the deployment.

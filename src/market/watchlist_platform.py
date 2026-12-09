@@ -57,6 +57,7 @@ class PlatformHTTP:
                 if not part:break
                 chunks.append(part)
             headers={key:response.getheader(key,'')for key in('Content-Type','x-ratelimit-remaining','x-ratelimit-reset','retry-after')}
+            self.response_headers=dict(headers)
             if budget is not None and u.hostname=='api.github.com'and (response.status in(401,403,429)or headers['x-ratelimit-remaining']=='0'):
                 budget.restrict(response.status,headers)
                 raise w.WatchlistError('GITHUB_RESTRICTION_DEFER')

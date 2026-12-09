@@ -93,7 +93,9 @@ class ControlledProduction:
                     if status=='DROP':self.connection.shutdown(socket.SHUT_RDWR);return
                     raw=body if type(body)is bytes else json.dumps(body).encode()
                     self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(raw)))
-                    for name,value in getattr(outer,'response_headers',{}).items():self.send_header(name,value)
+                    quota={'x-ratelimit-remaining':'999','x-ratelimit-reset':str(int(outer.now.timestamp())+3600)}if host=='api.github.com'else{}
+                    quota.update(getattr(outer,'response_headers',{}))
+                    for name,value in quota.items():self.send_header(name,value)
                     self.end_headers()
                     self.wfile.write(raw)
                 except (BrokenPipeError,ConnectionResetError):pass
