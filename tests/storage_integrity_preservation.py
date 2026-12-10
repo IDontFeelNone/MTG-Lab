@@ -29,6 +29,8 @@ def ledger():
 
 
 def preceding_bytes(name,raw):
+    from watchlist_activation_preservation import preceding_bytes as activation
+    raw=activation(name,raw)
     if type(name) is not str or type(raw) is not bytes:
         raise AssertionError('named exact reviewed bytes required')
     if name not in REPLACEMENTS:return raw

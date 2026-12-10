@@ -1,0 +1,216 @@
+"""Fixed-destination HTTPS and private Git barriers for market operations only."""
+import base64
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path
+import re
+import ssl
+import subprocess
+import time
+from urllib.parse import urlsplit
+
+from . import watchlist as w
+
+API='https://api.github.com'
+UA='MTGLab-Watchlist/2.0 (+https://github.com/IDontFeelNone/MTG-Lab)'
+
+
+class PlatformHTTP:
+    """No redirects or caller-selected credentials, CA, destination or TLS policy."""
+    def request(self,method,url,*,body=None,limit=1048576):
+        effect=getattr(self,'effect',None)
+        if effect is not None:del self.effect
+        u=urlsplit(url)
+        w.require(u.scheme=='https' and u.hostname in ('api.github.com','api.scryfall.com','token.actions.githubusercontent.com')
+            and not u.username and not u.password and u.port is None and not u.fragment,'TRANSPORT_DESTINATION')
+        w.require(method in ('GET','POST') and (method=='GET' or u.hostname=='api.github.com'),'TRANSPORT_METHOD')
+        w.require(type(limit)is int and 1<=limit<=1048576,'RESPONSE_BUDGET')
+        headers={'User-Agent':UA,'Accept':'application/json'}
+        if u.hostname=='api.github.com':
+            token=os.environ.get('GITHUB_TOKEN','')
+            w.require(bool(token) and len(token)<=8192 and token.isascii() and token.isprintable(),'PLATFORM_CREDENTIAL_REQUIRED')
+            headers.update(Authorization='Bearer '+token,Accept='application/vnd.github+json',**{'X-GitHub-Api-Version':'2022-11-28'})
+        payload=None
+        if body is not None:
+            payload=w.documents.owned(body,limit=65536);headers['Content-Type']='application/json'
+        context=ssl.create_default_context();context.minimum_version=ssl.TLSVersion.TLSv1_2
+        budget=getattr(self,'budget',None)
+        if u.hostname=='api.github.com'and budget is not None:budget.reserve(method,u.path)
+        conn=http.client.HTTPSConnection(u.hostname,timeout=10,context=context)
+        started=time.monotonic()
+        try:
+            if effect is not None:
+                permit,evidence,action,target,content=effect
+                w.require(url==target and method==('GET'if action=='acquire'else'POST'),'PILOT_EFFECT_BINDING')
+                if action=='deliver':w.require(content==body,'PILOT_EFFECT_BINDING')
+                # No REST/Git reservation or pacing may occur after this final
+                # local expiry/integrity and single-use check, before sending.
+                permit.authority.consume_effect(permit,evidence,action,target,content)
+            conn.request(method,u.path+('?' +u.query if u.query else ''),payload,headers)
+            response=conn.getresponse();chunks=[];size=0
+            while True:
+                w.require(time.monotonic()-started<30,'TRANSPORT_DEADLINE')
+                part=response.read(min(8192,limit+1-size));size+=len(part)
+                w.require(size<=limit,'RESPONSE_BUDGET')
+                if not part:break
+                chunks.append(part)
+            headers={key:response.getheader(key,'')for key in('Content-Type','x-ratelimit-remaining','x-ratelimit-reset','retry-after')}
+            self.response_headers=dict(headers)
+            if budget is not None and u.hostname=='api.github.com'and (response.status in(401,403,429)or headers['x-ratelimit-remaining']=='0'):
+                budget.restrict(response.status,headers)
+                raise w.WatchlistError('GITHUB_RESTRICTION_DEFER')
+            return response.status,b''.join(chunks),headers
+        except w.WatchlistError:raise
+        except Exception:raise w.WatchlistError('HTTPS_REQUEST_UNCERTAIN' if method=='POST' else 'HTTPS_REQUEST_FAILED')from None
+        finally:conn.close()
+    def json(self,method,url,body=None):
+        status,raw,headers=self.request(method,url,body=body)
+        w.require(200<=status<300,'PLATFORM_HTTP_'+str(status))
+        w.require(headers['Content-Type'].split(';')[0]=='application/json','PLATFORM_RESPONSE')
+        def pairs(rows):
+            result={}
+            for k,v in rows:
+                w.require(k not in result,'PLATFORM_RESPONSE');result[k]=v
+            return result
+        try:
+            value=json.loads(raw.decode('utf-8'),object_pairs_hook=pairs,
+                parse_constant=lambda _:w.require(False,'PLATFORM_RESPONSE'))
+            w.documents.owned(value,limit=1048576)
+            return value
+        except (ValueError,UnicodeError,RecursionError):raise w.WatchlistError('PLATFORM_RESPONSE')from None
+
+
+class ScryfallHTTPS:
+    def __init__(self,permit):
+        from .watchlist_authority import ProductionPermit
+        w.require(type(permit)is ProductionPermit,'PRODUCTION_PERMIT_REQUIRED')
+        permit.check(action='acquire');self.permit=permit;self.boundary=permit.boundary;self.http=PlatformHTTP()
+    def request(self,request):
+        from .watchlist_service import request_document,RESPONSE_BYTES
+        p=self.permit.check(action='acquire');s=w.check_subject(request.get('subject'))
+        w.require(request==request_document(s) and s['subject_id']in p['subject_ids'],'TRANSPORT_DESTINATION')
+        from .watchlist_pilot import PilotAuthority
+        if type(self.permit.authority)is PilotAuthority:
+            context=self.permit.authority.before_effect(self.permit,'acquire',request['url'],request)
+            self.http.effect=(self.permit,context,'acquire',request['url'],request)
+        result=self.http.request('GET',request['url'],limit=RESPONSE_BYTES)
+        self.permit.check(action='acquire')
+        return result
+
+
+class GitHubREST:
+    def __init__(self,permit):
+        from .watchlist_authority import ProductionPermit
+        w.require(type(permit)is ProductionPermit,'PRODUCTION_PERMIT_REQUIRED')
+        self.permit=permit;self.boundary=permit.boundary;self.repository=permit.record['body']['recipient'];self.http=PlatformHTTP()
+        if hasattr(permit.authority,'ledger'):self.http.budget=permit.authority.ledger
+    def destination(self):
+        p=self.permit.check(action='deliver');r=p['recipient'];w.require(r==self.repository,'PRIVATE_DESTINATION_REQUIRED')
+        repo=self.http.json('GET',API+'/repos/'+r['repository'])
+        w.require(repo.get('private')is True and str(repo.get('id'))==r['repository_id'],'PRIVATE_DESTINATION_REQUIRED')
+        issue=self.http.json('GET',API+'/repos/'+r['repository']+'/issues/'+str(r['issue']))
+        w.require(issue.get('id')==r['issue_id'] and 'pull_request'not in issue and issue.get('state')=='open','DELIVERY_DESTINATION')
+        return API+'/repos/'+r['repository']+'/issues/'+str(r['issue'])+'/comments'
+    def comments(self):
+        url=self.destination();rows=[]
+        for page in range(1,4):
+            part=self.http.json('GET',url+'?per_page=50&page='+str(page))
+            w.require(type(part)is list,'DELIVERY_READ_FAILED')
+            rows.extend(part);w.require(len(rows)<=128,'DELIVERY_SCAN_BUDGET')
+            if len(part)<50:break
+        else:raise w.WatchlistError('DELIVERY_SCAN_BUDGET')
+        checked=[]
+        for row in rows:
+            w.require(type(row)is dict and type(row.get('id'))is int and row['id']>0
+                and type(row.get('body'))is str and len(row['body'].encode())<=32768,'DELIVERY_READ_FAILED')
+            # A separate endpoint read, not trust in a previous POST response.
+            if '<!-- mtglab-digest:' in row['body']:
+                from .watchlist_pilot import PilotAuthority
+                if type(self.permit.authority)is not PilotAuthority:self.readback(row)
+            checked.append({'id':row['id'],'body':row['body']})
+        self.permit.check(action='deliver');return checked
+    def readback(self,row):
+        current=self.http.json('GET',API+'/repos/'+self.repository['repository']+'/issues/comments/'+str(row['id']))
+        w.require(current.get('id')==row['id']and current.get('body')==row['body'],'DELIVERY_UNCERTAIN')
+    def post(self,body):
+        w.require(type(body)is str and len(body.encode())<=32768,'DIGEST_BUDGET')
+        url=self.destination()
+        from .watchlist_pilot import PilotAuthority
+        if type(self.permit.authority)is PilotAuthority:
+            context=self.permit.authority.before_effect(self.permit,'deliver',url,{'body':body})
+            self.http.effect=(self.permit,context,'deliver',url,{'body':body})
+        try:status,raw,headers=self.http.request('POST',url,body={'body':body})
+        except w.WatchlistError:raise w.WatchlistError('AMBIGUOUS_DELIVERY')from None
+        if status in (400,401,403,404,410,422,429):raise w.WatchlistError('DEFINITE_DELIVERY_FAILURE')
+        w.require(status==201,'AMBIGUOUS_DELIVERY')
+        # The body of this response never establishes delivery; find() reads back.
+        return None
+
+
+def git_environment():
+    """No credentials in argv, repository config, records or diagnostics."""
+    token=os.environ.get('GITHUB_TOKEN','')
+    w.require(bool(token) and token.isascii()and token.isprintable(),'PLATFORM_CREDENTIAL_REQUIRED')
+    env={k:v for k,v in os.environ.items()if not k.startswith('GIT_')}
+    auth=base64.b64encode(('x-access-token:'+token).encode()).decode()
+    env.update(GIT_TERMINAL_PROMPT='0',GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL=os.devnull,
+        GIT_CONFIG_COUNT='1',GIT_CONFIG_KEY_0='http.https://github.com/.extraheader',GIT_CONFIG_VALUE_0='AUTHORIZATION: basic '+auth)
+    return env
+
+
+class PrivateGitCheckpoint:
+    """Non-force, compare-parent checkpoints; uncertainty blocks dependent IO."""
+    def __init__(self,permit):
+        from .watchlist_authority import ProductionPermit
+        w.require(type(permit)is ProductionPermit,'PRODUCTION_PERMIT_REQUIRED')
+        self.permit=permit;self.root=permit.boundary.root;self.expected=None
+        self.reconcile(initial=True)
+    def git(self,*args,allow_failure=False):
+        try:
+            p=subprocess.run(['git','-C',str(self.root),*args],env=git_environment(),capture_output=True,timeout=30)
+        except Exception:raise w.WatchlistError('GIT_OPERATION_UNCERTAIN')from None
+        w.require(allow_failure or p.returncode==0,'GIT_CHECKPOINT_FAILED')
+        return p.returncode,p.stdout.decode('utf-8','strict').rstrip('\n')
+    def remote(self):
+        p=self.permit.check();s=p['storage'];r=self.permit.authority.get('')
+        w.require(r.get('private')is True and str(r.get('id'))==s['repository_id'],'PRIVATE_DESTINATION_REQUIRED')
+        expected='https://github.com/'+s['repository']+'.git'
+        w.require(self.git('config','--get','remote.origin.url')[1]==expected and self.git('symbolic-ref','--short','HEAD')[1]==s['branch'],'GIT_DESTINATION_DRIFT')
+        code,out=self.git('ls-remote','--exit-code','origin','refs/heads/'+s['branch'],allow_failure=True)
+        w.require(code==0 and re.fullmatch('[0-9a-f]{40}\trefs/heads/'+s['branch'],out),'GIT_REMOTE_REVISION')
+        return out.split()[0]
+    def reconcile(self,initial=False):
+        remote=self.remote();head=self.git('rev-parse','HEAD')[1]
+        if initial:
+            w.require(remote==head and not self.git('status','--porcelain','--untracked-files=all')[1],'GIT_REVISION_CONFLICT')
+            self.expected=head
+        else:
+            w.require(remote in (self.expected,head),'GIT_REVISION_CONFLICT')
+            if remote==head:self.expected=head
+        return remote
+    def publish(self):
+        if hasattr(self.permit.authority,'ledger'):
+            # Budget commits must not interleave with this checkpoint's
+            # expected-parent/push/readback sequence (two metadata reads).
+            self.permit.authority.ledger.ensure(2)
+        remote=self.reconcile();head=self.git('rev-parse','HEAD')[1]
+        if head!=self.expected:
+            # Only a previously uncertain checkpoint may be ahead of the remote.
+            w.require(self.git('rev-parse','HEAD^')[1]==self.expected,'GIT_REVISION_CONFLICT')
+        else:
+            changed=[x for x in self.git('status','--porcelain','--untracked-files=all')[1].splitlines()if x[3:]!='operations/run.lock']
+            w.require(all(len(x)>3 and x[3:].startswith('operations/')and not x[3:].endswith('run.lock')for x in changed),'GIT_UNAPPROVED_PATH')
+            if not changed:return
+            self.git('add','--','operations/records','operations/state.json')
+            self.git('-c','user.name=MTG Lab Market Monitor','-c','user.email=market-monitor@users.noreply.github.com',
+                'commit','-m','Checkpoint bounded market operation')
+            head=self.git('rev-parse','HEAD')[1]
+        code,_=self.git('push','origin','HEAD:refs/heads/market-state',allow_failure=True)
+        # A failed client result is ambiguous: only an exact remote read resolves it.
+        try:observed=self.remote()
+        except w.WatchlistError:raise w.WatchlistError('GIT_PUSH_UNCERTAIN')from None
+        if observed==head:self.expected=head;return
+        w.require(observed==self.expected,'GIT_REVISION_CONFLICT')
+        raise w.WatchlistError('GIT_PUSH_UNCERTAIN')

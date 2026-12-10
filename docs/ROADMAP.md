@@ -1068,3 +1068,12 @@ reusable intelligence, independent review and validation cost in future prioriti
 Composable State-Dependent Mana Intelligence remains assessed, unimplemented and
 subject to its rules-evidence and reproducible predecessor-runtime prerequisites.
 No follow-on work is authorized by this roadmap entry.
+
+## Practical market pilot continuation
+
+Private Market Watchlist Production Activation V1 uses the Owner-amended Actions
+pilot. One coherent implementation covers approval, stop controls, transport,
+durable checkpoints, restart accounting and recovery. No separate controller or
+host is included. Stop at independently reviewed validated draft delivery; actual
+operation remains separately authorized. Preserve deferred mechanical and market
+integrity work without letting unrelated work block this practical vertical.

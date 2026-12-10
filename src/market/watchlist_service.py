@@ -1,4 +1,4 @@
-"""Exact-ID request/response adapter. Shipped transports are isolated, never live."""
+"""Exact-ID selection shared by native isolated and verified production transports."""
 from copy import deepcopy
 from datetime import timedelta
 import hashlib
@@ -76,7 +76,11 @@ class OperatingPermit:
 
 
 def require_permit(permit,**kwargs):
-    w.require(type(permit) is OperatingPermit,'NATIVE_PERMIT_REQUIRED')
+    if type(permit) is OperatingPermit:
+        kwargs.pop('action',None)
+        return permit.check(**kwargs)
+    from .watchlist_authority import ProductionPermit
+    w.require(type(permit) is ProductionPermit,'NATIVE_PERMIT_REQUIRED')
     return permit.check(**kwargs)
 
 
@@ -147,23 +151,27 @@ def minimize(raw,s,now,policy_id):
 class ScryfallWatchlistService:
     def __init__(self,permit,transport):
         require_permit(permit)
-        w.require(type(transport) is SyntheticHTTP and transport.boundary is permit.boundary,'OFFLINE_TRANSPORT_REQUIRED')
+        from .watchlist_authority import ProductionPermit
+        from .watchlist_platform import ScryfallHTTPS
+        approved=(type(permit)is OperatingPermit and type(transport)is SyntheticHTTP) or (type(permit)is ProductionPermit and type(transport)is ScryfallHTTPS)
+        w.require(approved and transport.boundary is permit.boundary,'OFFLINE_TRANSPORT_REQUIRED')
         self.permit=permit;self.transport=transport;self.last_request=None
     def collect(self,s,*,started,begin_attempt):
         # begin_attempt is the store-owned request-budget commit, never authority.
-        policy=require_permit(self.permit);s=w.check_subject(s)
+        policy=require_permit(self.permit,action='acquire');s=w.check_subject(s)
         w.require(s['subject_id'] in policy['subject_ids'],'OUT_OF_POLICY')
         clock=self.permit.boundary.clock
         for attempt in range(MAX_ATTEMPTS):
-            require_permit(self.permit)
-            if self.last_request is not None:clock.sleep(max(0,1-(clock.elapsed-self.last_request)))
+            require_permit(self.permit,action='acquire')
+            if self.last_request is not None:clock.sleep(max(0,policy.get('minimum_interval_ms',1000)/1000-(clock.elapsed-self.last_request)))
             w.require(clock.elapsed-started<RUN_SECONDS,'RUN_BUDGET')
             begin_attempt();self.last_request=clock.elapsed
-            require_permit(self.permit)
+            require_permit(self.permit,action='acquire')
             w.require(clock.elapsed-started<RUN_SECONDS,'RUN_BUDGET')
             try:status,raw,headers=self.transport.request(request_document(s))
+            except w.WatchlistError:raise
             except Exception:raise w.WatchlistError('TRANSPORT_FIXTURE_FAILURE') from None
-            require_permit(self.permit)
+            require_permit(self.permit,action='acquire')
             w.require(clock.elapsed-started<RUN_SECONDS,'RUN_BUDGET')
             if status==429:return w.observation(s,state='RATE_LIMITED',retrieved_at=clock.now,policy_id=self.permit.record['record_id'])
             if status in (401,403):return w.observation(s,state='RESTRICTED',retrieved_at=clock.now,policy_id=self.permit.record['record_id'])
@@ -177,5 +185,5 @@ class ScryfallWatchlistService:
 
 
 def live_operation(*args,**kwargs):
-    """No production policy issuer or live transport is shipped/activated."""
+    """Historical entry point remains disabled; production needs verified context."""
     raise w.WatchlistError('LIVE_DISABLED_REQUIRES_SEPARATE_OPERATING_AUTHORITY')

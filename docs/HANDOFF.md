@@ -1706,3 +1706,11 @@ Live provider requests, deployment, recurring execution, real notification, spen
 and production operating-policy issuance remain separately gated. Current exact
 commit/tree and validation evidence belong in delivery receipts, not historical
 headings above. See PRIVATE_MARKET_WATCHLIST_MONITOR_V1.md.
+
+## Amended market pilot handoff
+
+The owning production-activation document records the admitted-policy/action-stop
+separation, disclosed window, iPhone emergency stop, Git barriers, budgets and
+recovery contracts. Preserve fc21b420/dcb665a8 and all original evidence. Use exact
+final-head validation receipts for delivery. No live operation or controller is
+authorized; stop at validated draft PR for independent PM review.

@@ -14,20 +14,29 @@ STATE_BYTES=1048576
 MAX_RECORDS=4096
 
 
-def implementation_identity():
-    """Finite release inventory, not an authority or a historical hash bypass."""
-    root=Path(__file__).resolve().parents[1]
-    names=('market/watchlist.py','market/watchlist_service.py','market/watchlist_store.py',
+def implementation_files():
+    """Closed successor dependency inventory; predecessor source remains in Git."""
+    return ('market/watchlist.py','market/watchlist_service.py','market/watchlist_store.py',
         'market/watchlist_run.py','market/models.py','market/intelligence.py',
-        'market/__init__.py','card_rules_pilot/contract.py')
-    return w.identity('watchlist-implementation-v1',{
-        name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in names})
+        'market/__init__.py','card_rules_pilot/contract.py',
+        'market/watchlist_authority.py','market/watchlist_platform.py','market/watchlist_operation.py','market/watchlist_pilot.py')
+
+
+def implementation_identity():
+    root=Path(__file__).resolve().parents[1]
+    return w.identity('watchlist-pilot-bootstrap-proposal-implementation-v4',{
+        name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in implementation_files()})
 
 
 class WatchlistStore:
     def __init__(self,permit):
         require_permit(permit)
         self.permit=permit;self.root=permit.boundary.root/'operations'
+        from .watchlist_authority import ProductionPermit
+        self.checkpoint=None
+        if type(permit)is ProductionPermit:
+            from .watchlist_platform import PrivateGitCheckpoint
+            self.checkpoint=PrivateGitCheckpoint(permit)
         w.require(not self.root.is_symlink() and not (self.root/'records').is_symlink(),'STORE_PATH')
         self.root.mkdir(exist_ok=True);(self.root/'records').mkdir(exist_ok=True)
 
@@ -123,9 +132,10 @@ class WatchlistStore:
             finally:os.close(fd)
         finally:
             if temporary.exists():temporary.unlink()
+        if self.checkpoint is not None:self.checkpoint.publish()
 
     def configure(self,config):
-        require_permit(self.permit,config=config)
+        require_permit(self.permit,config=config,action='configure')
         with self.locked():
             state=self.state();r=w.check_config(config)
             w.require(w.time(r['body']['created_at'])<=self.permit.boundary.clock.now,'FUTURE_CONFIGURATION')
@@ -161,3 +171,54 @@ class WatchlistStore:
             for record in b['records']:self.put(record)
             self._validate_state(b['state'])
             self.commit(b['state']);self.state()
+
+    def export_production(self):
+        """Explicit V2 container; V1 envelope and its byte ceiling are unchanged."""
+        self.guard()
+        with self.locked():
+            state=self.state();ids=set(state['configs'])|set(state['observations'])
+            for run in state['runs'].values():ids.update(run.get('receipts',[]))
+            for entry in state['outbox'].values():
+                ids.add(entry['record_id'])
+                if entry.get('receipt'):ids.add(entry['receipt'])
+            body=dict(implementation=implementation_identity(),policy_id=self.permit.record['record_id'],
+                state=state,records=[self.read(r)for r in sorted(ids)],
+                scope='MARKET_ONLY_NO_CREDENTIALS_FACTUAL_OR_ORACLE_ASSETS')
+            return production_recovery(body)
+
+    def restore_production(self,archive):
+        self.guard();r=check_production_recovery(archive);b=r['body']
+        w.require(b['policy_id']==self.permit.record['record_id'],'RECOVERY_POLICY')
+        w.require(b['implementation']==implementation_identity(),'RECOVERY_IMPLEMENTATION')
+        with self.locked():
+            w.require(not(self.root/'state.json').exists(),'RESTORE_REQUIRES_EMPTY_STORE')
+            for record in b['records']:self.put(record)
+            self._validate_state(b['state'])
+            self.commit(b['state']);self.state()
+
+
+RECOVERY_BYTES=8*1048576
+RECOVERY_KIND='watchlist-production-recovery-v2'
+
+
+def production_recovery(body):
+    w.require(type(body)is dict and set(body)=={'implementation','policy_id','state','records','scope'},'RECOVERY_SHAPE')
+    w.require(body['scope']=='MARKET_ONLY_NO_CREDENTIALS_FACTUAL_OR_ORACLE_ASSETS','RECOVERY_SCOPE')
+    w.require(type(body['records'])is list and len(body['records'])<=MAX_RECORDS,'STORE_BUDGET')
+    w.documents.owned(body['state'],limit=STATE_BYTES)
+    ids=set()
+    for record in body['records']:
+        r=w.verify(record);w.documents.owned(r,limit=131072)
+        w.require(r['kind']in ('provider-market-observation-v1','watchlist-configuration-v1',
+            'watchlist-digest-v1','watchlist-run-receipt-v1','watchlist-delivery-receipt-v1'),'RECORD_KIND')
+        w.require(r['record_id']not in ids,'RECOVERY_DUPLICATE');ids.add(r['record_id'])
+    raw=w.documents.owned(dict(kind=RECOVERY_KIND,body=body),limit=RECOVERY_BYTES)
+    value=dict(kind=RECOVERY_KIND,body=deepcopy(body),record_id='sha256:'+hashlib.sha256(raw).hexdigest())
+    w.documents.owned(value,limit=RECOVERY_BYTES)
+    return value
+
+
+def check_production_recovery(value):
+    w.require(type(value)is dict and set(value)=={'kind','body','record_id'}and value['kind']==RECOVERY_KIND,'RECOVERY_KIND')
+    w.require(value==production_recovery(value['body']),'RECOVERY_INTEGRITY')
+    return deepcopy(value)

@@ -1,0 +1,283 @@
+{
+  "base": "0e9f67ba5c0252da561ccfae0bfc2d3341aa0b6d",
+  "files": {
+    "requirements.txt": {
+      "new": {
+        "bytes": 66,
+        "sha256": "13bcc9888862deca9ed45bb57a071b5c1df305e99bfba2d8994b9672500c1642"
+      },
+      "old": {
+        "bytes": 66,
+        "sha256": "13bcc9888862deca9ed45bb57a071b5c1df305e99bfba2d8994b9672500c1642"
+      }
+    },
+    "src/card_rules_pilot/contract.py": {
+      "new": {
+        "bytes": 4503,
+        "sha256": "6ab87a46c13d91b799e1c30e96323898feb08d05ec80d486c4204784d27334e5"
+      },
+      "old": {
+        "bytes": 4503,
+        "sha256": "6ab87a46c13d91b799e1c30e96323898feb08d05ec80d486c4204784d27334e5"
+      }
+    },
+    "src/market/__init__.py": {
+      "new": {
+        "bytes": 1196,
+        "sha256": "e14aa38a3114f9b254175515f792a7372191f4d50ec1992d4c6b880c6d2dc707"
+      },
+      "old": {
+        "bytes": 1196,
+        "sha256": "e14aa38a3114f9b254175515f792a7372191f4d50ec1992d4c6b880c6d2dc707"
+      }
+    },
+    "src/market/cli.py": {
+      "new": {
+        "bytes": 3470,
+        "sha256": "717146312035126e0fb8a749d917c787bc58bd3a0516f7a2fb4fdcf65a4ecc79"
+      },
+      "old": {
+        "bytes": 3470,
+        "sha256": "717146312035126e0fb8a749d917c787bc58bd3a0516f7a2fb4fdcf65a4ecc79"
+      }
+    },
+    "src/market/intelligence.py": {
+      "new": {
+        "bytes": 14919,
+        "sha256": "1d785b3f600910dd5176dbd3100dec6e5afcfcd16de5c66248f942d135ee2cec"
+      },
+      "old": {
+        "bytes": 14919,
+        "sha256": "1d785b3f600910dd5176dbd3100dec6e5afcfcd16de5c66248f942d135ee2cec"
+      }
+    },
+    "src/market/mappings.py": {
+      "new": {
+        "bytes": 9748,
+        "sha256": "a6fadfd5f526872f1f6e8a9cbcb062fed6fcfad52cc1d23a9ddad64e2be812a8"
+      },
+      "old": {
+        "bytes": 9748,
+        "sha256": "a6fadfd5f526872f1f6e8a9cbcb062fed6fcfad52cc1d23a9ddad64e2be812a8"
+      }
+    },
+    "src/market/models.py": {
+      "new": {
+        "bytes": 6857,
+        "sha256": "aace93bda92d6e8a86ebf7418061fc17a4fec2db64e26c120f8bff96ce0bef22"
+      },
+      "old": {
+        "bytes": 6857,
+        "sha256": "aace93bda92d6e8a86ebf7418061fc17a4fec2db64e26c120f8bff96ce0bef22"
+      }
+    },
+    "src/market/providers.py": {
+      "new": {
+        "bytes": 2255,
+        "sha256": "55670c3a88f275dad8cb470ca9eddee13142dee83e249505fe5af9504b488667"
+      },
+      "old": {
+        "bytes": 2255,
+        "sha256": "55670c3a88f275dad8cb470ca9eddee13142dee83e249505fe5af9504b488667"
+      }
+    },
+    "src/market/query.py": {
+      "new": {
+        "bytes": 4566,
+        "sha256": "6d0f8742235f290ee0923fb7a26846269b9559af2fcc4699e2b62f99985ed333"
+      },
+      "old": {
+        "bytes": 4566,
+        "sha256": "6d0f8742235f290ee0923fb7a26846269b9559af2fcc4699e2b62f99985ed333"
+      }
+    },
+    "src/market/reporting.py": {
+      "new": {
+        "bytes": 15908,
+        "sha256": "b69bfea67bf119c61458b82489711487771e5ac7f077e41ae261e096700a5938"
+      },
+      "old": {
+        "bytes": 15908,
+        "sha256": "b69bfea67bf119c61458b82489711487771e5ac7f077e41ae261e096700a5938"
+      }
+    },
+    "src/market/repository.py": {
+      "new": {
+        "bytes": 2869,
+        "sha256": "a98666bc5cc663e86c80d9d403da53111717691f104f9ab18919cc13ed67ce7d"
+      },
+      "old": {
+        "bytes": 2869,
+        "sha256": "a98666bc5cc663e86c80d9d403da53111717691f104f9ab18919cc13ed67ce7d"
+      }
+    },
+    "src/market/scryfall.py": {
+      "new": {
+        "bytes": 9600,
+        "sha256": "187e631dad9929cd51642c578bfd7d7d4a8be6b6682dee7b6b13f0e44ff37917"
+      },
+      "old": {
+        "bytes": 9600,
+        "sha256": "187e631dad9929cd51642c578bfd7d7d4a8be6b6682dee7b6b13f0e44ff37917"
+      }
+    },
+    "src/market/service.py": {
+      "new": {
+        "bytes": 4051,
+        "sha256": "8c2b0fb3f9f6c641ae7678ca0171502be5d82d7eaf6ee22a84b04da92de0ebc5"
+      },
+      "old": {
+        "bytes": 4051,
+        "sha256": "8c2b0fb3f9f6c641ae7678ca0171502be5d82d7eaf6ee22a84b04da92de0ebc5"
+      }
+    },
+    "src/market/watchlist.py": {
+      "new": {
+        "bytes": 10104,
+        "sha256": "e3df728971d86e0367dfda399a4d4880eafcb9890deea72a36dd165c77a1cd87"
+      },
+      "old": {
+        "bytes": 10104,
+        "sha256": "e3df728971d86e0367dfda399a4d4880eafcb9890deea72a36dd165c77a1cd87"
+      }
+    },
+    "src/market/watchlist_authority.py": {
+      "new": {
+        "bytes": 16186,
+        "sha256": "00c6a031ae1def45f684fb405acfbefa0a369e2b179f115d2a25858ff2b86f76"
+      },
+      "old": {
+        "bytes": 16186,
+        "sha256": "00c6a031ae1def45f684fb405acfbefa0a369e2b179f115d2a25858ff2b86f76"
+      }
+    },
+    "src/market/watchlist_operation.py": {
+      "edit": {
+        "end": 15956,
+        "new_sha256": "8c47ba7bb17fe059ea45ac9fcded571b3e69fe20ce20325e5ae2d3c01db1f4b9",
+        "old": "from datetime import timedelta\nimport json\nfrom pathlib import Path\nimport sys\n\nfrom . import watchlist as w\nfrom .watchlist_authority import GitHubMarketAuthority,proposal\nfrom .watchlist_pilot import PilotAuthority\nfrom .watchlist_platform import ScryfallHTTPS,GitHubREST\nfrom .watchlist_run import WatchlistMonitor,GitHubIssueDelivery,parse_subject_form\nfrom .watchlist_service import ScryfallWatchlistService\nfrom .watchlist_store import WatchlistStore,implementation_identity\n\n\ndef configuration_from_policy(permit,previous=None,*,thresholds=None,overrides=None,interval_days=None,subjects=None):\n    p=permit.check(action='configure');clock=permit.boundary.clock\n    result=w.configuration(p['subjects']if subjects is None else subjects,policy_id=permit.record['record_id'],now=clock.now,\n        parent=None if previous is None else previous['record_id'],interval_days=p['interval_days']if interval_days is None else interval_days,\n        global_thresholds=p['thresholds']if thresholds is None else thresholds,overrides=p['overrides']if overrides is None else overrides)\n    permit.check(config=result,action='configure');return result\n\n\ndef run_verified(authority,configuration=None):\n    \"\"\"One native monitor; these adapters supply only verified external IO.\"\"\"\n    w.require(type(authority)in(GitHubMarketAuthority,PilotAuthority),'VERIFIED_PLATFORM_APPROVAL_REQUIRED')\n    permit=authority.issue();store=WatchlistStore(permit)\n    existing=store.state()['configs'];previous=store.read(existing[-1])if existing else None\n    if configuration is not None:\n        w.require(type(configuration)is dict and set(configuration)<={'subjects','thresholds','overrides','interval_days'},'CONFIGURATION_FIELDS')\n        desired=configuration_from_policy(permit,previous,**configuration)\n        keys=('subjects','thresholds','overrides','interval_days')\n        if previous is None or any(desired['body'][k]!=previous['body'][k]for k in keys):store.configure(desired)\n    elif previous is None:store.configure(configuration_from_policy(permit))\n    service=ScryfallWatchlistService(permit,ScryfallHTTPS(permit))\n    delivery=GitHubIssueDelivery(permit,GitHubREST(permit))\n    return WatchlistMonitor(store,service,delivery).run()\n\n\ndef proposal_package(subject_text,*,now,platform):\n    \"\"\"Bot control job supplies independently read platform metadata automatically.\n\n    This returns inert data only: submitting it, running this function or posting\n    arbitrary issue text cannot issue a permit. Owner approval remains separate.\n    \"\"\"\n    subjects=parse_subject_form(subject_text)\n    p=proposal(subjects,effective_at=w.stamp(now),expires_at=w.stamp(now+timedelta(days=30)),**platform)\n    b=p['body'];summary=['# Proposed private market operation',\n        'Review these exact proposal bytes before approving this bot-authored PR.',\n        'Purpose: private Scryfall USD market observation; no trades or canonical admission.',\n        'Effective: '+b['effective_at']+'; expiry: '+b['expires_at']+'. No automatic renewal.',\n        'Cadence: every '+str(b['interval_days'])+' day(s); at most 25 subjects and 75 attempts/day, lower verified provider quota applies.',\n        'Destination: '+b['storage']['repository']+' / '+b['storage']['branch'],\n        'Digest issue: #'+str(b['recipient']['issue'])+'; email arrival requires separate verification.',\n        'Retention through: '+b['retention_until']+'; no silent pruning.',\n        'Recovery destination: '+w.mobile_text(b['recovery']['destination']),\n        'Implementation: '+b['release_commit'],\n        'Source review: '+b['source_review_id'],\n        'Rate evidence: '+b['quota'].get('document_url','UNVERIFIED'),\n        'Approval grants the exact policy only. Close this PR or request changes to revoke.',\n        '', '| Exact Scryfall Printing | Finish | Language |','| --- | --- | --- |']\n    for s in b['subjects']:summary.append('| '+s['provider_printing_id']+' | '+s['finish']+' | '+s['language']+' |')\n    return {'proposal':p,'summary':'\\n'.join(summary)+'\\n',\n        'files':['proposals/'+p['record_id'][7:]+'.json','proposals/'+p['record_id'][7:]+'.md']}\n\n\ndef closeout_instructions():\n    return dict(automatic_renewal=False,automatic_deletion=False,\n        on_expiry='STOP_ACQUISITION_AND_DELIVERY; retain bounded records until approved retention end',\n        approaching_ceiling='REFUSE_NEW_WORK_WITHOUT_TRUNCATION; Owner closeout required',\n        recovery='Explicitly authorized V2 package download to Owner Files/iCloud; verify integrity after restore in approved private destination',\n        independent_backup='Private Git is not independent recovery; GitHub-only copies share a failure domain',\n        deletion='Separate Owner decision must address working copies, private Git history, platform retention and recovery copies')\n\n\ndef pilot_proposal_package(subject_text,*,now,platform):\n    \"\"\"Generate exact pilot bytes/metadata automatically; never a grant.\"\"\"\n    from .watchlist_pilot import proposal as pilot_proposal\n    fields=dict(platform);workflow_id=fields.pop('workflow_id')\n    package=proposal_package(subject_text,now=now,platform=fields)\n    p=pilot_proposal(parse_subject_form(subject_text),workflow_id=workflow_id,\n        effective_at=w.stamp(now),expires_at=w.stamp(now+timedelta(days=30)),**fields)\n    summary=package['summary'].replace('Approval grants the exact policy only. Close this PR or request changes to revoke.',\n        'Owner approval is checked at every run admission. To stop an active pilot: disable the workflow and separately cancel the active run. Stop remains pending until that run ends. PR closure or a negative review blocks later admission. A successful stop check may be followed by its single already-checked action.')\n    return dict(proposal=p,summary=summary,files=['proposals/'+p['record_id'][7:]+'.json','proposals/'+p['record_id'][7:]+'.md'])\n\n\ndef parse_settings(document):\n    \"\"\"Human settings omit hashes/authorization metadata; omitted fields use policy defaults.\"\"\"\n    w.require(type(document)is dict and set(document)<={'subjects','thresholds','overrides','interval_days'},'CONFIGURATION_FIELDS')\n    value=dict(document)\n    def subject(row):\n        w.require(type(row)is dict and set(row)=={'printing_id','finish','language'},'SUBJECT_FORM')\n        return w.subject(row['printing_id'],row['finish'],row['language'])\n    if 'subjects'in value:\n        w.require(type(value['subjects'])is list and 10<=len(value['subjects'])<=25,'WATCHLIST_COUNT')\n        value['subjects']=[subject(s)for s in value['subjects']]\n    if 'overrides'in value:\n        rows=value['overrides'];w.require(type(rows)is list and len(rows)<=25,'OVERRIDE_BUDGET')\n        overrides={}\n        for row in rows:\n            w.require(type(row)is dict and set(row)=={'printing_id','finish','language','absolute_usd','percentage','mode'},'OVERRIDE_FIELDS')\n            sid=subject({k:row[k]for k in('printing_id','finish','language')})['subject_id']\n            w.require(sid not in overrides,'DUPLICATE_SUBJECT')\n            overrides[sid]=w.thresholds({k:row[k]for k in('absolute_usd','percentage','mode')})\n        value['overrides']=overrides\n    return value\n\n\ndef main(argv=None):",
+        "start": 256
+      },
+      "new": {
+        "bytes": 17535,
+        "sha256": "ac70f62e3fffde12495cc91a17b69d318e69bd3369e3ed26ffe5c62018989a47"
+      },
+      "old": {
+        "bytes": 9046,
+        "sha256": "a130d9b68fc350f3329d17b2be09f833b6b8c22018210c3c164c97c86950ce35"
+      }
+    },
+    "src/market/watchlist_pilot.py": {
+      "edit": {
+        "end": 13893,
+        "new_sha256": "d18e3ee8dc2a70880c537eec72e1c47e29352b7083341f4800b3f61b267beb6e",
+        "old": "2'\nPOLICY_KIND='github-market-pilot-policy-v2'\nCONTROL_KIND='market-pilot-request-accounting-v1'\nREST_CEILING=925\nBLOCK=16\n_ADMITTED={}\n\n\ndef accounting(record):\n    r=w.verify(record,CONTROL_KIND);b=r['body']\n    w.documents.owned(r,limit=131072)\n    w.require(type(b)is dict and set(b)=={'repository_id','blocks','stopped'}and a._id(b['repository_id'])\n        and type(b['blocks'])is list and len(b['blocks'])<=2048 and type(b['stopped'])is list and len(b['stopped'])<=128,'GITHUB_ACCOUNTING_INTEGRITY')\n    for row in b['blocks']:\n        w.require(type(row)is dict and set(row)=={'at','slots','invocation','run_id'}and type(row['slots'])is int\n            and 1<=row['slots']<=BLOCK and type(row['invocation'])is str and len(row['invocation'])<=100,'GITHUB_ACCOUNTING_INTEGRITY')\n        w.require(type(row['run_id'])is str and a._id(row['run_id']),'GITHUB_ACCOUNTING_INTEGRITY')\n        w.time(row['at'])\n    for s in b['stopped']:\n        w.require(type(s)is str,'GITHUB_ACCOUNTING_INTEGRITY')\n        if s.startswith('GITHUB_DEFER_UNTIL:'):w.time(s[len('GITHUB_DEFER_UNTIL:'):])\n        else:w.require(re.fullmatch('sha256:[0-9a-f]{64}',s)is not None,'GITHUB_ACCOUNTING_INTEGRITY')\n    return r\n\n\ndef proposal(subjects,*,workflow_id,**fields):\n    base=a.proposal(subjects,**fields)['body']\n    w.require(a._id(workflow_id),'WORKFLOW_ID')\n    base.update(workflow_id=int(workflow_id),revocation='FRESH_WORKFLOW_STOP_BEFORE_EACH_EFFECT',\n        configuration_scope='SUBJECT_SUBSET_THRESHOLDS_AND_INTERVAL_WITHIN_APPROVED_LIMITS',\n        pilot_amendment=dict(scope='THIRTY_DAY_PRIVATE_MARKET_PILOT_ONLY',\n            check_to_action_window='ONLY_THE_ALREADY_CHECKED_ACTION_MAY_START',\n            emergency_stop='DISABLE_WORKFLOW_AND_SEPARATELY_CANCEL_ACTIVE_RUN; PENDING_UNTIL_RUN_ENDS',\n            automatic_renewal=False),\n        github_budget=dict(rest_per_rolling_hour=REST_CEILING,reservation_block=BLOCK,\n            read_minimum_interval_ms=250,mutation_minimum_interval_ms=1000,\n            bootstrap_scope='SIGNED_PRIVATE_WORKFLOW_BUDGET_AUDIT_ONLY_NOT_MARKET_APPROVAL'))\n    return w.sealed(PROPOSAL_KIND,base)\n\n\ndef check_proposal(record):\n    r=w.verify(record,PROPOSAL_KIND);b=deepcopy(r['body'])\n    try:\n        workflow=b.pop('workflow_id');b.pop('pilot_amendment');b.pop('github_budget');b.pop('configuration_scope')\n        b['revocation']='CLOSED_PR_NEGATIVE_OWNER_REVIEW_OR_SUSPEND_LABEL'\n        old=a.check_proposal(w.sealed('market-operating-proposal-v1',b))['body']\n        fields=dict(repository_id=old['storage']['repository_id'],issue=old['recipient']['issue'],\n            issue_id=old['recipient']['issue_id'],release_commit=old['release_commit'],release_tree=old['release_tree'],\n            validation_run=old['validation_run'],workflow_commit=old['workflow_commit'],workflow_blob=old['workflow_blob'],\n            quota=old['quota'],effective_at=old['effective_at'],expires_at=old['expires_at'],\n            retention_until=old['retention_until'],recovery_destination=old['recovery']['destination'],\n            thresholds=old['thresholds'],overrides=old['overrides'],interval_days=old['interval_days'])\n        w.require(r==proposal(old['subjects'],workflow_id=workflow,**fields),'PROPOSAL_SHAPE')\n    except (KeyError,TypeError,ValueError):raise w.WatchlistError('PROPOSAL_SHAPE')from None\n    return r\n\n\nclass RequestLedger:\n    \"\"\"Conservative write-ahead REST blocks, never a policy issuer.\n\n    Verified signed private-workflow context permits only sanitized accounting\n    before Owner approval. Every block is confirmed in Git BEFORE its first\n    REST request. Lost/unused slots remain charged; blocks are never refunded.\n    All market state still uses the standalone PrivateGitCheckpoint verifier.\n    \"\"\"\n    def __init__(self,authority,claims):\n        self.authority=authority;self.root=authority.boundary.root\n        self.claims=deepcopy(claims);self.remaining=0;self.calls=[];self.last=None\n        self.path=self.root/'operations/pilot-budget.json'\n        self.invocation=w.identity('market-pilot-invocation-v1',{\n            k:claims[k]for k in ('repository_id','run_id','run_attempt','jti','workflow_sha')})\n        w.require(claims.get('repository_visibility')=='private','PRIVATE_WORKFLOW_REQUIRED')\n        b=self._read()\n        starts=[w.time(row['at'])for row in b['blocks']if row['run_id']==str(claims['run_id'])]\n        self.authority.boundary.pilot_started=w.stamp(min(starts)if starts else a.utcnow())\n    def git(self,*args,allow=False):\n        from .watchlist_platform import git_environment\n        try:p=subprocess.run(['git','-C',str(self.root),*args],env=git_environment(),capture_output=True,timeout=30)\n        except Exception:raise w.WatchlistError('BUDGET_GIT_UNCERTAIN')from None\n        w.require(allow or p.returncode==0,'BUDGET_GIT_FAILED')\n        return p.returncode,p.stdout.decode('utf-8','strict').strip()\n    def _read(self):\n        self.authority.boundary.check_root(self.root)\n        w.require(not(self.root/'operations').is_symlink()and not self.path.is_symlink(),'STORE_PATH')\n        code,committed=self.git('show','HEAD:operations/pilot-budget.json',allow=True)\n        if not self.path.exists():\n            w.require(code!=0,'GITHUB_ACCOUNTING_INTEGRITY')\n            return dict(repository_id=str(self.claims['repository_id']),blocks=[],stopped=[])\n        try:\n            raw=self.path.read_bytes();w.require(len(raw)<=131072,'GITHUB_ACCOUNTING_BUDGET')\n            w.require(code==0 and raw==(committed+'\\n').encode('utf-8'),'GITHUB_ACCOUNTING_INTEGRITY')\n            r=accounting(json.loads(raw));w.require(raw==w.documents.owned(r),'GITHUB_ACCOUNTING_INTEGRITY')\n            b=r['body'];w.require(set(b)=={'repository_id','blocks','stopped'}\n                and b['repository_id']==str(self.claims['repository_id'])and len(b['blocks'])<=2048\n                and len(b['stopped'])<=128,'GITHUB_ACCOUNTING_INTEGRITY')\n            return b\n        except (ValueError,UnicodeError,KeyError,TypeError):raise w.WatchlistError('GITHUB_ACCOUNTING_INTEGRITY')from None\n    def _publish(self,b):\n        accounting(w.sealed(CONTROL_KIND,b))\n        w.require(self.git('config','--get','remote.origin.url')[1]=='https://github.com/'+a.REPOSITORY+'.git'\n            and self.git('symbolic-ref','--short','HEAD')[1]=='market-state','GIT_DESTINATION_DRIFT')\n        head=self.git('rev-parse','HEAD')[1]\n        code,remote=self.git('ls-remote','--exit-code','origin','refs/heads/market-state',allow=True)\n        w.require(code==0 and remote==head+'\\trefs/heads/market-state','GIT_REVISION_CONFLICT')\n        self.path.parent.mkdir(exist_ok=True)\n        raw=w.documents.owned(w.sealed(CONTROL_KIND,b),limit=131072)\n        if self.path.exists()and self.path.read_bytes()==raw:return\n        temporary=self.path.with_suffix('.next');w.require(not temporary.is_symlink(),'STORE_PATH')\n        with temporary.open('wb')as stream:stream.write(raw);stream.flush();os.fsync(stream.fileno())\n        os.replace(temporary,self.path)\n        self.git('add','--','operations/pilot-budget.json')\n        self.git('-c','user.name=MTG Lab Market Monitor','-c','user.email=market-monitor@users.noreply.github.com',\n            'commit','-m','Reserve bounded pilot API accounting')\n        target=self.git('rev-parse','HEAD')[1]\n        self.git('push','origin','HEAD:refs/heads/market-state',allow=True)\n        code,remote=self.git('ls-remote','--exit-code','origin','refs/heads/market-state',allow=True)\n        w.require(code==0 and remote==target+'\\trefs/heads/market-state','BUDGET_GIT_UNCERTAIN')\n    def ensure(self,slots=1):\n        self.authority.boundary.check_root(self.root)\n        w.require(not any(s.startswith('GITHUB_DEFER_UNTIL:')and a.utcnow()<w.time(s[len('GITHUB_DEFER_UNTIL:'):])\n            for s in self._read()['stopped']),'GITHUB_RESTRICTION_DEFER')\n        if self.remaining<slots:\n            with(self.root/'.git/market-pilot-budget.lock').open('a+b')as lock:\n                try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)\n                except BlockingIOError:raise w.WatchlistError('RUN_ALREADY_ACTIVE')from None\n                b=self._read();now=a.utcnow()\n                w.require(all(w.time(x['at'])<=now for x in b['blocks']),'GITHUB_ACCOUNTING_CLOCK')\n                used=sum(x['slots']for x in b['blocks']if(now-w.time(x['at'])).total_seconds()<3600)\n                count=min(BLOCK,REST_CEILING-used);w.require(count>=slots,'GITHUB_REQUEST_BUDGET')\n                b['blocks'].append(dict(at=w.stamp(now),slots=count,invocation=self.invocation,run_id=str(self.claims['run_id'])))\n                self._publish(b);self.remaining=count\n    def reserve(self,method,path):\n        self.ensure()\n        clock=self.authority.boundary.clock\n        interval=1 if method=='POST'else .25\n        if self.last is not None:clock.sleep(max(0,interval-(clock.elapsed-self.last)))\n        self.authority.boundary.check_root(self.root)\n        self.remaining-=1;self.last=clock.elapsed\n        self.calls.append(dict(method=method,path=path,at=w.stamp(a.utcnow())))\n    def stopped(self,policy):return policy in self._read()['stopped']\n    def stop(self,policy):\n        b=self._read()\n        if policy not in b['stopped']:b['stopped'].append(policy);self._publish(b)\n    def restrict(self,status,headers):\n        now=a.utcnow();delay=3600\n        try:\n            retry=headers.get('retry-after','');reset=headers.get('x-ratelimit-reset','')\n            if retry:delay=max(delay,int(retry))\n            if reset:delay=max(delay,int(reset)-int(now.timestamp()))\n        except (ValueError,TypeError):delay=30*86400\n        # No automatic same-run retries. A later invocation still needs fresh\n        # Owner approval and source/destination evidence after this cooldown.\n        delay=min(366*86400,max(3600,delay))\n        self.stop('GITHUB_DEFER_UNTIL:'+w.stamp(now+timedelta(seconds=delay)))\n\n\nclass PilotAuthority(a.GitHubMarketAuthority):\n    \"\"\"Fresh signed admission; the only runtime stop source is workflow state.\n\n    PR closure/negative review prevents next admission. Immediate current-run\n    stopping requires workflow disablement and separate cancellation. A stop\n    is latched locally and, where Git is available, durably for this policy.\n    \"\"\"\n    def proposal_record(self,record):return check_proposal(record)\n    def subject_claim(self,c):\n        owner,repo=a.REPOSITORY.split('/')\n        immutable=f\"repo:{owner}@{a.OWNER_ID}/{repo}@{c['repository_id']}:ref:refs/heads/main\"\n        return super().subject_claim(c)or c['sub']==immutable\n    def claims(self):\n        c=super().claims()\n        if not hasattr(self,'admission_claims'):\n            self.admission_claims=deepcopy(c);self.ledger=RequestLedger(self,c);self.api.budget=self.",
+        "start": 515
+      },
+      "new": {
+        "bytes": 23418,
+        "sha256": "57701d7394a43bd3d257062cc7c02bad542242da3e36b52053a76a8e95e9dd68"
+      },
+      "old": {
+        "bytes": 20820,
+        "sha256": "36b330e8d9f2694d60d264a65ea04104dd20ee693a8f179b0d3cfeb84d0f3a66"
+      }
+    },
+    "src/market/watchlist_platform.py": {
+      "edit": {
+        "end": 3216,
+        "new_sha256": "0426c2c70b872bc2f43ae84c950fd813b81c87b370a3c85b72aef4d27af408ee",
+        "old": "",
+        "start": 3168
+      },
+      "new": {
+        "bytes": 13001,
+        "sha256": "0e192f637af1ca6011b57f0d5dd98929c8e15cadd9750275f996a4f3d1599b4d"
+      },
+      "old": {
+        "bytes": 12953,
+        "sha256": "bae4f4cb80dad3fc8dd7140c664fadcc775441f07b287141be965180c4debd0c"
+      }
+    },
+    "src/market/watchlist_run.py": {
+      "new": {
+        "bytes": 19927,
+        "sha256": "46516fb9f0d2bdf778e8370b783da2693e9203c242d3b86cf5eaa4b3e5142077"
+      },
+      "old": {
+        "bytes": 19927,
+        "sha256": "46516fb9f0d2bdf778e8370b783da2693e9203c242d3b86cf5eaa4b3e5142077"
+      }
+    },
+    "src/market/watchlist_service.py": {
+      "new": {
+        "bytes": 10479,
+        "sha256": "377635c8b652c5d300d63af69c8048ed8df9bbc33c3979230ac5349cc9df4024"
+      },
+      "old": {
+        "bytes": 10479,
+        "sha256": "377635c8b652c5d300d63af69c8048ed8df9bbc33c3979230ac5349cc9df4024"
+      }
+    },
+    "src/market/watchlist_store.py": {
+      "edit": {
+        "end": 972,
+        "new_sha256": "31de6cdfb9da123f71a5fc6ca3971ac0904d44428767b66363b459079973d933",
+        "old": "implementation-v3",
+        "start": 936
+      },
+      "new": {
+        "bytes": 12438,
+        "sha256": "3faa6814f6523b941de228b4f6831f036bb03f192026fad8c1d6fcb019566465"
+      },
+      "old": {
+        "bytes": 12419,
+        "sha256": "920038566e93701cfa19f2f95a0fb8d8f5116decc6d7e61beb8f5c7a85e732e7"
+      }
+    },
+    "tests/market_production_fixture.py": {
+      "edit": {
+        "end": 6521,
+        "new_sha256": "e225dc0e7f47dc9ee60f88d39a71493312f0902a492c701ddb7f5848aadf29da",
+        "old": "for name,value in getattr(outer,'response_headers',{})",
+        "start": 6281
+      },
+      "new": {
+        "bytes": 12930,
+        "sha256": "7d8e7f8d2c8aa105a38be61bf4f3b7d4f44697d0da53c52ca429a48cce932dee"
+      },
+      "old": {
+        "bytes": 12744,
+        "sha256": "573e6d1360b1536ecb8f7cc0fe79d05ab1c2832d4e073f6b094e1c4e149c4435"
+      }
+    },
+    "tests/test_market_watchlist.py": {
+      "new": {
+        "bytes": 13633,
+        "sha256": "9437be9a29dea4f592c9a025bdb12c892a69c7cc4bdf60717a3250f34aacd4b3"
+      },
+      "old": {
+        "bytes": 13633,
+        "sha256": "9437be9a29dea4f592c9a025bdb12c892a69c7cc4bdf60717a3250f34aacd4b3"
+      }
+    },
+    "tests/test_market_watchlist_pilot.py": {
+      "edit": {
+        "end": 17903,
+        "new_sha256": "f2365e9cef7d9d8e3749f0445bb4ffe8b9eddf61319ddcad6a14733f82f91352",
+        "old": "2')\n        c['sub']=c['sub'].replace('@12345:','@99999:')\n        with self.assertRaisesRegex(w.WatchlistError,'PLATFORM_CONTEXT'):f.authority(f.token(c)).issue()\n\n    def test_run_admission_rejects_inconsistent_owner_evidence(self):\n        f=self.fixture();route=f.route;seen=[False]\n        def concurrent(method,host,path,raw):\n            status,body=route(method,host,path,raw)\n            if path.endswith('/reviews?per_page=100')and not seen[0]:\n                body=deepcopy(body);seen[0]=True;f.review['state']='DISMISSED'\n            return status,body\n        with patch.object(f,'route',concurrent),self.assertRaisesRegex(w.WatchlistError,'INCONSISTENT_ADMISSION_EVIDENCE'):\n            f.authority().issue()\n        self.assertEqual(f.posts,0);self.assertEqual(f.provider_attempts,{})\n\n    def test_reservation_runner_loss_consumes_budget_without_sending(self):\n        f=self.fixture();original=PrivateGitCheckpoint.publish;lost=[False]\n        def interrupt(checkpoint):\n            original(checkpoint);p=f.records/'operations/state.json'\n            if p.exists():\n                state=json.loads(p.read_bytes())['body']\n                if state['last_request']and not state['observations']and not lost[0]:lost[0]=True;raise RunnerLost()\n        with patch.object(PrivateGitCheckpoint,'publish',interrupt),self.assertRaises(RunnerLost):run_verified(f.authority())\n        self.assertEqual(f.provider_attempts,{});self.assertEqual(f.posts,0)\n        f.restart();self.assertEqual(run_verified(f.authority())['status'],'SUCCESS')\n        state=json.loads((f.records/'operations/state.json').read_bytes())['body']\n        self.assertEqual(sum(state['attempts'].values()),11);self.assertEqual(sum(f.provider_attempts.values()),10)\n\n    def test_unknown_budget_push_readback_blocks_all_github_rest(self):\n        f=self.fixture();original=RequestLedger.git;reads=[0]\n        def uncertain(ledger,*args,**kwargs):\n            if args and args[0]=='ls-remote':\n                reads[0]+=1\n                if reads[0]==2:return 1,''\n            return original(ledger,*args,**kwargs)\n        with patch.object(RequestLedger,'git',uncertain),self.assertRaisesRegex(w.WatchlistError,'BUDGET_GIT_UNCERTAIN'):f.authority().issue()\n        self.assertFalse(any(h=='api.github.com'for _,h,_,_ in f.requests)",
+        "start": 15381
+      },
+      "new": {
+        "bytes": 29462,
+        "sha256": "81d516ebfe4f0056c19777a5ba631083e9458175f4e82e5e8c60a2406807b597"
+      },
+      "old": {
+        "bytes": 29252,
+        "sha256": "b056f0a7d78a10a4b51b4812a4215fda8d98ed322ddf264341ed533b167d81f2"
+      }
+    }
+  },
+  "implementation": "sha256:05fa4f85686e0af06d9ac5b3f020b663a078b8d7aa6555439b9af9fae5e1d02b",
+  "tree": "4d451be62d3ec77292f08af980dcfa528dbac3cf"
+}

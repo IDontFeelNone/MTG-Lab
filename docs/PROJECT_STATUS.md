@@ -1952,3 +1952,11 @@ receipts and draft PR. Deployment and seven actual daily cycles remain separatel
 gated; no operational-readiness claim follows from synthetic success. Architecture
 v13 and Accepted Decision 017 are unchanged; actual private admission remains HOLD.
 See [contract](PRIVATE_MARKET_WATCHLIST_MONITOR_V1.md).
+
+## Private market production activation
+
+The current candidate implements the amended 30-day Actions pilot, reusing the
+existing monitor. Delivery requires focused proof, native predecessor checks, full
+outer/nested validation and actual disposable publication/readback, then hosted CI.
+The explicit stop-check-to-action window is market-pilot-only. Deployment and live
+operations remain HOLD; see PRIVATE_MARKET_WATCHLIST_PRODUCTION_ACTIVATION_V1.md.

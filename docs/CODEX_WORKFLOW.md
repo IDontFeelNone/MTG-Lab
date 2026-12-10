@@ -87,3 +87,16 @@ established; this practice authorizes no new copies or recovery infrastructure p
 The nested validation deadline remains 3600 seconds. Measure margin; if demonstrated
 to block validation, checkpoint and request the smallest reviewed repair rather than
 skipping tests, increasing timeouts or bypassing publication/readback.
+
+## Meaningful increments and focused proof
+
+Owner direction: build reusable, composable capabilities across related cases and
+deliver the largest coherent, independently reviewable increment per costly
+validation cycle. Resolve material authority, durability and resource uncertainties
+with focused offline proofs before full regression. Preserve required validation;
+weigh practical usefulness, future engineering effort and maintenance cost.
+Do not turn successive platform experiments into a substitute for useful delivery.
+Retain exact implementation commits, scoped recovery bundles and durable evidence;
+partial discovery is never a full pass. Existing ChatGPT monitoring tasks remain
+active until replacements demonstrate coverage/delivery and the Owner approves
+retirement. These priorities confer no source, deployment or canonical authority.

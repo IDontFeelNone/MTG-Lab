@@ -1,12 +1,8 @@
-# INACTIVE TEMPLATE: do not install or activate without separate Owner approval.
-# Proposed schedule, deliberately not installed: cron '17 7 * * *' (best effort).
+# INACTIVE TEMPLATE. Installation, credentials and scheduling require Owner approval.
+# Proposed schedule only: cron '17 7 * * *'. GitHub scheduling is best effort.
 name: Private market watchlist (disabled)
 on:
   workflow_dispatch:
-    inputs:
-      implementation_commit:
-        description: Separately reviewed exact validated public implementation commit
-        required: true
 permissions:
   contents: read
 concurrency:
@@ -14,36 +10,73 @@ concurrency:
   cancel-in-progress: false
 jobs:
   monitor:
-    if: ${{ false }} # Hard disabled; a dispatch or variable cannot grant authority.
+    if: ${{ false }} # No input or environment variable activates this template.
     runs-on: ubuntu-latest
-    timeout-minutes: 15 # Includes setup; operational calculation ceiling remains 600s.
+    timeout-minutes: 15
     permissions:
       contents: write
       issues: write
+      actions: read
+      pull-requests: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
-          path: operations
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: market-state
+          path: records
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: IDontFeelNone/MTG-Lab
-          ref: ${{ inputs.implementation_commit }}
+          # Replace with the exact validated 40-character release SHA before
+          # separately approved installation. Never take executable code from
+          # an issue, workflow input, environment variable or moving branch.
+          ref: REPLACE_WITH_VALIDATED_40_CHARACTER_COMMIT
           path: implementation
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Refuse activation until reviewed production policy integration exists
-        working-directory: implementation
+      - run: python -m pip install -r implementation/requirements.txt
+      - name: Verify exact Owner admission and run bounded pilot
         env:
-          PYTHONPATH: src
-        run: python -m market.watchlist_run
-# Future approved deployment must verify exact code SHA, private destination,
-# source/policy identity, quota and scope before credentials or provider calls.
-# Persist sanitized records and pending outbox to private Git BEFORE delivery;
-# publication/readback receipts and material baseline commits follow delivery.
-# Only scoped ephemeral GITHUB_TOKEN may be used. Never put private data in the
-# public implementation repository or public artifacts. No paid overage allowed.
-# GitHub email delivery, outage reporting and seven real cycles need verification.
-# Revocation: disable the deployed workflow AND revoke the reviewed policy.
+          PYTHONPATH: implementation/src
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, subprocess, urllib.request
+          config = pathlib.Path('records/operations/market-policy.json')
+          if config.stat().st_size > 8192:
+              raise SystemExit('POLICY_POINTER_BUDGET')
+          data = json.loads(config.read_bytes())
+          number = data['policy_pr']
+          if type(number) is not int or number <= 0:
+              raise SystemExit('POLICY_POINTER')
+          url = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL'] + '&audience=mtg-lab%3Aprivate-market-operation'
+          request = urllib.request.Request(url, headers={
+              'Authorization': 'Bearer ' + os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
+          with urllib.request.urlopen(request, timeout=10) as response:
+              raw = response.read(32769)
+          if len(raw) > 32768:
+              raise SystemExit('PLATFORM_RESPONSE_BUDGET')
+          token = json.loads(raw)['value']
+          command = ['python', '-m', 'market.watchlist_operation', '--source-root',
+                     'implementation', '--record-root', 'records', '--policy-pr', str(number)]
+          settings = pathlib.Path('records/operations/settings-request.json')
+          if settings.exists():
+              command += ['--configuration', str(settings)]
+          subprocess.run(command, input=token, text=True, check=True)
+          PY
+# A policy pointer/configuration is data, never authority. Signed workflow
+# context AND the exact authenticated Owner review are verified at admission.
+# A fresh workflow-state read precedes EVERY provider attempt and digest POST.
+# The pilot accepts the limited check-to-action interval for one checked action.
+# iPhone emergency stop: Actions -> workflow -> disable workflow; separately
+# cancel the active run. Show stop as PENDING until that run has ended.
+# Do not force-push or delete uncertain state. Confirm A/B/C Git checkpoints.
+# No issue readback implies actual email arrival. No paid overages authorized.
