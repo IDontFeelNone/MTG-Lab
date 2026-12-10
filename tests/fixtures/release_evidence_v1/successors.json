@@ -2,7 +2,7 @@
   "base": "c2aec5b3f48b2bf355019ffc09353e64b81706fb",
   "tree": "5581ec271a94d3a23b7e617bb8af962a092216d4",
   "predecessor_implementation": "sha256:b82aa6a8699f216a11d420bc7acad9f0b015455619170c8348764ca5b59beeed",
-  "successor_implementation": "sha256:5ab47ece7251be4648aaa9eb52b403aff2789ba94710a42dd78363465e8ce37c",
+  "successor_implementation": "sha256:a91050afc5edd6696f65c5339201acc7100d2ef2ce21592fd81acd0b03dd9290",
   "replacements": {
     "CHANGELOG.md": {
       "old": {
@@ -1984,8 +1984,8 @@
         "sha256": "0e192f637af1ca6011b57f0d5dd98929c8e15cadd9750275f996a4f3d1599b4d"
       },
       "new": {
-        "bytes": 15411,
-        "sha256": "bee7877261a33d5304dba2d138ed8a9b3566e6b25d1cbc24c35c7ed1f34f1ca3"
+        "bytes": 15425,
+        "sha256": "1df13a90635272d891a8f2f6926b42dd1a26c1ae3b0d1eedb872c1ae19380532"
       },
       "ancestors": [
         {
@@ -1995,8 +1995,8 @@
       ],
       "edit": {
         "start": 4529,
-        "end": 6939,
-        "new_sha256": "88502ff5143358e247a884f8596151596f63a137f37bab07bde24c69a1d91a98",
+        "end": 6953,
+        "new_sha256": "43e08dced4eb6fa8c68e6bc36241c403fa83da070435ba13f80a31aeb9bbd886",
         "old": ""
       }
     },
@@ -2577,8 +2577,8 @@
       "sha256": "155ba40e4e05585a5c6b3262eab7f0accbaedf02a87196fbb6fbf7d4bc7de293"
     },
     "src/release_validation.py": {
-      "bytes": 18549,
-      "sha256": "e55a055acf64287cf33fa6cfcca88a7670f37b6f1604045ed4d53b8f0f7f453a"
+      "bytes": 18631,
+      "sha256": "7c078340d536128cd7bab59c287b53da8184f56fa0672f3b6024cbdb6b49590e"
     },
     "tests/fixtures/release_evidence_v1/pr269.json": {
       "bytes": 9214,
@@ -2589,8 +2589,8 @@
       "sha256": "5547968370ac5978311a1db0cebd94fd76aab6dd5d67a0d07180c8ed1fc1a0e2"
     },
     "tests/test_market_release_evidence.py": {
-      "bytes": 14355,
-      "sha256": "80680eb32507c1e02347b506ce7e1feca0ffeaac39c67593490251b9a598ad84"
+      "bytes": 15575,
+      "sha256": "acadfeb34368b80f19cdc91a0a36197dc364166b58b5aafaf6033a9ab5afed84"
     },
     "tests/test_release_evidence_preservation.py": {
       "bytes": 2352,

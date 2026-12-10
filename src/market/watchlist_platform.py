@@ -123,7 +123,7 @@ class ReleaseEvidenceAPI:
         import urllib.request
         context=ssl.create_default_context();context.minimum_version=ssl.TLSVersion.TLSv1_2
         client=evidence.GitHub(PUBLIC_REPOSITORY,token,before_request=self.charge,
-            response=self.response,max_requests=3,max_bytes=1048576,
+            response=self.response,max_requests=3,max_bytes=1048576,user_agent=UA,
             handlers=(urllib.request.ProxyHandler({}),urllib.request.HTTPSHandler(context=context)))
         return client.get(path,text=True)
 

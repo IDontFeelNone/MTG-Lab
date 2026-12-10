@@ -152,6 +152,31 @@ class NativeReleasePaths(unittest.TestCase):
             finally:f.close()
 
 class EvidenceTransport(unittest.TestCase):
+    def test_log_requests_identify_the_watchlist_and_standalone_ci_on_the_wire(self):
+        import ssl
+        import urllib.request
+        from market.watchlist_platform import PlatformHTTP, ReleaseEvidenceAPI
+        from market_production_fixture import ControlledProduction
+
+        fixture = ControlledProduction()
+        self.addCleanup(fixture.close)
+        path = '/actions/jobs/778/logs'
+        endpoint = '/repos/' + REPO + path
+        fixture.overrides[('GET', 'api.github.com', endpoint)] = (200, b'fixture log')
+        watchlist = ReleaseEvidenceAPI(PlatformHTTP())
+        standalone = ci.GitHub(REPO, 'isolated', handlers=(
+            urllib.request.ProxyHandler({}),
+            urllib.request.HTTPSHandler(context=ssl.create_default_context()),
+        ))
+        for client in (watchlist, standalone):
+            self.assertEqual(client.get(path, text=True), 'fixture log')
+        self.assertEqual(
+            [headers['User-Agent'] for method, host, url, headers in fixture.requests
+             if (method, host, url) == ('GET', 'api.github.com', endpoint)],
+            ['MTGLab-Watchlist/2.0 (+https://github.com/IDontFeelNone/MTG-Lab)',
+             'MTG-Lab-CI-verifier'],
+        )
+
     def test_redirects_strip_credentials_and_count_against_one_shared_budget(self):
         import urllib.request
         calls=[];redirect=ci.SafeRedirect(calls.append)

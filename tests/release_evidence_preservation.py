@@ -9,7 +9,7 @@ import tempfile
 ROOT=Path(__file__).resolve().parents[1]
 LEDGER=ROOT/'tests/fixtures/release_evidence_v1/successors.json'
 _LEDGER_CACHE=None
-LEDGER_SHA256='ecbac3f2b362ecafa4cd7cc2d1949859cb45e369cfabbd4945727af66f351327'
+LEDGER_SHA256='797287dda8a9bafb5fd749036aa4316664a50b16c065f82ad55ad548b0ab4a6b'
 
 def pin(raw):return dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
 def ledger():

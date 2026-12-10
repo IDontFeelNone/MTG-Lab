@@ -87,11 +87,13 @@ class SafeRedirect(urllib.request.HTTPRedirectHandler):
 
 class GitHub:
     def __init__(self, repository, token, *, before_request=None, response=None,
-                 max_requests=MAX_REQUESTS, max_bytes=MAX_BYTES, handlers=()):
+                 max_requests=MAX_REQUESTS, max_bytes=MAX_BYTES, handlers=(),
+                 user_agent='MTG-Lab-CI-verifier'):
         require(type(repository) is str and re.fullmatch(r'[\w.-]+/[\w.-]+', repository),
                 'invalid repository')
         require(bool(token), 'read-only Actions credential unavailable')
         self.root = 'https://api.github.com/repos/' + repository
+        self.user_agent = user_agent
         self.token, self.requests = token, 0
         self.before_request, self.response = before_request, response
         self.max_requests, self.max_bytes = max_requests, max_bytes
@@ -110,7 +112,7 @@ class GitHub:
         self.redirect.count = 0
         request = urllib.request.Request(self.root + path, headers={
             'Authorization': 'Bearer ' + self.token, 'Accept': 'application/vnd.github+json',
-            'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'MTG-Lab-CI-verifier'})
+            'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': self.user_agent})
         try:
             with self.opener.open(request, timeout=20) as response:
                 if self.response is not None:
