@@ -59,6 +59,8 @@ DOCUMENT_APPENDICES = {'README.md': {'baseline_bytes': 41223,
 
 def historical_document_before_authoring_append(path, raw):
     """Accept only an exact named pre-pilot document or its exact successor."""
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if type(path) is not str or path not in DOCUMENT_APPENDICES or type(raw) is not bytes:
         raise AssertionError("Only named pilot document bytes are adapted")
     pin = DOCUMENT_APPENDICES[path]

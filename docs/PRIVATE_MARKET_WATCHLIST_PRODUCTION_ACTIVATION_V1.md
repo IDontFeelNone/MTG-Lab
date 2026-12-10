@@ -256,8 +256,8 @@ rerun a partially successful creation. PR creation is not approval.
 Minimum proposal-job permissions are `contents: write`, `pull-requests: write`,
 `actions: read` and `issues: read`; it requires no `id-token: write`. Repository
 (and any enclosing organization) settings must permit Actions to create PRs.
-The successful creation path is bounded to 20 REST calls (14 reads and six
-mutations), separate from the scheduled monitor, without automatic retry. Current
+The successful creation path is bounded to 32 network requests including release evidence reads and
+bounded log redirects (at most six mutations), separate from the scheduled monitor, without automatic retry. Current
 primary quota is checked before mutations. Shared repository usage can still
 force deferral; it is not an account-entitlement or headroom guarantee.
 No bot approval is authorized, even where the GitHub setting mentions both PR
@@ -284,3 +284,13 @@ proposal/policy identities are explicit successors, not a relabeling of old repo
 or recovery envelopes. Historical V1/V2/V3 recovery inputs are never silently
 migrated to a different implementation or policy. All six older bindings remain
 unchanged; the original publisher deadline and isolated 7,200-second gate remain.
+
+## Release evidence compatibility successor
+
+The explicit V5, 13-file implementation reuses the shared CI verifier for direct
+full hosted releases and independently verified eligible exact-tree reuse. The
+proposal preflight checks 32 remaining primary requests; pilot accounting also
+charges bounded log redirects. Prior V4 and reviewed 0e9 sources remain exact
+predecessors; no recovery input is silently relabeled. See
+[the correction](MARKET_RELEASE_EVIDENCE_COMPATIBILITY_V1.md). This adds no
+operational authority and leaves both templates inactive.

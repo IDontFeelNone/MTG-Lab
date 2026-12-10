@@ -38,6 +38,7 @@ jobs:
           # an issue, workflow input, environment variable or moving branch.
           ref: REPLACE_WITH_VALIDATED_40_CHARACTER_COMMIT
           path: implementation
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:

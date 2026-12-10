@@ -223,15 +223,22 @@ class GitHubMarketAuthority:
         git('diff','--exit-code','HEAD','--')
         installed=Path(__file__).resolve().parents[1]
         for name in implementation_files():w.require(git('show','HEAD:src/'+name)==(installed/name).read_bytes(),'IMPLEMENTATION_RELEASE')
-        run=self.api.json('GET','https://api.github.com/repos/'+PUBLIC_REPOSITORY+'/actions/runs/'+str(b['validation_run']))
-        w.require(run.get('head_sha')==b['release_commit']and run.get('conclusion')=='success'
-            and run.get('status')=='completed'and run.get('event')=='push'
-            and run.get('path')=='.github/workflows/python-validation.yml','RELEASE_NOT_VALIDATED')
-        jobs=self.api.json('GET','https://api.github.com/repos/'+PUBLIC_REPOSITORY+'/actions/runs/'+str(b['validation_run'])+'/jobs')
-        rows=jobs.get('jobs',[]);w.require(len(rows)==1 and rows[0].get('conclusion')=='success','RELEASE_NOT_VALIDATED')
-        steps={s['name']:s.get('conclusion')for s in rows[0].get('steps',[])}
-        for name in('Run python -m unittest discover -s tests -p "test_*.py" -v','Real publication validation against disposable writer expansion'):
-            w.require(steps.get(name)=='success','RELEASE_NOT_VALIDATED')
+        import release_validation as evidence
+        from .watchlist_platform import ReleaseEvidenceAPI
+        try:
+            parents=git('show','-s','--format=%P','HEAD').decode().split()
+            paths=git('diff','--name-only','--no-renames','-z',parents[0],'HEAD').decode().split('\0')[:-1] if len(parents)==2 else []
+            import hashlib
+            files={name:hashlib.sha256(git('show','HEAD:src/production_evidence/'+name)).hexdigest()
+                   for name in ('automatic_updates.py','admission_validation_v2.py')}
+            validation_id='sha256:'+hashlib.sha256(json.dumps(dict(policy='isolated-admission-validation-budget-v2',files=files),
+                sort_keys=True,separators=(',',':')).encode()).hexdigest()
+            self.release_evidence=evidence.release_evidence(
+                ReleaseEvidenceAPI(self.api),PUBLIC_REPOSITORY,b['release_commit'],b['release_tree'],
+                parents,paths,b['validation_run'],validation_id=validation_id)
+        except (evidence.Inconclusive,KeyError,ValueError,TypeError,OSError,AttributeError,IndexError):
+            raise w.WatchlistError('RELEASE_NOT_VALIDATED')from None
+
     def issue(self):
         record=self.verify();permit=object.__new__(ProductionPermit)
         permit.authority=self;permit.boundary=self.boundary;permit.record=record

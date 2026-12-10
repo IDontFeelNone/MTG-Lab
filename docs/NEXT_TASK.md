@@ -1404,3 +1404,14 @@ merge, auto-merge or subsequent milestone is authorized.
 Future milestone authorized: false
 Future source projection authorized: false
 Future milestone begun: false
+
+## Market release verifier compatibility repair
+
+The bounded Owner-authorized correction shares CI evidence verification with market
+proposal/admission, preserves direct full validation, and independently verifies
+eligible exact-tree reuse through run/attempt/job and publication/readback evidence.
+The V5 inventory explicitly includes the shared verifier; exact V4 and earlier
+replays and all historical ledgers remain preserved. See
+[the owning correction](MARKET_RELEASE_EVIDENCE_COMPATIBILITY_V1.md).
+Required changed-head local and hosted gates precede independent PM review.
+No merge, operational setup, activation, live acquisition or spending is authorized.

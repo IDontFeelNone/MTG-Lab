@@ -82,6 +82,52 @@ class PlatformHTTP:
         except (ValueError,UnicodeError,RecursionError):raise w.WatchlistError('PLATFORM_RESPONSE')from None
 
 
+class ReleaseEvidenceAPI:
+    """Bounded public validation reads; every API read and redirect stays charged.
+
+    JSON uses the existing fixed-host transport. Only exact public job-log paths
+    use CI's redirect verifier; bearer credentials never follow storage redirects.
+    """
+    def __init__(self, http):
+        self.http, self.requests = http, 0
+
+    def charge(self, url):
+        from release_validation import MAX_RELEASE_REQUESTS, require
+        self.requests += 1
+        require(self.requests <= MAX_RELEASE_REQUESTS, 'release request budget exceeded')
+        budget = getattr(self.http, 'budget', None)
+        if budget is not None:
+            budget.reserve('GET', '/release-validation-evidence')
+
+    def response(self, status, headers):
+        budget = getattr(self.http, 'budget', None)
+        values = {k:headers.get(k,'') for k in ('x-ratelimit-remaining','x-ratelimit-reset','retry-after')}
+        if budget is not None and (status in (401,403,429) or values['x-ratelimit-remaining']=='0'):
+            budget.restrict(status, values)
+            raise w.WatchlistError('GITHUB_RESTRICTION_DEFER')
+
+    def get(self, path, *, text=False):
+        import release_validation as evidence
+        from .watchlist_authority import PUBLIC_REPOSITORY
+        url=API+'/repos/'+PUBLIC_REPOSITORY+path
+        if not text:
+            # PlatformHTTP charges through its attached RequestLedger.
+            self.requests += 1
+            evidence.require(self.requests <= evidence.MAX_RELEASE_REQUESTS, 'release request budget exceeded')
+            return self.http.json('GET',url)
+        evidence.require(re.fullmatch(r'/actions/jobs/[1-9][0-9]*/logs',path) is not None,
+                         'only exact public job logs permitted')
+        token=os.environ.get('GITHUB_TOKEN','')
+        w.require(0<len(token)<=8192 and token.isascii() and token.isprintable(),'PLATFORM_CREDENTIAL_REQUIRED')
+        # Match PlatformHTTP's direct, fixed-destination TLS behavior.
+        import urllib.request
+        context=ssl.create_default_context();context.minimum_version=ssl.TLSVersion.TLSv1_2
+        client=evidence.GitHub(PUBLIC_REPOSITORY,token,before_request=self.charge,
+            response=self.response,max_requests=3,max_bytes=1048576,user_agent=UA,
+            handlers=(urllib.request.ProxyHandler({}),urllib.request.HTTPSHandler(context=context)))
+        return client.get(path,text=True)
+
+
 class ScryfallHTTPS:
     def __init__(self,permit):
         from .watchlist_authority import ProductionPermit

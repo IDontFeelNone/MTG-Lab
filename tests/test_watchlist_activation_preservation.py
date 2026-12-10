@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from market.watchlist_store import implementation_identity,implementation_files
+from release_evidence_preservation import implementation_identity,implementation_files,preceding_bytes
 import watchlist_activation_preservation as guard
 
 
@@ -14,7 +14,7 @@ class ActivationPreservation(unittest.TestCase):
         d=guard.ledger();self.assertEqual(implementation_identity(),d['successor_implementation'])
         self.assertEqual(len(implementation_files()),12)
         for name,row in d['replacements'].items():
-            raw=(guard.ROOT/name).read_bytes()
+            raw=preceding_bytes(name,(guard.ROOT/name).read_bytes())
             self.assertEqual(guard.pin(raw),row['new'])
             self.assertEqual(guard.pin(guard.preceding_bytes(name,raw)),row['old'])
             # Already reconstructed views must remain composable. Only exact

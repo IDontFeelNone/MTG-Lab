@@ -75,6 +75,8 @@ def historical_document_before_casting_stage_family_completion_append(path, raw)
     Exact inherited bytes are also accepted for historical adapter composition.
     Unknown names, other suffixes, altered prefixes and non-bytes fail closed.
     """
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if type(path) is not str or path not in DOCUMENT_APPENDICES:
         raise AssertionError("Only named casting-stage batch documents are adapted")
     if type(raw) is not bytes:

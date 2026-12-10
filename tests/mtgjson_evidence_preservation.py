@@ -45,6 +45,8 @@ def ledger():
 
 
 def preceding_bytes(name,raw):
+    from release_evidence_preservation import preceding_bytes as release_previous
+    raw=release_previous(name,raw)
     from factual_retention_preservation import preceding_bytes as factual_preceding
     raw=factual_preceding(name,raw)
     if type(name) is not str or type(raw) is not bytes:
@@ -65,6 +67,8 @@ def preceding_bytes(name,raw):
 
 
 def is_addition(path,root=ROOT):
+    from release_evidence_preservation import is_addition as release_addition
+    if release_addition(path,root):return True
     from factual_retention_preservation import is_addition as factual_addition
     if factual_addition(path,root):return True
     name=path.relative_to(root).as_posix()

@@ -216,6 +216,6 @@ class BootstrapAndProposalTests(unittest.TestCase):
         self.assertEqual(result['proposal_commit'],f.proposal_head)
         self.assertEqual(f.policy['body']['thresholds'],{'absolute_usd':'2','percentage':'15','mode':'OR'})
         self.assertEqual(f.policy['body']['interval_days'],2)
-        self.assertEqual(sum(h=='api.github.com'for _,h,_,_ in f.requests),20)
+        self.assertEqual(sum(h=='api.github.com'for _,h,_,_ in f.requests),22)
         self.assertEqual(f.provider_attempts,{});self.assertEqual(f.posts,0)
-        print(json.dumps({'case':'bot_proposal_cli','rest':20,'mutations':len(f.created),'approval_submissions':0}))
+        print(json.dumps({'case':'bot_proposal_cli','rest':22,'mutations':len(f.created),'approval_submissions':0}))

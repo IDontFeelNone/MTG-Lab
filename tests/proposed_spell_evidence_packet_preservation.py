@@ -63,6 +63,8 @@ DOCUMENT_APPENDICES = {'README.md': {'baseline_bytes': 39362,
 
 def historical_document_before_packet_append(path, raw):
     """Accept an exact canonical document or that document plus its pinned suffix."""
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if type(path) is not str or path not in DOCUMENT_APPENDICES or type(raw) is not bytes:
         raise AssertionError("Only named packet-design document bytes are adapted")
     pin = DOCUMENT_APPENDICES[path]

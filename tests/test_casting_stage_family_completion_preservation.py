@@ -1,6 +1,7 @@
 """Exact finite adapters retain historical assertions without widening their view."""
 from pathlib import Path
 import unittest
+from release_evidence_preservation import document_bytes
 
 import casting_stage_family_completion_preservation as guard
 from casting_permission_family_preservation import historical_document_before_casting_permission_append
@@ -34,7 +35,7 @@ class CastingStageFamilyCompletionPreservationTests(unittest.TestCase):
         })
         for name, pin in guard.DOCUMENT_APPENDICES.items():
             with self.subTest(path=name):
-                raw = (guard.ROOT / name).read_bytes()
+                raw = document_bytes(name,(guard.ROOT / name).read_bytes())
                 raw = historical_document_before_casting_permission_append(name, raw)
                 self.assertEqual(len(raw), pin["baseline_bytes"] + pin["appendix_bytes"])
                 inherited = guard.historical_document_before_casting_stage_family_completion_append(name, raw)
@@ -43,7 +44,7 @@ class CastingStageFamilyCompletionPreservationTests(unittest.TestCase):
 
     def test_document_adapter_rejects_changed_prefix_suffix_and_json_type_substitutions(self):
         for name, pin in guard.DOCUMENT_APPENDICES.items():
-            raw = (guard.ROOT / name).read_bytes()
+            raw = document_bytes(name,(guard.ROOT / name).read_bytes())
             boundary = pin["baseline_bytes"]
             changed_boundary = raw[:boundary] + bytes([raw[boundary] ^ 1]) + raw[boundary + 1:]
             for changed in (raw + b"future appendix\n", raw[:-1], b"X" + raw[1:],

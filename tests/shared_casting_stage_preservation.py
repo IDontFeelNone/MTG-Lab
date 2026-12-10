@@ -74,6 +74,8 @@ def is_shared_casting_design_addition(path):
 
 def historical_document_before_shared_casting_append(path, raw):
     """Return exact inherited bytes before the one known review appendix."""
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if type(path) is not str or path not in DOCUMENT_APPENDICES:
         raise AssertionError("Only the named shared casting design documents are adapted")
     if type(raw) is not bytes:

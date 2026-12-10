@@ -1777,3 +1777,14 @@ Exact validation/PR receipts determine delivery disposition. Live acquisition,
 deployment, credentials, spending and merge remain separately gated.
 
 Private market activation revision: the inactive bot-proposal workflow and V4 implementation preserve the reviewed runtime, require current private metadata before accounting writes, and explicitly disclose the Owner-approved single-GET bootstrap exception. See `docs/PRIVATE_MARKET_WATCHLIST_PRODUCTION_ACTIVATION_V1.md`. No deployment or live operation is authorized.
+
+## Market release verifier compatibility repair
+
+The bounded Owner-authorized correction shares CI evidence verification with market
+proposal/admission, preserves direct full validation, and independently verifies
+eligible exact-tree reuse through run/attempt/job and publication/readback evidence.
+The V5 inventory explicitly includes the shared verifier; exact V4 and earlier
+replays and all historical ledgers remain preserved. See
+[the owning correction](docs/MARKET_RELEASE_EVIDENCE_COMPATIBILITY_V1.md).
+Required changed-head local and hosted gates precede independent PM review.
+No merge, operational setup, activation, live acquisition or spending is authorized.

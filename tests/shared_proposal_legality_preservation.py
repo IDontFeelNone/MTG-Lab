@@ -65,6 +65,8 @@ def historical_document_before_proposal_legality_append(path, raw):
     Exact baseline input is accepted to compose older historical adapters.
     Wrong paths, changed prefixes, hidden suffixes and non-bytes fail closed.
     """
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if type(path) is not str or path not in DOCUMENT_APPENDICES:
         raise AssertionError("Only the named proposal-legality documents are adapted")
     if type(raw) is not bytes:

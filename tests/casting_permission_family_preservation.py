@@ -70,6 +70,8 @@ DOCUMENT_APPENDICES = {'README.md': {'baseline_bytes': 37420,
 
 def historical_document_before_casting_permission_append(path, raw):
     """Validate complete canonical bytes and remove only this exact suffix."""
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if type(path) is not str or path not in DOCUMENT_APPENDICES or type(raw) is not bytes:
         raise AssertionError("Only named casting-permission documents and bytes are adapted")
     pin = DOCUMENT_APPENDICES[path]
