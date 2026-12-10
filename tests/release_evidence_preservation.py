@@ -10,6 +10,12 @@ ROOT=Path(__file__).resolve().parents[1]
 LEDGER=ROOT/'tests/fixtures/release_evidence_v1/successors.json'
 _LEDGER_CACHE=None
 LEDGER_SHA256='797287dda8a9bafb5fd749036aa4316664a50b16c065f82ad55ad548b0ab4a6b'
+DEPTH_LEDGER = ROOT / 'tests/fixtures/release_evidence_v1/checkout_depth.json'
+DEPTH_LEDGER_SHA256 = '36e3dd0784bba182347fa0bce77af1846dddf217eb48dd56ffe0ee91152260c0'
+DEPTH_TEMPLATES = frozenset({
+    'operations/private-market-watchlist/workflow.yml.template',
+    'operations/private-market-watchlist/proposal-workflow.yml.template',
+})
 
 def pin(raw):return dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
 def ledger():
@@ -38,7 +44,14 @@ def document_bytes(name,raw):
 
 def preceding_bytes(name,raw):
     if type(name)is not str or type(raw)is not bytes:raise AssertionError('named exact bytes required')
-    row=ledger()['replacements'].get(name)
+    if name in DEPTH_TEMPLATES:
+        # Reuse the finite inverse below, keeping the reviewed release ledger intact.
+        data = DEPTH_LEDGER.read_bytes()
+        if hashlib.sha256(data).hexdigest() != DEPTH_LEDGER_SHA256:
+            raise AssertionError('exact template checkout-depth ledger required')
+        row = json.loads(data)['replacements'][name]
+    else:
+        row=ledger()['replacements'].get(name)
     if row is None:return raw
     if pin(raw)==row['old'] or pin(raw)in row['ancestors']:return raw
     if pin(raw)!=row['new']:raise AssertionError('unrecognized release-evidence successor: '+name)

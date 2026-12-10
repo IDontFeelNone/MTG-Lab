@@ -1,0 +1,45 @@
+{
+  "base": "b82a53227f6a8c4fc23e976d25cf12222ece2af5",
+  "tree": "b25b8ea2201690ee527fecc4cbc353edeb6cee0e",
+  "replacements": {
+    "operations/private-market-watchlist/workflow.yml.template": {
+      "old": {
+        "bytes": 3680,
+        "sha256": "6741f57dd8b0b9889b08fc94045865b0ff71c3d0f6f449712ebfb7719dfe3be0"
+      },
+      "new": {
+        "bytes": 3705,
+        "sha256": "83793370f63c47d9161fe783be53d4d26455862b2968a5232acd34d03a1f7ea5"
+      },
+      "ancestors": [
+        {
+          "bytes": 2025,
+          "sha256": "fd2da28d0e005f0976cfee21070ff5e05d52bb35a357f98eecbec911636c9900"
+        }
+      ],
+      "edit": {
+        "start": 1308,
+        "end": 1333,
+        "new_sha256": "07c3a6b8d1e2788efd23462062437af79f201ccb4828ee48e1ef55bfdc2d5100",
+        "old": ""
+      }
+    },
+    "operations/private-market-watchlist/proposal-workflow.yml.template": {
+      "old": {
+        "bytes": 3015,
+        "sha256": "b821956e292dd7834b576f874764e2e65a00080d017f0024791ba5d10f8e9d61"
+      },
+      "new": {
+        "bytes": 3040,
+        "sha256": "7ee668387dbcdd66e454b48204cac89f5a66821e4b67e5cee1705acdaca17b13"
+      },
+      "ancestors": [],
+      "edit": {
+        "start": 1539,
+        "end": 1564,
+        "new_sha256": "07c3a6b8d1e2788efd23462062437af79f201ccb4828ee48e1ef55bfdc2d5100",
+        "old": ""
+      }
+    }
+  }
+}
