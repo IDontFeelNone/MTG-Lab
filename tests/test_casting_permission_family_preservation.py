@@ -2,6 +2,7 @@
 import hashlib
 from pathlib import Path
 import unittest
+from release_evidence_preservation import document_bytes
 
 import casting_permission_family_preservation as guard
 from proposed_spell_evidence_packet_preservation import historical_document_before_packet_append
@@ -46,7 +47,7 @@ class CastingPermissionFamilyPreservationTests(unittest.TestCase):
 
     def test_document_views_reject_changed_prefix_suffix_unknown_path_and_wrong_types(self):
         for name, pin in guard.DOCUMENT_APPENDICES.items():
-            raw = (guard.ROOT / name).read_bytes()
+            raw = document_bytes(name,(guard.ROOT / name).read_bytes())
             boundary = pin["baseline_bytes"]
             changed_suffix = raw[:boundary] + bytes([raw[boundary] ^ 1]) + raw[boundary + 1:]
             for changed in (raw + b"future appendix\n", raw[:-1], b"X" + raw[1:], changed_suffix,
@@ -61,7 +62,7 @@ class CastingPermissionFamilyPreservationTests(unittest.TestCase):
         self.assertEqual(set(guard.ADAPTER_PATCHES), set(guard.ADAPTER_BASE_SHA256))
         self.assertEqual(len(guard.ADAPTER_PATCHES), 9)
         for name in guard.ADAPTER_PATCHES:
-            raw = (guard.ROOT / name).read_bytes()
+            raw = document_bytes(name,(guard.ROOT / name).read_bytes())
             with self.subTest(path=name):
                 old = guard.historical_adapter_bytes(name, raw)
                 self.assertEqual(hashlib.sha256(old).hexdigest(), guard.ADAPTER_BASE_SHA256[name])

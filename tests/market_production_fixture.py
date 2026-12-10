@@ -55,6 +55,9 @@ class ControlledProduction:
         package=Path(a.__file__).resolve().parents[1]
         for name in implementation_files():
             p=self.source/'src'/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes((package/name).read_bytes())
+        for name in ('automatic_updates.py','admission_validation_v2.py'):
+            p=self.source/'src/production_evidence'/name;p.parent.mkdir(parents=True,exist_ok=True)
+            p.write_bytes((package/'production_evidence'/name).read_bytes())
         git(self.source,'init','-b','main');git(self.source,'add','.')
         git(self.source,'-c','user.name=Original Fixture','-c','user.email=fixture@example.invalid','commit','-m','Original offline release')
         self.release=git(self.source,'rev-parse','HEAD');self.tree=git(self.source,'rev-parse','HEAD^{tree}')
@@ -151,6 +154,14 @@ class ControlledProduction:
         if suffix=='/contents/'+name+'?ref='+self.proposal_head:return 200,{'sha':sha,'content':base64.b64encode(content).decode()}
         if suffix=='/contents/'+a.WORKFLOW+'?ref='+self.workflow:return 200,{'sha':self.workflow_blob}
         if suffix=='/git/commits/'+self.proposal_head:return 200,{'parents':[{'sha':self.workflow}]}
+        public='/repos/'+a.PUBLIC_REPOSITORY
+        if path.startswith(public):
+            from release_evidence_fixture import direct
+            rows=direct(self.release,self.tree)
+            release_path=path[len(public):]
+            if release_path in rows:
+                value=rows[release_path]
+                return 200,value.encode()if isinstance(value,str)else value
         if path=='/repos/'+a.PUBLIC_REPOSITORY+'/actions/runs/777':return 200,{'head_sha':self.release,'conclusion':'success','status':'completed','event':'push','path':'.github/workflows/python-validation.yml'}
         if path=='/repos/'+a.PUBLIC_REPOSITORY+'/actions/runs/777/jobs':return 200,{'jobs':[{'conclusion':'success','steps':[
             {'name':'Run python -m unittest discover -s tests -p "test_*.py" -v','conclusion':'success'},

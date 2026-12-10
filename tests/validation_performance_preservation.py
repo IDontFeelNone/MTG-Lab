@@ -135,6 +135,8 @@ def is_validation_performance_addition(path, root=ROOT):
 
 def historical_document_before_validation_performance_append(name, raw):
     """Verify all inherited bytes and remove only this exact operational suffix."""
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(name,raw)
     documents = ledger()["document_appendices"]
     if type(name) is not str or name not in documents or type(raw) is not bytes:
         raise AssertionError("Named canonical operational document bytes required")

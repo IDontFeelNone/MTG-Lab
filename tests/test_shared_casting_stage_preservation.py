@@ -7,6 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 import unittest
+from release_evidence_preservation import document_bytes
 
 from validation_performance_preservation import is_validation_performance_addition
 from query_attachment_performance_preservation import assert_retained_row
@@ -120,7 +121,7 @@ class SharedCastingStagePreservationTests(unittest.TestCase):
 
     def test_each_document_successor_adapter_rejects_unknown_or_changed_suffixes(self):
         for name, pin in DOCUMENT_APPENDICES.items():
-            raw = (ROOT / name).read_bytes()
+            raw = document_bytes(name,(ROOT / name).read_bytes())
             invalid = [raw + b"future appendix\n", raw[:-1], b"X" + raw[1:],
                        raw[:-1] + b"X", bytearray(raw)]
             if pin["appendix_bytes"]:

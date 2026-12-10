@@ -1,0 +1,187 @@
+{
+  "description": "Normalized public PR269 facts and accepted hosted log excerpt; offline regression only.",
+  "commit": "c2aec5b3f48b2bf355019ffc09353e64b81706fb",
+  "tree": "5581ec271a94d3a23b7e617bb8af962a092216d4",
+  "parents": [
+    "fd16b516c5f10a7f595538d6116a5ef33487cda0",
+    "1e3c795d4c6bf8ebbc915962c2b6080e9541ee9c"
+  ],
+  "paths": [
+    "PROJECT_INVENTORY.md",
+    "docs/CODEX_WORKFLOW.md",
+    "docs/HANDOFF.md",
+    "docs/PRIVATE_MARKET_WATCHLIST_PRODUCTION_ACTIVATION_V1.md",
+    "docs/PROJECT_STATUS.md",
+    "docs/ROADMAP.md",
+    "operations/private-market-watchlist/proposal-settings.json.template",
+    "operations/private-market-watchlist/proposal-workflow.yml.template",
+    "operations/private-market-watchlist/settings.json.template",
+    "operations/private-market-watchlist/workflow.yml.template",
+    "src/market/watchlist_authority.py",
+    "src/market/watchlist_operation.py",
+    "src/market/watchlist_pilot.py",
+    "src/market/watchlist_platform.py",
+    "src/market/watchlist_run.py",
+    "src/market/watchlist_service.py",
+    "src/market/watchlist_store.py",
+    "tests/fixtures/watchlist_activation_v1/reviewed_0e9_runtime.json",
+    "tests/fixtures/watchlist_activation_v1/reviewed_0e9_successors.json",
+    "tests/fixtures/watchlist_activation_v1/successors.json",
+    "tests/market_production_fixture.py",
+    "tests/storage_integrity_preservation.py",
+    "tests/test_market_watchlist_operation_read_consistency.py",
+    "tests/test_market_watchlist_pilot.py",
+    "tests/test_market_watchlist_preservation.py",
+    "tests/test_market_watchlist_production_boundary.py",
+    "tests/test_market_watchlist_revision.py",
+    "tests/test_market_watchlist_storage_integrity.py",
+    "tests/test_watchlist_activation_preservation.py",
+    "tests/watchlist_activation_preservation.py",
+    "tests/watchlist_pilot_revision_preservation.py",
+    "tests/watchlist_preservation.py"
+  ],
+  "run_id": 48450037865,
+  "rows": {
+    "/actions/runs/48450037865": {
+      "id": 48450037865,
+      "run_attempt": 1,
+      "head_sha": "c2aec5b3f48b2bf355019ffc09353e64b81706fb",
+      "head_branch": "main",
+      "event": "push",
+      "path": ".github/workflows/python-validation.yml",
+      "repository": {
+        "full_name": "IDontFeelNone/MTG-Lab"
+      },
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "/actions/runs/48450037865/attempts/1/jobs?per_page=100": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 148823609673,
+          "name": "test",
+          "run_id": 48450037865,
+          "run_attempt": 1,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-10T01:38:30Z",
+          "completed_at": "2026-12-10T01:38:33Z",
+          "steps": [
+            {
+              "name": "Verify validation scope",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m unittest discover -s tests -p \"test_*.py\" -v",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Real publication validation against disposable writer expansion",
+              "status": "completed",
+              "conclusion": "skipped"
+            }
+          ]
+        }
+      ]
+    },
+    "/actions/jobs/148823609673/logs": "[command]/usr/bin/git log -1 --format=%H\nc2aec5b3f48b2bf355019ffc09353e64b81706fb\n{\"commit\": \"c2aec5b3f48b2bf355019ffc09353e64b81706fb\", \"evidence\": {\"job_id\": 148643434047, \"pr\": 269, \"run_id\": 48386300375, \"tested_commit\": \"402e31b9e8d427a831347ef274da875ddf5a35ec\", \"tested_tree\": \"5581ec271a94d3a23b7e617bb8af962a092216d4\", \"validation\": {\"outer_outcome\": \"OK (skipped=31)\", \"outer_summary\": \"Ran 4216 tests in 6531.750s\", \"outer_tests\": 4216, \"writer\": {\"actual_writer_card_count\": 654, \"nested_discovery\": {\"elapsed_seconds\": 5458.634, \"log_sha256\": \"1e5d6aca4e4fc1f6a09adcd0915d836bc25b2e09c8e89dc465f89f23384e1171\", \"skipped\": 31, \"tests\": 4216}, \"published_head\": \"8e3e096a278cf752b2e84bbc32d0d0469fd7e8f4\", \"published_to\": \"disposable_local_bare_remote\", \"readback_head\": \"8e3e096a278cf752b2e84bbc32d0d0469fd7e8f4\", \"simulated_platform_only\": true, \"timings_seconds\": {\"preparation\": 52.46393886599981, \"publication_integration\": 5560.770859253, \"total_integration\": 5613.25789151}, \"validation\": {\"exit_status\": 0, \"log_sha256\": \"1e5d6aca4e4fc1f6a09adcd0915d836bc25b2e09c8e89dc465f89f23384e1171\", \"tests\": 4216}, \"validation_budget\": {\"deadline_seconds\": 7200, \"implementation_id\": \"sha256:0001a8d56e3606873eac20a77dd1a157a9611b7544ffb572785bbfda6ca5d91d\", \"policy\": \"isolated-admission-validation-budget-v2\", \"remaining_seconds\": 1741.366}}}, \"workflow_url\": \"https://github.com/IDontFeelNone/MTG-Lab/actions/runs/48386300375\"}, \"full\": false, \"reason\": \"successful exact PR merge tree verified\", \"schema_version\": \"ci-validation-scope-v1\", \"tree\": \"5581ec271a94d3a23b7e617bb8af962a092216d4\"}\n",
+    "/commits/c2aec5b3f48b2bf355019ffc09353e64b81706fb/pulls?per_page=100": [
+      {
+        "number": 269,
+        "merged_at": "2026-12-10T01:38:19Z",
+        "merge_commit_sha": "c2aec5b3f48b2bf355019ffc09353e64b81706fb",
+        "head": {
+          "sha": "1e3c795d4c6bf8ebbc915962c2b6080e9541ee9c"
+        },
+        "base": {
+          "sha": "fd16b516c5f10a7f595538d6116a5ef33487cda0",
+          "ref": "main",
+          "repo": {
+            "full_name": "IDontFeelNone/MTG-Lab"
+          }
+        }
+      }
+    ],
+    "/actions/workflows/python-validation.yml/runs?event=pull_request&head_sha=1e3c795d4c6bf8ebbc915962c2b6080e9541ee9c&per_page=100": {
+      "total_count": 1,
+      "workflow_runs": [
+        {
+          "id": 48386300375,
+          "run_attempt": 2,
+          "head_sha": "1e3c795d4c6bf8ebbc915962c2b6080e9541ee9c",
+          "head_branch": "main",
+          "event": "pull_request",
+          "path": ".github/workflows/python-validation.yml",
+          "repository": {
+            "full_name": "IDontFeelNone/MTG-Lab"
+          },
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    "/actions/runs/48386300375": {
+      "id": 48386300375,
+      "run_attempt": 2,
+      "head_sha": "1e3c795d4c6bf8ebbc915962c2b6080e9541ee9c",
+      "head_branch": "main",
+      "event": "pull_request",
+      "path": ".github/workflows/python-validation.yml",
+      "repository": {
+        "full_name": "IDontFeelNone/MTG-Lab"
+      },
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "/actions/runs/48386300375/attempts/2/jobs?per_page=100": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 148643434047,
+          "name": "test",
+          "run_id": 48386300375,
+          "run_attempt": 2,
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-01T00:00:00Z",
+          "completed_at": "2026-12-09T23:56:26Z",
+          "steps": [
+            {
+              "name": "Verify validation scope",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run python -m unittest discover -s tests -p \"test_*.py\" -v",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Real publication validation against disposable writer expansion",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    "/actions/jobs/148643434047/logs": "[command]/usr/bin/git log -1 --format=%H\n402e31b9e8d427a831347ef274da875ddf5a35ec\nRan 4216 tests in 6531.750s\nOK (skipped=31)\n{\"actual_writer_card_count\": 654, \"nested_discovery\": {\"elapsed_seconds\": 5458.634, \"log_sha256\": \"1e5d6aca4e4fc1f6a09adcd0915d836bc25b2e09c8e89dc465f89f23384e1171\", \"skipped\": 31, \"tests\": 4216}, \"published_head\": \"8e3e096a278cf752b2e84bbc32d0d0469fd7e8f4\", \"published_to\": \"disposable_local_bare_remote\", \"readback_head\": \"8e3e096a278cf752b2e84bbc32d0d0469fd7e8f4\", \"simulated_platform_only\": true, \"timings_seconds\": {\"preparation\": 52.46393886599981, \"publication_integration\": 5560.770859253, \"total_integration\": 5613.25789151}, \"validation\": {\"exit_status\": 0, \"log_sha256\": \"1e5d6aca4e4fc1f6a09adcd0915d836bc25b2e09c8e89dc465f89f23384e1171\", \"tests\": 4216}, \"validation_budget\": {\"deadline_seconds\": 7200, \"implementation_id\": \"sha256:0001a8d56e3606873eac20a77dd1a157a9611b7544ffb572785bbfda6ca5d91d\", \"policy\": \"isolated-admission-validation-budget-v2\", \"remaining_seconds\": 1741.366}}\nRan 1 test in 5614.457s\nOK\n",
+    "/git/commits/402e31b9e8d427a831347ef274da875ddf5a35ec": {
+      "sha": "402e31b9e8d427a831347ef274da875ddf5a35ec",
+      "tree": {
+        "sha": "5581ec271a94d3a23b7e617bb8af962a092216d4"
+      },
+      "parents": [
+        {
+          "sha": "fd16b516c5f10a7f595538d6116a5ef33487cda0"
+        },
+        {
+          "sha": "1e3c795d4c6bf8ebbc915962c2b6080e9541ee9c"
+        }
+      ]
+    }
+  }
+}

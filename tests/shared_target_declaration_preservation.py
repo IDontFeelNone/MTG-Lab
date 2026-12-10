@@ -76,6 +76,8 @@ def historical_document_before_target_declaration_append(path, raw):
     continue operating on their own complete canonical baseline. Arbitrary
     suffixes, changed inherited bytes and invalid input types fail closed.
     """
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if type(path) is not str or path not in DOCUMENT_APPENDICES:
         raise AssertionError("Only the named target-declaration documents are adapted")
     if type(raw) is not bytes:

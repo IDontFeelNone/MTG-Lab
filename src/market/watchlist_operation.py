@@ -17,6 +17,9 @@ from .watchlist_platform import ScryfallHTTPS,GitHubREST,PlatformHTTP,API
 from .watchlist_run import WatchlistMonitor,GitHubIssueDelivery,parse_subject_form
 from .watchlist_service import ScryfallWatchlistService
 from .watchlist_store import WatchlistStore,implementation_identity
+from release_validation import MAX_RELEASE_REQUESTS
+
+PROPOSAL_REQUEST_BUDGET=18+MAX_RELEASE_REQUESTS
 
 
 def configuration_from_policy(permit,previous=None,*,thresholds=None,overrides=None,interval_days=None,subjects=None):
@@ -137,7 +140,7 @@ def create_pilot_proposal(subject_text,*,source_root,control_root,settings,run_i
         w.require(repo.get('private')is True and str(repo.get('id'))==str(settings['repository_id'])
             and str(repo.get('owner',{}).get('id'))==a.OWNER_ID,'PRIVATE_DESTINATION_REQUIRED')
         try:
-            w.require(int(http.response_headers['x-ratelimit-remaining'])>=20
+            w.require(int(http.response_headers['x-ratelimit-remaining'])>=PROPOSAL_REQUEST_BUDGET
                 and int(http.response_headers['x-ratelimit-reset'])>a.utcnow().timestamp(),'PROPOSAL_QUOTA_UNAVAILABLE')
         except (KeyError,ValueError,TypeError):raise w.WatchlistError('PROPOSAL_QUOTA_UNAVAILABLE')from None
     def git(root,*args):

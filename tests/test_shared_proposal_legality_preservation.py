@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from release_evidence_preservation import document_bytes
 
 from draw_access_preservation import is_addition as draw_addition
 from query_attachment_performance_preservation import assert_retained_row
@@ -205,7 +206,7 @@ class SharedProposalLegalityPreservationTests(unittest.TestCase):
 
     def test_exact_document_adapter_rejects_arbitrary_suffixes_and_changed_bytes(self):
         for name in DOCUMENT_APPENDICES:
-            raw = (ROOT / name).read_bytes()
+            raw = document_bytes(name,(ROOT / name).read_bytes())
             baseline = historical_document_before_proposal_legality_append(name, raw)
             self.assertEqual(historical_document_before_proposal_legality_append(name, baseline), baseline)
             midpoint = len(baseline) // 2

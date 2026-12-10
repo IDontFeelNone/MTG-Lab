@@ -734,6 +734,8 @@ def historical_mana_reasoning_source_bytes(name, raw):
 
 def historical_document_before_land_decision_append(path, raw):
     """Remove only eight pinned suffixes, retaining exact canonical PR #220 bytes."""
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if (type(path) is not str or path not in LAND_DECISION_DOCUMENT_APPENDICES
             or type(raw) is not bytes):
         raise AssertionError("Only named land decision document bytes are adapted")
@@ -754,6 +756,8 @@ def historical_document_before_land_decision_append(path, raw):
 
 def historical_document_before_land_mana_append(path, raw):
     """Remove only eight pinned suffixes, retaining exact canonical PR #219 bytes."""
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if (type(path) is not str or path not in LAND_MANA_DOCUMENT_APPENDICES
             or type(raw) is not bytes):
         raise AssertionError("Only named land mana document bytes are adapted")
@@ -773,6 +777,8 @@ def historical_document_before_land_mana_append(path, raw):
 
 def historical_document_before_mana_behavior_append(path, raw):
     """Remove only eight pinned suffixes, retaining exact canonical PR #218 bytes."""
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if (type(path) is not str or path not in MANA_BEHAVIOR_DOCUMENT_APPENDICES
             or type(raw) is not bytes):
         raise AssertionError("Only named mana behavior document bytes are adapted")
@@ -792,6 +798,8 @@ def historical_document_before_mana_behavior_append(path, raw):
 
 def historical_document_before_mana_context_append(path, raw):
     """Remove only the exact eight suffixes, preserving canonical PR #217 bytes."""
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if (type(path) is not str or path not in MANA_CONTEXT_DOCUMENT_APPENDICES
             or type(raw) is not bytes):
         raise AssertionError("Only named mana context document bytes are adapted")
@@ -811,6 +819,8 @@ def historical_document_before_mana_context_append(path, raw):
 
 def historical_document_before_mana_reasoning_append(path, raw):
     """Remove only eight exact reasoning suffixes, retaining PR #216 bytes."""
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if (type(path) is not str or path not in MANA_REASONING_DOCUMENT_APPENDICES
             or type(raw) is not bytes):
         raise AssertionError("Only named mana reasoning document bytes are adapted")
@@ -830,6 +840,8 @@ def historical_document_before_mana_reasoning_append(path, raw):
 
 def historical_document_before_card_rules_pilot_append(path, raw):
     """Remove only these exact eight appendices, retaining canonical-base bytes."""
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if (type(path) is not str or path not in PILOT_DOCUMENT_APPENDICES
             or type(raw) is not bytes):
         raise AssertionError("Only named Card–Rules pilot document bytes are adapted")
@@ -849,6 +861,8 @@ def historical_document_before_card_rules_pilot_append(path, raw):
 
 def historical_document_before_compound_append(path, raw):
     """Remove only the exact named compound appendix; retain all prior bytes."""
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if (type(path) is not str or path not in COMPOUND_DOCUMENT_APPENDICES
             or type(raw) is not bytes):
         raise AssertionError("Only named compound document bytes are adapted")
@@ -1013,6 +1027,8 @@ def historical_sensitivity_cli_bytes(raw):
 
 def historical_document_before_alternatives_append(path, raw):
     """Strip only the exact alternatives appendix, retaining all prior bytes."""
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if (type(path) is not str or path not in ALTERNATIVES_DOCUMENT_APPENDICES
             or type(raw) is not bytes):
         raise AssertionError("Only named alternatives document bytes are adapted")
@@ -1052,6 +1068,8 @@ def historical_conditional_cli_bytes(raw):
 
 def historical_document_before_sensitivity_append(path, raw):
     """Strip only the exact sensitivity appendix; preserve every historical body."""
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if (type(path) is not str or path not in SENSITIVITY_DOCUMENT_APPENDICES
             or type(raw) is not bytes):
         raise AssertionError("Only named sensitivity document bytes are adapted")
@@ -1071,6 +1089,8 @@ def historical_document_before_sensitivity_append(path, raw):
 
 def historical_document_before_conditional_append(path, raw):
     """Strip only the exact conditional appendix, retaining the analysis body."""
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if (type(path) is not str or path not in CONDITIONAL_DOCUMENT_APPENDICES
             or type(raw) is not bytes):
         raise AssertionError("Only named conditional-pilot document bytes are adapted")
@@ -1111,6 +1131,8 @@ def historical_analysis_cli_bytes(raw):
 
 def historical_document_before_analysis_append(path, raw):
     """Return the exact inherited document; reject all unaccounted suffixes."""
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if type(path) is not str or path not in DOCUMENT_APPENDICES or type(raw) is not bytes:
         raise AssertionError("Only named analysis-pilot document bytes are adapted")
     pin = DOCUMENT_APPENDICES[path]

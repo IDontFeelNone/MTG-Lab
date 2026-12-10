@@ -146,7 +146,8 @@ class StorageIntegrity(unittest.TestCase):
         ledger=guard.ledger()
         from watchlist_activation_preservation import preceding_bytes,predecessor_runtime,ledger as successor
         self.assertEqual(predecessor_runtime(),ledger['new_implementation'])
-        self.assertEqual(implementation_identity(),successor()['successor_implementation'])
+        from release_evidence_preservation import implementation_identity as reviewed_identity
+        self.assertEqual(reviewed_identity(),successor()['successor_implementation'])
         for name,row in ledger['replacements'].items():
             raw=preceding_bytes(name,(guard.ROOT/name).read_bytes())
             self.assertEqual(guard.pin(raw),row['new'])

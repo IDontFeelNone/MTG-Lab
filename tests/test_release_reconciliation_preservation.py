@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import tempfile
 import unittest
+from release_evidence_preservation import preceding_bytes as release_previous
 from unittest.mock import patch
 
 import release_reconciliation_preservation as guard
@@ -19,7 +20,7 @@ class ReconciliationPreservationTests(unittest.TestCase):
             self.assertTrue(guard.is_addition(guard.ROOT/name))
             self.assertTrue(is_addition(guard.ROOT/name))
         for name,row in guard.ledger()['replacements'].items():
-            raw=(guard.ROOT/name).read_bytes()
+            raw=release_previous(name,(guard.ROOT/name).read_bytes())
             self.assertEqual(guard.pin(raw),row['new'])
             old=guard.preceding_bytes(name,raw)
             self.assertEqual(guard.pin(old),row['old'])
@@ -31,7 +32,7 @@ class ReconciliationPreservationTests(unittest.TestCase):
         for name in guard.ADDITIONS:
             with tempfile.TemporaryDirectory() as directory:
                 root=Path(directory);p=root/name;p.parent.mkdir(parents=True)
-                raw=(guard.ROOT/name).read_bytes();p.write_bytes(raw)
+                raw=release_previous(name,(guard.ROOT/name).read_bytes());p.write_bytes(raw)
                 self.assertTrue(guard.is_addition(p,root))
                 p.write_bytes(raw+b'future')
                 with self.assertRaises(AssertionError):guard.is_addition(p,root)
@@ -45,7 +46,7 @@ class ReconciliationPreservationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             p=Path(directory)/'ledger';p.write_bytes(guard.LEDGER.read_bytes()+b' ')
             with patch.object(guard,'LEDGER',p),self.assertRaises(AssertionError):guard.ledger()
-        name=next(iter(guard.REPLACEMENTS));raw=(guard.ROOT/name).read_bytes()+b'x'
+        name=next(iter(guard.REPLACEMENTS));raw=release_previous(name,(guard.ROOT/name).read_bytes())+b'x'
         ledger=copy.deepcopy(guard.ledger());ledger['replacements'][name]['new']=guard.pin(raw)
         with patch.object(guard,'ledger',return_value=ledger),self.assertRaises(AssertionError):guard.preceding_bytes(name,raw)
 

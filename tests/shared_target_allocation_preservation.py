@@ -76,6 +76,8 @@ def historical_document_before_target_allocation_append(path, raw):
     The complete baseline is also accepted for historical adapter composition.
     Unknown paths, arbitrary suffixes, changed bytes and non-bytes fail closed.
     """
+    from release_evidence_preservation import document_bytes
+    raw=document_bytes(path,raw)
     if type(path) is not str or path not in DOCUMENT_APPENDICES:
         raise AssertionError("Only the named target-allocation documents are adapted")
     if type(raw) is not bytes:

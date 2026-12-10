@@ -7,6 +7,7 @@ import hashlib
 from overlay_preservation_support import historical_source_bytes
 from pathlib import Path
 import unittest
+from release_evidence_preservation import document_bytes
 
 import proposed_spell_packet_analysis_preservation as guard
 import proposed_spell_packet_authoring_preservation as previous
@@ -75,7 +76,7 @@ class LandDecisionPreservationTests(unittest.TestCase):
                          set(guard.DOCUMENT_APPENDICES))
         for name, pin in guard.LAND_DECISION_DOCUMENT_APPENDICES.items():
             with self.subTest(path=name):
-                raw = (ROOT / name).read_bytes()
+                raw = document_bytes(name,(ROOT / name).read_bytes())
                 from documentation_continuity_preservation import DOCUMENTS, restore
                 if name in DOCUMENTS:
                     raw = restore(name, raw)

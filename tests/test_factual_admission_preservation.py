@@ -3,6 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 import tempfile
 import unittest
+from release_evidence_preservation import preceding_bytes as release_previous
 from unittest.mock import patch
 
 import factual_admission_preservation as guard
@@ -11,7 +12,7 @@ import factual_admission_preservation as guard
 class FactualAdmissionPreservationTests(unittest.TestCase):
     def test_every_successor_reconstructs_exact_reviewed_base(self):
         for name,row in guard.ledger()['replacements'].items():
-            raw=(guard.ROOT/name).read_bytes()
+            raw=release_previous(name,(guard.ROOT/name).read_bytes())
             self.assertEqual(guard.pin(raw),row['new'],name)
             old=guard.preceding_bytes(name,raw)
             self.assertEqual(guard.pin(old),row['old'],name)
@@ -40,7 +41,7 @@ class FactualAdmissionPreservationTests(unittest.TestCase):
             self.assertTrue(is_addition(guard.ROOT/name))
             with tempfile.TemporaryDirectory() as directory:
                 root=Path(directory);path=root/name;path.parent.mkdir(parents=True)
-                raw=(guard.ROOT/name).read_bytes();path.write_bytes(raw)
+                raw=release_previous(name,(guard.ROOT/name).read_bytes());path.write_bytes(raw)
                 self.assertTrue(guard.is_addition(path,root))
                 path.write_bytes(raw+b'future')
                 with self.assertRaises(AssertionError):guard.is_addition(path,root)
@@ -53,12 +54,12 @@ class FactualAdmissionPreservationTests(unittest.TestCase):
     def test_all_historical_successors_still_reconstruct(self):
         from mtgjson_evidence_preservation import preceding_bytes
         for name in ('src/query/engine.py','src/card_intelligence/mechanics.py'):
-            raw=(guard.ROOT/name).read_bytes()
+            raw=release_previous(name,(guard.ROOT/name).read_bytes())
             self.assertEqual(preceding_bytes(name,raw),preceding_bytes(name,guard.preceding_bytes(name,raw)))
 
     def test_current_query_inventory_row_uses_exact_predecessor_view(self):
         import query_attachment_performance_preservation as previous
-        name='src/query/engine.py';raw=(guard.ROOT/name).read_bytes()
+        name='src/query/engine.py';raw=release_previous(name,(guard.ROOT/name).read_bytes())
         current={'path':name,**guard.pin(raw)}
         expected=next(row['original'] for row in previous.ledger()['replacements'] if row['path']==name)
         self.assertEqual(previous.historical_inventory_row(current),

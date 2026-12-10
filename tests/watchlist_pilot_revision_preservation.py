@@ -23,7 +23,8 @@ def reviewed_runtime():
     with tempfile.TemporaryDirectory(prefix='watchlist-reviewed-runtime-')as temporary:
         root=Path(temporary)
         for name,row in d['files'].items():
-            raw=(ROOT/name).read_bytes()
+            from release_evidence_preservation import preceding_bytes
+            raw=preceding_bytes(name,(ROOT/name).read_bytes())
             if pin(raw)!=row['new']:raise AssertionError('exact successor bytes required')
             if 'edit'in row:
                 e=row['edit'];start,end=e['start'],e['end']
