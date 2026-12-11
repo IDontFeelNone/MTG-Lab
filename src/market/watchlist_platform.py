@@ -195,15 +195,69 @@ class GitHubREST:
         return None
 
 
+RECORD_REF = 'refs/heads/market-state'
+
+
 def git_environment():
-    """No credentials in argv, repository config, records or diagnostics."""
-    token=os.environ.get('GITHUB_TOKEN','')
-    w.require(bool(token) and token.isascii()and token.isprintable(),'PLATFORM_CREDENTIAL_REQUIRED')
-    env={k:v for k,v in os.environ.items()if not k.startswith('GIT_')}
-    auth=base64.b64encode(('x-access-token:'+token).encode()).decode()
-    env.update(GIT_TERMINAL_PROMPT='0',GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL=os.devnull,
-        GIT_CONFIG_COUNT='1',GIT_CONFIG_KEY_0='http.https://github.com/.extraheader',GIT_CONFIG_VALUE_0='AUTHORIZATION: basic '+auth)
-    return env
+    """The record checkout has no persistent credentials or ambient Git configuration."""
+    return dict(PATH=os.defpath, LC_ALL='C', GIT_CONFIG_NOSYSTEM='1',
+                GIT_CONFIG_GLOBAL=os.devnull, GIT_TERMINAL_PROMPT='0',
+                GIT_ALLOW_PROTOCOL='https', GIT_NO_REPLACE_OBJECTS='1')
+
+
+def record_git(root, args):
+    """Check the checkout before resolving a credential-bearing read or write."""
+    from .watchlist_authority import REPOSITORY
+    env = git_environment()
+    command = ['git', '-C', str(root), '-c', 'core.hooksPath=' + os.devnull]
+    def run(arguments):
+        return subprocess.run([*command, *arguments], env=env, capture_output=True, timeout=30)
+    if args[0] in ('ls-remote', 'push'):
+        base = 'https://github.com/' + REPOSITORY
+        urls = {base.encode(), (base + '.git').encode()}
+        # Checkout v4 leaves ordinary local config after removing its token.
+        # Read the exact stored bytes. Includes, worktree configuration, URL
+        # rewrites, helpers, proxies and custom remote programs are outside this contract.
+        gitdir = Path(root) / '.git'
+        w.require(gitdir.is_dir() and not gitdir.is_symlink() and not (gitdir / 'commondir').exists()
+                  and not (gitdir / 'config').is_symlink(), 'GIT_DESTINATION_DRIFT')
+        local = run(['config', '--local', '--no-includes', '--null', '--list'])
+        config = {}
+        for entry in local.stdout.split(b'\0')[:-1]:
+            key, _, value = entry.partition(b'\n')
+            config.setdefault(key, []).append(value)
+        ordinary = {b'core.repositoryformatversion', b'core.bare', b'core.filemode',
+                    b'core.logallrefupdates', b'gc.auto', b'remote.origin.url',
+                    b'remote.origin.pushurl', b'remote.origin.fetch', b'remote.origin.tagopt',
+                    b'branch.market-state.remote', b'branch.market-state.merge'}
+        origin = config.get(b'remote.origin.url', [])
+        pushes = config.get(b'remote.origin.pushurl', origin)
+        w.require(local.returncode == 0 and local.stdout.endswith(b'\0')
+                  and config.keys() <= ordinary and len(origin) == len(pushes) == 1
+                  and origin[0] in urls and pushes[0] in urls, 'GIT_DESTINATION_DRIFT')
+        branch = run(['symbolic-ref', '--quiet', 'HEAD'])
+        w.require(branch.returncode == 0 and branch.stdout == RECORD_REF.encode() + b'\n',
+                  'GIT_DESTINATION_DRIFT')
+        # Use the validated literal directly. A push uses exactly the expected
+        # parent of the new commit as its lease (including branch deletion races).
+        destination = (pushes if args[0] == 'push' else origin)[0].decode('ascii')
+        if args[0] == 'push':
+            _, parent, target = args
+            w.require(re.fullmatch('[0-9a-f]{40}', parent) and re.fullmatch('[0-9a-f]{40}', target)
+                      and run(['rev-list', '--parents', '-1', target]).stdout ==
+                      (target + ' ' + parent + '\n').encode(), 'GIT_REVISION_CONFLICT')
+            args = ['push', '--force-with-lease=' + RECORD_REF + ':' + parent,
+                    destination, target + ':' + RECORD_REF]
+        else:
+            args = ['ls-remote', '--exit-code', '--refs', destination, RECORD_REF]
+        token = os.environ.get('GITHUB_TOKEN', '')
+        w.require(0 < len(token) <= 8192 and token.isascii() and token.isprintable(),
+                  'PLATFORM_CREDENTIAL_REQUIRED')
+        auth = base64.b64encode(('x-access-token:' + token).encode()).decode()
+        env.update(GIT_CONFIG_COUNT='1', GIT_CONFIG_KEY_0='http.' + destination + '.extraheader',
+                   GIT_CONFIG_VALUE_0='AUTHORIZATION: basic ' + auth)
+        command.extend(['-c', 'http.followRedirects=false', '-c', 'credential.helper='])
+    return run(args)
 
 
 class PrivateGitCheckpoint:
@@ -215,16 +269,14 @@ class PrivateGitCheckpoint:
         self.reconcile(initial=True)
     def git(self,*args,allow_failure=False):
         try:
-            p=subprocess.run(['git','-C',str(self.root),*args],env=git_environment(),capture_output=True,timeout=30)
-        except Exception:raise w.WatchlistError('GIT_OPERATION_UNCERTAIN')from None
+            p=record_git(self.root,args)
+        except (OSError, subprocess.SubprocessError):raise w.WatchlistError('GIT_OPERATION_UNCERTAIN')from None
         w.require(allow_failure or p.returncode==0,'GIT_CHECKPOINT_FAILED')
         return p.returncode,p.stdout.decode('utf-8','strict').rstrip('\n')
     def remote(self):
         p=self.permit.check();s=p['storage'];r=self.permit.authority.get('')
         w.require(r.get('private')is True and str(r.get('id'))==s['repository_id'],'PRIVATE_DESTINATION_REQUIRED')
-        expected='https://github.com/'+s['repository']+'.git'
-        w.require(self.git('config','--get','remote.origin.url')[1]==expected and self.git('symbolic-ref','--short','HEAD')[1]==s['branch'],'GIT_DESTINATION_DRIFT')
-        code,out=self.git('ls-remote','--exit-code','origin','refs/heads/'+s['branch'],allow_failure=True)
+        code,out=self.git('ls-remote',allow_failure=True)
         w.require(code==0 and re.fullmatch('[0-9a-f]{40}\trefs/heads/'+s['branch'],out),'GIT_REMOTE_REVISION')
         return out.split()[0]
     def reconcile(self,initial=False):
@@ -253,7 +305,7 @@ class PrivateGitCheckpoint:
             self.git('-c','user.name=MTG Lab Market Monitor','-c','user.email=market-monitor@users.noreply.github.com',
                 'commit','-m','Checkpoint bounded market operation')
             head=self.git('rev-parse','HEAD')[1]
-        code,_=self.git('push','origin','HEAD:refs/heads/market-state',allow_failure=True)
+        code,_=self.git('push',self.expected,head,allow_failure=True)
         # A failed client result is ambiguous: only an exact remote read resolves it.
         try:observed=self.remote()
         except w.WatchlistError:raise w.WatchlistError('GIT_PUSH_UNCERTAIN')from None

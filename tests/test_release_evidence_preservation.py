@@ -10,9 +10,14 @@ from market.watchlist_store import implementation_identity,implementation_files
 class ReleasePreservation(unittest.TestCase):
     def test_current_closed_inventory_and_exact_historical_bytes(self):
         d=guard.ledger();self.assertEqual(len(implementation_files()),13)
-        self.assertEqual(implementation_identity(),d['successor_implementation'])
-        for name,row in d['replacements'].items():
+        self.assertEqual(implementation_identity(),guard.checkout.ledger()['successor_implementation'])
+        self.assertEqual(guard.checkout.native(),d['successor_implementation'])
+        for name in guard.checkout.NAMES:
             raw=(guard.ROOT/name).read_bytes()
+            self.assertEqual(guard.pin(raw),guard.checkout.ledger()['replacements'][name]['new'])
+            with self.assertRaises(AssertionError):guard.checkout.preceding(name,raw+b'future')
+        for name,row in d['replacements'].items():
+            raw=guard.checkout.preceding(name,(guard.ROOT/name).read_bytes())
             self.assertEqual(guard.pin(raw),row['new'])
             self.assertEqual(guard.pin(guard.preceding_bytes(name,raw)),row['old'])
             for changed in (raw+b'future',raw[:-1],bytearray(raw),None):

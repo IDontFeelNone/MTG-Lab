@@ -1,0 +1,172 @@
+{
+  "base": "449c971aef0f35315d739c7dfe768a23f4de9ad0",
+  "tree": "c5e4876e1cc0ee1c872276b6cb119b426a9e0d5f",
+  "successor_implementation": "sha256:26991104360815943f5fc1de3c7ec143e7c14dbcd3fa34c54b4545a1d3efa0ce",
+  "replacements": {
+    "src/market/watchlist_pilot.py": {
+      "old": {
+        "bytes": 23418,
+        "sha256": "57701d7394a43bd3d257062cc7c02bad542242da3e36b52053a76a8e95e9dd68"
+      },
+      "new": {
+        "bytes": 23129,
+        "sha256": "e862b5e297465330cc8176a146c24b06e1238866873ebc397b2e323b0476f749"
+      },
+      "edits": [
+        [
+          5408,
+          5609,
+          "        from .watchlist_platform import git_environment\n        try:p=subprocess.run(['git','-C',str(self.root),*args],env=git_environment(),capture_output=True,timeout=30)\n        except Exception:raise w.WatchlistError('BUDGET_GIT_UNCERTAIN')from None\n"
+        ],
+        [
+          7076,
+          7076,
+          "        w.require(self.git('config','--get','remote.origin.url')[1]=='https://github.com/'+a.REPOSITORY+'.git'\n            and self.git('symbolic-ref','--short','HEAD')[1]=='market-state','GIT_DESTINATION_DRIFT')\n"
+        ],
+        [
+          7121,
+          7174,
+          "        code,remote=self.git('ls-remote','--exit-code','origin','refs/heads/market-state',allow=True)\n"
+        ],
+        [
+          7871,
+          7982,
+          "            'commit','-m','Reserve bounded pilot API accounting')\n"
+        ],
+        [
+          8029,
+          8130,
+          "        self.git('push','origin','HEAD:refs/heads/market-state',allow=True)\n        code,remote=self.git('ls-remote','--exit-code','origin','refs/heads/market-state',allow=True)\n"
+        ],
+        [
+          9412,
+          9519,
+          ""
+        ],
+        [
+          17054,
+          17114,
+          "        code,remote=self.ledger.git('ls-remote','--exit-code','origin','refs/heads/market-state',allow=True)\n"
+        ]
+      ],
+      "ancestors": [
+        {
+          "bytes": 20820,
+          "sha256": "36b330e8d9f2694d60d264a65ea04104dd20ee693a8f179b0d3cfeb84d0f3a66"
+        }
+      ]
+    },
+    "src/market/watchlist_platform.py": {
+      "old": {
+        "bytes": 15425,
+        "sha256": "1df13a90635272d891a8f2f6926b42dd1a26c1ae3b0d1eedb872c1ae19380532"
+      },
+      "new": {
+        "bytes": 18332,
+        "sha256": "f3dc02030a69348545b6ec1075ed5d3c90a4cb7b54c450cdeb1f7478b6ddb3d7"
+      },
+      "edits": [
+        [
+          11191,
+          11232,
+          ""
+        ],
+        [
+          11255,
+          15072,
+          "    \"\"\"No credentials in argv, repository config, records or diagnostics.\"\"\"\n    token=os.environ.get('GITHUB_TOKEN','')\n    w.require(bool(token) and token.isascii()and token.isprintable(),'PLATFORM_CREDENTIAL_REQUIRED')\n    env={k:v for k,v in os.environ.items()if not k.startswith('GIT_')}\n    auth=base64.b64encode(('x-access-token:'+token).encode()).decode()\n    env.update(GIT_TERMINAL_PROMPT='0',GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL=os.devnull,\n        GIT_CONFIG_COUNT='1',GIT_CONFIG_KEY_0='http.https://github.com/.extraheader',GIT_CONFIG_VALUE_0='AUTHORIZATION: basic '+auth)\n    return env\n"
+        ],
+        [
+          15525,
+          15678,
+          "            p=subprocess.run(['git','-C',str(self.root),*args],env=git_environment(),capture_output=True,timeout=30)\n        except Exception:raise w.WatchlistError('GIT_OPERATION_UNCERTAIN')from None\n"
+        ],
+        [
+          16043,
+          16101,
+          "        expected='https://github.com/'+s['repository']+'.git'\n        w.require(self.git('config','--get','remote.origin.url')[1]==expected and self.git('symbolic-ref','--short','HEAD')[1]==s['branch'],'GIT_DESTINATION_DRIFT')\n        code,out=self.git('ls-remote','--exit-code','origin','refs/heads/'+s['branch'],allow_failure=True)\n"
+        ],
+        [
+          17883,
+          17953,
+          "        code,_=self.git('push','origin','HEAD:refs/heads/market-state',allow_failure=True)\n"
+        ]
+      ],
+      "ancestors": [
+        {
+          "bytes": 12953,
+          "sha256": "bae4f4cb80dad3fc8dd7140c664fadcc775441f07b287141be965180c4debd0c"
+        },
+        {
+          "bytes": 13001,
+          "sha256": "0e192f637af1ca6011b57f0d5dd98929c8e15cadd9750275f996a4f3d1599b4d"
+        }
+      ]
+    },
+    "tests/market_production_fixture.py": {
+      "old": {
+        "bytes": 13565,
+        "sha256": "9c74fe601e15285a257803315948cf7e763ddef2e436ba3806ccdafe7441754e"
+      },
+      "new": {
+        "bytes": 13713,
+        "sha256": "33eca594711fd2d37137060ee5d3be13f2ab34ab920b333098d095992fb662ca"
+      },
+      "edits": [
+        [
+          1643,
+          1821,
+          "    .add_extension(x509.SubjectAlternativeName([x509.DNSName(n)for n in('api.github.com','api.scryfall.com','token.actions.githubusercontent.com')]),critical=False)\n"
+        ],
+        [
+          7928,
+          8043,
+          ""
+        ],
+        [
+          8062,
+          8252,
+          "            value=git_environment();value.update(GIT_CONFIG_COUNT='2',GIT_CONFIG_KEY_1='url.'+str(self.remote)+'.insteadOf',\n                GIT_CONFIG_VALUE_1='https://github.com/'+a.REPOSITORY+'.git')\n"
+        ],
+        [
+          13575,
+          13608,
+          ""
+        ]
+      ],
+      "ancestors": [
+        {
+          "bytes": 12744,
+          "sha256": "573e6d1360b1536ecb8f7cc0fe79d05ab1c2832d4e073f6b094e1c4e149c4435"
+        },
+        {
+          "bytes": 12930,
+          "sha256": "7d8e7f8d2c8aa105a38be61bf4f3b7d4f44697d0da53c52ca429a48cce932dee"
+        }
+      ]
+    },
+    "tests/test_release_evidence_preservation.py": {
+      "old": {
+        "bytes": 2352,
+        "sha256": "d3cf2fac7b8a6db7905e0d1a7827fee961d89ffdb99ae7a777b642ec44f0208e"
+      },
+      "new": {
+        "bytes": 2768,
+        "sha256": "97234225b7b0ea88b853612478a5d71e320774f0eda3d2c7ffa541db9677d041"
+      },
+      "edits": [
+        [
+          496,
+          722,
+          "        self.assertEqual(implementation_identity(),d['successor_implementation'])\n        for name,row in d['replacements'].items():\n"
+        ],
+        [
+          769,
+          1092,
+          ""
+        ]
+      ],
+      "ancestors": []
+    }
+  }
+}

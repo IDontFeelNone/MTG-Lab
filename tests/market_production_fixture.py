@@ -38,7 +38,7 @@ _NAME=x509.Name([x509.NameAttribute(NameOID.COMMON_NAME,'Original isolated marke
 _CERT=(x509.CertificateBuilder().subject_name(_NAME).issuer_name(_NAME).public_key(_TLS_KEY.public_key())
     .serial_number(412673).not_valid_before(datetime(2020,1,1)).not_valid_after(datetime(2035,1,1))
     .add_extension(x509.BasicConstraints(ca=True,path_length=None),critical=True)
-    .add_extension(x509.SubjectAlternativeName([x509.DNSName(n)for n in('api.github.com','api.scryfall.com','token.actions.githubusercontent.com')]),critical=False)
+    .add_extension(x509.SubjectAlternativeName([x509.DNSName(n)for n in('github.com','api.github.com','api.scryfall.com','token.actions.githubusercontent.com')]),critical=False)
     .sign(_TLS_KEY,hashes.SHA256()))
 
 
@@ -113,9 +113,12 @@ class ControlledProduction:
             return original_connect(connection)
         def fixture_context(*args,**kwargs):
             context=original_context(*args,**kwargs);context.load_verify_locations(cafile=str(cert));return context
+        from market_checkout_transport import GitLoopback
+        self.git_service = GitLoopback(self.remote, ctx)
         def env():
-            value=git_environment();value.update(GIT_CONFIG_COUNT='2',GIT_CONFIG_KEY_1='url.'+str(self.remote)+'.insteadOf',
-                GIT_CONFIG_VALUE_1='https://github.com/'+a.REPOSITORY+'.git')
+            value = git_environment()
+            value.update(https_proxy='http://127.0.0.1:' + str(self.git_service.server.server_port),
+                         GIT_SSL_CAINFO=str(cert))
             return value
         self.start(patch.dict(os.environ,{'GITHUB_TOKEN':'original-isolated-token'}))
         self.start(patch('http.client.HTTPSConnection.connect',routed_connect));self.start(patch('ssl.create_default_context',fixture_context))
@@ -179,4 +182,5 @@ class ControlledProduction:
         return 404,{'message':'Original synthetic missing route'}
     def close(self):
         for p in reversed(self.patches):p.stop()
+        self.git_service.close()
         self.server.shutdown();self.server.server_close();self.thread.join(timeout=3);self.tmp.cleanup()
