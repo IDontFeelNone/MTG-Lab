@@ -1,7 +1,7 @@
 {
   "base": "449c971aef0f35315d739c7dfe768a23f4de9ad0",
   "tree": "c5e4876e1cc0ee1c872276b6cb119b426a9e0d5f",
-  "successor_implementation": "sha256:26991104360815943f5fc1de3c7ec143e7c14dbcd3fa34c54b4545a1d3efa0ce",
+  "successor_implementation": "sha256:8ad26fac26d4befcf14f7e28cb37ec5056e93bf44020f643e95fec0767f0676d",
   "replacements": {
     "src/market/watchlist_pilot.py": {
       "old": {
@@ -62,8 +62,8 @@
         "sha256": "1df13a90635272d891a8f2f6926b42dd1a26c1ae3b0d1eedb872c1ae19380532"
       },
       "new": {
-        "bytes": 18332,
-        "sha256": "f3dc02030a69348545b6ec1075ed5d3c90a4cb7b54c450cdeb1f7478b6ddb3d7"
+        "bytes": 18642,
+        "sha256": "64b7909a2dcd3c8b052ea1235465d35906965c728a93ca5dc4435690959e009a"
       },
       "edits": [
         [
@@ -73,22 +73,22 @@
         ],
         [
           11255,
-          15072,
+          15382,
           "    \"\"\"No credentials in argv, repository config, records or diagnostics.\"\"\"\n    token=os.environ.get('GITHUB_TOKEN','')\n    w.require(bool(token) and token.isascii()and token.isprintable(),'PLATFORM_CREDENTIAL_REQUIRED')\n    env={k:v for k,v in os.environ.items()if not k.startswith('GIT_')}\n    auth=base64.b64encode(('x-access-token:'+token).encode()).decode()\n    env.update(GIT_TERMINAL_PROMPT='0',GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL=os.devnull,\n        GIT_CONFIG_COUNT='1',GIT_CONFIG_KEY_0='http.https://github.com/.extraheader',GIT_CONFIG_VALUE_0='AUTHORIZATION: basic '+auth)\n    return env\n"
         ],
         [
-          15525,
-          15678,
+          15835,
+          15988,
           "            p=subprocess.run(['git','-C',str(self.root),*args],env=git_environment(),capture_output=True,timeout=30)\n        except Exception:raise w.WatchlistError('GIT_OPERATION_UNCERTAIN')from None\n"
         ],
         [
-          16043,
-          16101,
+          16353,
+          16411,
           "        expected='https://github.com/'+s['repository']+'.git'\n        w.require(self.git('config','--get','remote.origin.url')[1]==expected and self.git('symbolic-ref','--short','HEAD')[1]==s['branch'],'GIT_DESTINATION_DRIFT')\n        code,out=self.git('ls-remote','--exit-code','origin','refs/heads/'+s['branch'],allow_failure=True)\n"
         ],
         [
-          17883,
-          17953,
+          18193,
+          18263,
           "        code,_=self.git('push','origin','HEAD:refs/heads/market-state',allow_failure=True)\n"
         ]
       ],

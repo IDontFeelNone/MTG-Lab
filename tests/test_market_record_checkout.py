@@ -102,7 +102,7 @@ class RecordCheckout(unittest.TestCase):
             with self.subTest(key=key):
                 for value in values:
                     git(f.records, 'config', '--add', key, value)
-                for operation in [('ls-remote',), ('push', '0' * 40, '1' * 40)]:
+                for operation in [('status', '--porcelain'), ('ls-remote',), ('push', '0' * 40, '1' * 40)]:
                     with self.assertRaisesRegex(w.WatchlistError, '^GIT_DESTINATION_DRIFT$'):
                         record_git(f.records, operation)
                 git(f.records, 'config', '--unset-all', key)

@@ -205,47 +205,58 @@ def git_environment():
                 GIT_ALLOW_PROTOCOL='https', GIT_NO_REPLACE_OBJECTS='1')
 
 
+def record_destinations(root, run):
+    """Accept only the local configuration of an ordinary private records checkout."""
+    from .watchlist_authority import REPOSITORY
+    base = 'https://github.com/' + REPOSITORY
+    urls = {base.encode(), (base + '.git').encode()}
+    # Checkout v4 leaves ordinary local config after removing its token.
+    # Read the exact stored bytes. Includes, worktree configuration, URL
+    # rewrites, helpers, proxies and custom remote programs are outside this contract.
+    gitdir = Path(root) / '.git'
+    w.require(gitdir.is_dir() and not gitdir.is_symlink() and not (gitdir / 'commondir').exists()
+              and not (gitdir / 'config').is_symlink(), 'GIT_DESTINATION_DRIFT')
+    local = run(['config', '--local', '--no-includes', '--null', '--list'])
+    config = {}
+    for entry in local.stdout.split(b'\0')[:-1]:
+        key, _, value = entry.partition(b'\n')
+        config.setdefault(key, []).append(value)
+    ordinary = {b'core.repositoryformatversion', b'core.bare', b'core.filemode',
+                b'core.logallrefupdates', b'gc.auto', b'remote.origin.url',
+                b'remote.origin.pushurl', b'remote.origin.fetch', b'remote.origin.tagopt',
+                b'branch.market-state.remote', b'branch.market-state.merge'}
+    origin = config.get(b'remote.origin.url', [])
+    pushes = config.get(b'remote.origin.pushurl', origin)
+    w.require(local.returncode == 0 and local.stdout.endswith(b'\0')
+              and config.keys() <= ordinary and len(origin) == len(pushes) == 1
+              and origin[0] in urls and pushes[0] in urls, 'GIT_DESTINATION_DRIFT')
+    return origin[0], pushes[0]
+
+
 def record_git(root, args):
     """Check the checkout before resolving a credential-bearing read or write."""
-    from .watchlist_authority import REPOSITORY
     env = git_environment()
     command = ['git', '-C', str(root), '-c', 'core.hooksPath=' + os.devnull]
+
     def run(arguments):
         return subprocess.run([*command, *arguments], env=env, capture_output=True, timeout=30)
+
+    origin, push = record_destinations(root, run)
     if args[0] in ('ls-remote', 'push'):
-        base = 'https://github.com/' + REPOSITORY
-        urls = {base.encode(), (base + '.git').encode()}
-        # Checkout v4 leaves ordinary local config after removing its token.
-        # Read the exact stored bytes. Includes, worktree configuration, URL
-        # rewrites, helpers, proxies and custom remote programs are outside this contract.
-        gitdir = Path(root) / '.git'
-        w.require(gitdir.is_dir() and not gitdir.is_symlink() and not (gitdir / 'commondir').exists()
-                  and not (gitdir / 'config').is_symlink(), 'GIT_DESTINATION_DRIFT')
-        local = run(['config', '--local', '--no-includes', '--null', '--list'])
-        config = {}
-        for entry in local.stdout.split(b'\0')[:-1]:
-            key, _, value = entry.partition(b'\n')
-            config.setdefault(key, []).append(value)
-        ordinary = {b'core.repositoryformatversion', b'core.bare', b'core.filemode',
-                    b'core.logallrefupdates', b'gc.auto', b'remote.origin.url',
-                    b'remote.origin.pushurl', b'remote.origin.fetch', b'remote.origin.tagopt',
-                    b'branch.market-state.remote', b'branch.market-state.merge'}
-        origin = config.get(b'remote.origin.url', [])
-        pushes = config.get(b'remote.origin.pushurl', origin)
-        w.require(local.returncode == 0 and local.stdout.endswith(b'\0')
-                  and config.keys() <= ordinary and len(origin) == len(pushes) == 1
-                  and origin[0] in urls and pushes[0] in urls, 'GIT_DESTINATION_DRIFT')
         branch = run(['symbolic-ref', '--quiet', 'HEAD'])
         w.require(branch.returncode == 0 and branch.stdout == RECORD_REF.encode() + b'\n',
                   'GIT_DESTINATION_DRIFT')
         # Use the validated literal directly. A push uses exactly the expected
         # parent of the new commit as its lease (including branch deletion races).
-        destination = (pushes if args[0] == 'push' else origin)[0].decode('ascii')
+        destination = (push if args[0] == 'push' else origin).decode('ascii')
         if args[0] == 'push':
             _, parent, target = args
-            w.require(re.fullmatch('[0-9a-f]{40}', parent) and re.fullmatch('[0-9a-f]{40}', target)
-                      and run(['rev-list', '--parents', '-1', target]).stdout ==
-                      (target + ' ' + parent + '\n').encode(), 'GIT_REVISION_CONFLICT')
+            w.require(re.fullmatch('[0-9a-f]{40}', parent) and re.fullmatch('[0-9a-f]{40}', target),
+                      'GIT_REVISION_CONFLICT')
+            commit = run(['cat-file', 'commit', target])
+            headers = commit.stdout.partition(b'\n\n')[0].splitlines()
+            w.require(commit.returncode == 0 and [h for h in headers if h.startswith(b'parent ')] ==
+                      [b'parent ' + parent.encode('ascii')], 'GIT_REVISION_CONFLICT')
             args = ['push', '--force-with-lease=' + RECORD_REF + ':' + parent,
                     destination, target + ':' + RECORD_REF]
         else:

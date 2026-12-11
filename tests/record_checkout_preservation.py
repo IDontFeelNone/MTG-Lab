@@ -10,7 +10,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / 'tests/fixtures/record_checkout_v1/successors.json'
-SHA256 = '201bcda52e8b17af4b34ce6000426df8b9e369fcda15d771950c8937a9cf5015'
+SHA256 = 'eeb1bdb170007f35d57f7375a220318f7d348d3f451a00bc6f832e59d100981d'
 NAMES = frozenset({'src/market/watchlist_platform.py', 'src/market/watchlist_pilot.py',
                    'tests/market_production_fixture.py', 'tests/test_release_evidence_preservation.py'})
 
