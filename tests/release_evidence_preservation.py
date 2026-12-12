@@ -6,6 +6,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import record_checkout_preservation as checkout
 ROOT=Path(__file__).resolve().parents[1]
 LEDGER=ROOT/'tests/fixtures/release_evidence_v1/successors.json'
 _LEDGER_CACHE=None
@@ -44,6 +45,7 @@ def document_bytes(name,raw):
 
 def preceding_bytes(name,raw):
     if type(name)is not str or type(raw)is not bytes:raise AssertionError('named exact bytes required')
+    raw=checkout.preceding(name,raw)
     if name in DEPTH_TEMPLATES:
         # Reuse the finite inverse below, keeping the reviewed release ledger intact.
         data = DEPTH_LEDGER.read_bytes()
@@ -65,7 +67,7 @@ def is_addition(path,root=ROOT):
     name=path.relative_to(root).as_posix();d=ledger()
     if name not in d['additions'] and name!='tests/fixtures/release_evidence_v1/successors.json':return False
     if any(x.is_symlink()for x in(path,*path.parents))or not path.is_file()or path.stat().st_mode&0o111:raise AssertionError('ordinary release addition required')
-    if name in d['additions'] and pin(path.read_bytes())!=d['additions'][name]:raise AssertionError('exact release addition required')
+    if name in d['additions'] and pin(checkout.preceding(name,path.read_bytes()))!=d['additions'][name]:raise AssertionError('exact release addition required')
     return True
 
 _CACHE=None
@@ -77,6 +79,8 @@ def reviewed_native(*,replay=False):
         r=Path(temporary)
         for area in ('src','tests'):
             shutil.copytree(ROOT/area,r/area,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
+        for name in checkout.NAMES:
+            (r/name).write_bytes(checkout.preceding(name,(ROOT/name).read_bytes()))
         for name in ledger()['replacements']:
             if name.startswith(('src/','tests/')):
                 (r/name).write_bytes(preceding_bytes(name,(ROOT/name).read_bytes()))

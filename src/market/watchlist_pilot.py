@@ -96,9 +96,9 @@ class RequestLedger:
         starts=[w.time(row['at'])for row in b['blocks']if row['run_id']==str(claims['run_id'])]
         self.authority.boundary.pilot_started=w.stamp(min(starts)if starts else a.utcnow())
     def git(self,*args,allow=False):
-        from .watchlist_platform import git_environment
-        try:p=subprocess.run(['git','-C',str(self.root),*args],env=git_environment(),capture_output=True,timeout=30)
-        except Exception:raise w.WatchlistError('BUDGET_GIT_UNCERTAIN')from None
+        from .watchlist_platform import record_git
+        try:p=record_git(self.root,args)
+        except (OSError, subprocess.SubprocessError):raise w.WatchlistError('BUDGET_GIT_UNCERTAIN')from None
         w.require(allow or p.returncode==0,'BUDGET_GIT_FAILED')
         return p.returncode,p.stdout.decode('utf-8','strict').strip()
     def _read(self):
@@ -120,10 +120,8 @@ class RequestLedger:
     def _publish(self,b):
         w.require(getattr(self,'bootstrap_verified',False),'PRIVATE_DESTINATION_REQUIRED')
         accounting(w.sealed(CONTROL_KIND,b))
-        w.require(self.git('config','--get','remote.origin.url')[1]=='https://github.com/'+a.REPOSITORY+'.git'
-            and self.git('symbolic-ref','--short','HEAD')[1]=='market-state','GIT_DESTINATION_DRIFT')
         head=self.git('rev-parse','HEAD')[1]
-        code,remote=self.git('ls-remote','--exit-code','origin','refs/heads/market-state',allow=True)
+        code,remote=self.git('ls-remote',allow=True)
         w.require(code==0 and remote==head+'\trefs/heads/market-state','GIT_REVISION_CONFLICT')
         self.path.parent.mkdir(exist_ok=True)
         raw=w.documents.owned(w.sealed(CONTROL_KIND,b),limit=131072)
@@ -133,10 +131,10 @@ class RequestLedger:
         os.replace(temporary,self.path)
         self.git('add','--','operations/pilot-budget.json')
         self.git('-c','user.name=MTG Lab Market Monitor','-c','user.email=market-monitor@users.noreply.github.com',
-            'commit','-m','Reserve bounded pilot API accounting')
+            'commit','--only','-m','Reserve bounded pilot API accounting','--','operations/pilot-budget.json')
         target=self.git('rev-parse','HEAD')[1]
-        self.git('push','origin','HEAD:refs/heads/market-state',allow=True)
-        code,remote=self.git('ls-remote','--exit-code','origin','refs/heads/market-state',allow=True)
+        self.git('push',head,target,allow=True)
+        code,remote=self.git('ls-remote',allow=True)
         w.require(code==0 and remote==target+'\trefs/heads/market-state','BUDGET_GIT_UNCERTAIN')
     def ensure(self,slots=1):
         self.authority.boundary.check_root(self.root)
@@ -154,6 +152,7 @@ class RequestLedger:
                 self._publish(b);self.remaining=count
     def bootstrap_capacity(self):
         """Read-only refusal before the single explicitly excepted GET."""
+        w.require(not self.git('status','--porcelain','--untracked-files=all')[1],'GIT_REVISION_CONFLICT')
         b=self._read();now=a.utcnow()
         w.require(all(w.time(x['at'])<=now for x in b['blocks']),'GITHUB_ACCOUNTING_CLOCK')
         w.require(not any(s.startswith('GITHUB_DEFER_UNTIL:')and now<w.time(s[len('GITHUB_DEFER_UNTIL:'):])
@@ -274,7 +273,7 @@ class PilotAuthority(a.GitHubMarketAuthority):
         # checkpoint may intervene between that read and its dependent POST.
         self.ledger.ensure(2 if action=='deliver'else 1)
         head=self.ledger.git('rev-parse','HEAD')[1]
-        code,remote=self.ledger.git('ls-remote','--exit-code','origin','refs/heads/market-state',allow=True)
+        code,remote=self.ledger.git('ls-remote',allow=True)
         w.require(code==0 and remote==head+'\trefs/heads/market-state','GIT_PUSH_UNCERTAIN')
         raw=self.ledger.git('show','HEAD:operations/state.json')[1]
         state=w.verify(json.loads(raw),'market-operational-head-v1')['body']
