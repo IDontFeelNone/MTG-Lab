@@ -35,25 +35,32 @@ def run_verified(authority,configuration=None):
     w.require(type(authority)in(GitHubMarketAuthority,PilotAuthority),'VERIFIED_PLATFORM_APPROVAL_REQUIRED')
     permit=authority.issue();store=WatchlistStore(permit)
     existing=store.state()['configs'];previous=store.read(existing[-1])if existing else None
+    link = permit.record['body'].get('continuation')
+    if link:
+        w.require(previous is not None, 'HISTORY_REQUIRED')
+    changing = previous is not None and previous['body']['policy_id'] != permit.record['record_id']
+    if changing:
+        w.require(link and previous['body']['policy_id'] == link['policy_id'], 'POLICY_MISMATCH')
     if configuration is not None:
         w.require(type(configuration)is dict and set(configuration)<={'subjects','thresholds','overrides','interval_days'},'CONFIGURATION_FIELDS')
-        desired=configuration_from_policy(permit,previous,**configuration)
-        keys=('subjects','thresholds','overrides','interval_days')
-        if previous is None or any(desired['body'][k]!=previous['body'][k]for k in keys):store.configure(desired)
-    elif previous is None:store.configure(configuration_from_policy(permit))
+    if previous is None or configuration is not None or changing:
+        desired = configuration_from_policy(permit, previous, **(configuration or {}))
+        keys = ('policy_id','subjects','thresholds','overrides','interval_days')
+        if previous is None or any(desired['body'][k] != previous['body'][k] for k in keys):
+            store.configure(desired)
     service=ScryfallWatchlistService(permit,ScryfallHTTPS(permit))
     delivery=GitHubIssueDelivery(permit,GitHubREST(permit))
     return WatchlistMonitor(store,service,delivery).run()
 
 
-def proposal_package(subject_text,*,now,platform):
+def proposal_package(subject_text,*,now,platform,expires_at=None):
     """Bot control job supplies independently read platform metadata automatically.
 
     This returns inert data only: submitting it, running this function or posting
     arbitrary issue text cannot issue a permit. Owner approval remains separate.
     """
     subjects=parse_subject_form(subject_text)
-    p=proposal(subjects,effective_at=w.stamp(now),expires_at=w.stamp(now+timedelta(days=30)),**platform)
+    p=proposal(subjects,effective_at=w.stamp(now),expires_at=expires_at or w.stamp(now+timedelta(days=30)),**platform)
     b=p['body'];summary=['# Proposed private market operation',
         'Review these exact proposal bytes before approving this bot-authored PR.',
         'Purpose: private Scryfall USD market observation; no trades or canonical admission.',
@@ -86,11 +93,24 @@ def pilot_proposal_package(subject_text,*,now,platform):
     """Generate exact pilot bytes/metadata automatically; never a grant."""
     from .watchlist_pilot import proposal as pilot_proposal
     fields=dict(platform);workflow_id=fields.pop('workflow_id')
-    package=proposal_package(subject_text,now=now,platform=fields)
+    continuation = fields.pop('continuation', None)
+    expiry = w.stamp(now + timedelta(days=30))
+    if continuation is not None:
+        expiry = continuation['previous']['expires_at']
+        fields['retention_until'] = continuation['previous']['retention_until']
+    package=proposal_package(subject_text,now=now,platform=fields,expires_at=expiry)
     p=pilot_proposal(parse_subject_form(subject_text),workflow_id=workflow_id,
-        effective_at=w.stamp(now),expires_at=w.stamp(now+timedelta(days=30)),**fields)
+        effective_at=w.stamp(now),expires_at=expiry,continuation=continuation,**fields)
     summary=package['summary'].replace('Approval grants the exact policy only. Close this PR or request changes to revoke.',
         'Owner approval is checked at every run admission. To stop an active pilot: disable the workflow and separately cancel the active run. Stop remains pending until that run ends. PR closure or a negative review blocks later admission. A successful stop check may be followed by its single already-checked action.')
+    if continuation:
+        threshold = p['body']['thresholds']
+        summary += ('\nSignificance USD ' + threshold['absolute_usd'] + ' ' + threshold['mode']
+                    + ' ' + threshold['percentage'] + '%'
+                    + '\nContinue approved history from PR #' + str(continuation['pr'])
+                    + ' at ' + continuation['head'] + '\nFrozen state ' + continuation['state_id']
+                    + '\nDaily schedule 07:17 UTC, best effort. Scheduled actor ID ' + continuation['scheduled_actor_id']
+                    + '\nOriginal expiry and retention cutoff preserved.\n')
     return dict(proposal=p,summary=summary,files=['proposals/'+p['record_id'][7:]+'.json','proposals/'+p['record_id'][7:]+'.md'])
 
 
@@ -127,7 +147,7 @@ def create_pilot_proposal(subject_text,*,source_root,control_root,settings,run_i
     from . import watchlist_authority as a
     import subprocess
     w.require(a._id(run_id)and a._id(run_attempt),'PROPOSAL_INVOCATION')
-    w.require(type(settings)is dict and set(settings)=={
+    w.require(type(settings)is dict and set(settings)-{'continuation'}=={
         'repository_id','issue','validation_run','quota','retention_days','recovery_destination'},'PROPOSAL_SETTINGS')
     w.require(all(a._id(settings[k])for k in('repository_id','issue','validation_run')),'PROPOSAL_SETTINGS')
     w.require(type(settings['retention_days'])is int and 30<=settings['retention_days']<=366,'POLICY_PERIOD')
@@ -166,6 +186,14 @@ def create_pilot_proposal(subject_text,*,source_root,control_root,settings,run_i
         validation_run=settings['validation_run'],workflow_commit=control,workflow_blob=blob,workflow_id=workflow['id'],
         quota=settings['quota'],retention_until=w.stamp(now+timedelta(days=settings['retention_days'])),
         recovery_destination=settings['recovery_destination'],thresholds=thresholds,interval_days=interval_days)
+    if 'continuation' in settings:
+        link = settings['continuation']
+        w.require(type(link) is dict and type(link.get('previous')) is dict
+                  and {'effective_at','expires_at','retention_until'} <= set(link['previous']), 'CONTINUATION_SHAPE')
+        old = link['previous']
+        w.require(w.time(old['retention_until']) == w.time(old['effective_at']) + timedelta(days=settings['retention_days']),
+                  'CONTINUATION_PERIOD')
+        fields['continuation'] = link
     package=pilot_proposal_package(subject_text,now=now,platform=fields)
     p=package['proposal'];a.quota_checked(p['body']['quota'],p['body']['subjects'])
     w.require(w.time(p['body']['quota']['captured_at'])<=now,'SOURCE_QUOTA_UNVERIFIED')

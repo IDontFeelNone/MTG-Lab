@@ -1,0 +1,252 @@
+{
+  "base": "c5a666dc16753d221a7bd66ac7eb589e9e4b1ff8",
+  "tree": "1f4af67f40c09b030bc2eecdf385fb5060a960ee",
+  "successor_implementation": "sha256:8c21d457e4a7b24723165f6d3aa30568a1ff7e20fe3782a69c7dd2d3eaee0e4a",
+  "replacements": {
+    "src/market/watchlist_authority.py": {
+      "old": {
+        "bytes": 16397,
+        "sha256": "1e754871619a36da3de422b538165327cb76f64a7a41c197a90c53099fd94d2a"
+      },
+      "new": {
+        "bytes": 16652,
+        "sha256": "9dd678e82fe3adc8d2165c7aa78feaeab0e19b6e3959c8bc7f01a622bde30de6"
+      },
+      "edits": [
+        [
+          7749,
+          8522,
+          ""
+        ],
+        [
+          14384,
+          14494,
+          "        interval,daily=quota_checked(b['quota'],b['subjects'])\n        w.require(w.time(b['quota']['captured_at'])<=reviewed,'SOURCE_QUOTA_UNVERIFIED')\n        fields=deepcopy(b);fields.update(minimum_interval_ms=interval,max_daily_attempts=daily,\n            proposal_id=r['record_id'],approval=dict(pr=self.policy_pr,review_id=int(review['id']),commit=head,\n                owner_id=OWNER_ID,submitted_at=review['submitted_at'],relationship='OWNER_ACCOUNT_APPROVED_EXACT_PROPOSAL_COMMIT_NOT_PHYSICAL_PRESENCE'),\n            scope='PRODUCTION_MARKET_ONLY_NO_CANONICAL_AUTHORITY')\n        return w.sealed(POLICY_VERSION,fields)\n"
+        ]
+      ],
+      "ancestors": [
+        {
+          "bytes": 16186,
+          "sha256": "00c6a031ae1def45f684fb405acfbefa0a369e2b179f115d2a25858ff2b86f76"
+        }
+      ]
+    },
+    "src/market/watchlist_operation.py": {
+      "old": {
+        "bytes": 17657,
+        "sha256": "f3f98c6160d964b1ddb43b2a8ee4d5f6b32805fda4cbe5d5f6dd8145f6eb7bf8"
+      },
+      "new": {
+        "bytes": 19473,
+        "sha256": "ea09208e8d9a2f766807bda2bb30172312da7a1e4bb8a88ff228fac563013a9d"
+      },
+      "edits": [
+        [
+          1921,
+          2262,
+          ""
+        ],
+        [
+          2443,
+          2807,
+          "        desired=configuration_from_policy(permit,previous,**configuration)\n        keys=('subjects','thresholds','overrides','interval_days')\n        if previous is None or any(desired['body'][k]!=previous['body'][k]for k in keys):store.configure(desired)\n    elif previous is None:store.configure(configuration_from_policy(permit))\n"
+        ],
+        [
+          2994,
+          3061,
+          "def proposal_package(subject_text,*,now,platform):\n"
+        ],
+        [
+          3363,
+          3482,
+          "    p=proposal(subjects,effective_at=w.stamp(now),expires_at=w.stamp(now+timedelta(days=30)),**platform)\n"
+        ],
+        [
+          5869,
+          6222,
+          "    package=proposal_package(subject_text,now=now,platform=fields)\n"
+        ],
+        [
+          6301,
+          6389,
+          "        effective_at=w.stamp(now),expires_at=w.stamp(now+timedelta(days=30)),**fields)\n"
+        ],
+        [
+          6835,
+          7440,
+          ""
+        ],
+        [
+          9470,
+          9544,
+          "    w.require(type(settings)is dict and set(settings)=={\n"
+        ],
+        [
+          12654,
+          13159,
+          ""
+        ]
+      ],
+      "ancestors": [
+        {
+          "bytes": 9046,
+          "sha256": "a130d9b68fc350f3329d17b2be09f833b6b8c22018210c3c164c97c86950ce35"
+        },
+        {
+          "bytes": 17535,
+          "sha256": "ac70f62e3fffde12495cc91a17b69d318e69bd3369e3ed26ffe5c62018989a47"
+        }
+      ]
+    },
+    "src/market/watchlist_pilot.py": {
+      "old": {
+        "bytes": 23129,
+        "sha256": "e862b5e297465330cc8176a146c24b06e1238866873ebc397b2e323b0476f749"
+      },
+      "new": {
+        "bytes": 28606,
+        "sha256": "3351130c8971c398b234e495363ce1a2f892f324ede1c5e25d985e69c55f51d5"
+      },
+      "edits": [
+        [
+          1720,
+          5694,
+          "def proposal(subjects,*,workflow_id,**fields):\n"
+        ],
+        [
+          6773,
+          6898,
+          ""
+        ],
+        [
+          7036,
+          7087,
+          ""
+        ],
+        [
+          8004,
+          8125,
+          "        w.require(r==proposal(old['subjects'],workflow_id=workflow,**fields),'PROPOSAL_SHAPE')\n"
+        ],
+        [
+          18592,
+          19611,
+          ""
+        ],
+        [
+          21585,
+          21777,
+          ""
+        ],
+        [
+          27517,
+          27653,
+          ""
+        ],
+        [
+          28563,
+          28606,
+          "    store.restore_production(b['market'])\n"
+        ]
+      ],
+      "ancestors": [
+        {
+          "bytes": 20820,
+          "sha256": "36b330e8d9f2694d60d264a65ea04104dd20ee693a8f179b0d3cfeb84d0f3a66"
+        },
+        {
+          "bytes": 23418,
+          "sha256": "57701d7394a43bd3d257062cc7c02bad542242da3e36b52053a76a8e95e9dd68"
+        }
+      ]
+    },
+    "src/market/watchlist_store.py": {
+      "old": {
+        "bytes": 12460,
+        "sha256": "2084fa63f1e6e962fd217d15b0e255b4177626da0042ea704b2870886d1d1d24"
+      },
+      "new": {
+        "bytes": 18775,
+        "sha256": "fc2c848525c49cca9876a1f272b22da5b14529bab55458146add8df896572f55"
+      },
+      "edits": [
+        [
+          2700,
+          7923,
+          "        return self._validate_state(value)\n"
+        ],
+        [
+          11052,
+          11112,
+          ""
+        ],
+        [
+          13273,
+          13503,
+          ""
+        ],
+        [
+          14560,
+          14655,
+          ""
+        ],
+        [
+          16095,
+          16276,
+          ""
+        ],
+        [
+          16642,
+          17312,
+          "            for record in b['records']:self.put(record)\n            self._validate_state(b['state'])\n"
+        ]
+      ],
+      "ancestors": [
+        {
+          "bytes": 8830,
+          "sha256": "87dcec08faa0b188958e32705d89ae0da0119c620dfd4686f3335dfcc5fd9270"
+        },
+        {
+          "bytes": 9127,
+          "sha256": "36a2a8829e8f43e4aa76dafbd2a138f8feb65b80982b030096059b00280d861e"
+        },
+        {
+          "bytes": 12419,
+          "sha256": "920038566e93701cfa19f2f95a0fb8d8f5116decc6d7e61beb8f5c7a85e732e7"
+        },
+        {
+          "bytes": 12438,
+          "sha256": "3faa6814f6523b941de228b4f6831f036bb03f192026fad8c1d6fcb019566465"
+        }
+      ]
+    },
+    "tests/test_release_evidence_preservation.py": {
+      "old": {
+        "bytes": 2768,
+        "sha256": "97234225b7b0ea88b853612478a5d71e320774f0eda3d2c7ffa541db9677d041"
+      },
+      "new": {
+        "bytes": 3308,
+        "sha256": "45cf455cf09f0f337174623f9330b5af57ca3760377c612796e0124b4bb12a4a"
+      },
+      "edits": [
+        [
+          496,
+          1114,
+          "        self.assertEqual(implementation_identity(),guard.checkout.ledger()['successor_implementation'])\n"
+        ],
+        [
+          1236,
+          1309,
+          "            raw=(guard.ROOT/name).read_bytes()\n"
+        ]
+      ],
+      "ancestors": [
+        {
+          "bytes": 2352,
+          "sha256": "d3cf2fac7b8a6db7905e0d1a7827fee961d89ffdb99ae7a777b642ec44f0208e"
+        }
+      ]
+    }
+  }
+}

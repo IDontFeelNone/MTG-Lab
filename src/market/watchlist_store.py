@@ -57,7 +57,92 @@ class WatchlistStore:
         self.guard();p=self.root/'state.json'
         if not p.exists():return dict(version=w.VERSION,configs=[],observations=[],previous={},material={},runs={},outbox={},attempts={},acquisition_restriction=None,last_request=None,last_run=None,last_success=None)
         value=w.verify(self._read(p,STATE_BYTES),'market-operational-head-v1')['body']
-        return self._validate_state(value)
+        return self._checked_history(value)
+
+    def _predecessor(self, state):
+        """The independently approved frozen head names all eligible historical records."""
+        link = self.permit.record['body']['continuation']
+        prior = state.get('predecessor', state)
+        w.require(type(prior) is dict and 'predecessor' not in prior
+                  and w.identity('market-operational-head-v1', prior) == link['state_id'],
+                  'HISTORY_SUBSTITUTION')
+        from .watchlist_pilot import _settled
+        _settled(prior)
+        return prior
+
+    def _checked_history(self, state):
+        policy = self.permit.record['body']
+        if 'continuation' not in policy:
+            return self._validate_state(state)
+        prior = self._predecessor(state)
+        old_id = policy['continuation']['policy_id']
+        current_id = self.permit.record['record_id']
+        self._validate_state(prior)
+        if 'predecessor' in state:
+            self._validate_state({k:v for k,v in state.items() if k != 'predecessor'})
+            for key in ('configs','observations'):
+                w.require(state[key][:len(prior[key])] == prior[key], 'HISTORY_SUBSTITUTION')
+            for key in ('runs','outbox'):
+                w.require(all(state[key].get(k) == v for k,v in prior[key].items()), 'HISTORY_SUBSTITUTION')
+            w.require(all(state['attempts'].get(k,0) >= v for k,v in prior['attempts'].items())
+                      and state['last_run'] >= prior['last_run'], 'HISTORY_SUBSTITUTION')
+            w.require(len(state['configs']) == len(prior['configs']) + 1, 'CONFIG_PARENT')
+            active = self.read(state['configs'][-1])
+            require_permit(self.permit, config=active)
+            w.require(active['body']['parent'] == prior['configs'][-1], 'CONFIG_PARENT')
+        for rid in prior['configs']:
+            config = w.check_config(self.read(rid))['body']
+            w.require(config['policy_id'] == old_id, 'HISTORY_POLICY')
+        latest = self.read(prior['configs'][-1])['body']
+        w.require(all(latest[k] == policy[k] for k in ('subjects','thresholds','interval_days','overrides')),
+                  'CONTINUATION_TERMS')
+        observations = {}
+        for i,rid in enumerate(state['observations']):
+            observation = w.check_observation(self.read(rid))['body']
+            observations[rid] = observation
+            expected = old_id if i < len(prior['observations']) else current_id
+            w.require(observation['policy_id'] == expected and observation['subject']['subject_id'] in policy['subject_ids'],
+                      'HISTORY_POLICY')
+        completed = []
+        previous = {}
+        charged = 0
+        referenced = set()
+        for rid,run in state['runs'].items():
+            expected = old_id if rid in prior['runs'] else current_id
+            w.require(run['config'] in (prior['configs'] if rid in prior['runs'] else state['configs'][-1:])
+                      and bool(run['receipts']) == run['complete'], 'HISTORY_POLICY')
+            for sid,oid in run['observations'].items():
+                w.require(oid in observations and observations[oid]['policy_id'] == expected
+                          and observations[oid]['subject']['subject_id'] == sid, 'HISTORY_SUBSTITUTION')
+                referenced.add(oid)
+            charged += sum(run['attempts'].values())
+            for receipt_id in run['receipts']:
+                receipt = w.verify(self.read(receipt_id),'watchlist-run-receipt-v1')['body']
+                w.require(receipt['run_id'] == rid and receipt['policy_id'] == expected
+                          and receipt['config_id'] == run['config']
+                          and receipt['digest_id'] in state['outbox'], 'HISTORY_POLICY')
+                completed.append((receipt['collected_at'], receipt['digest_id'], rid))
+        w.require(len(referenced) == len(observations) == len(state['observations']), 'HISTORY_SUBSTITUTION')
+        w.require(charged == sum(state['attempts'].values()), 'HISTORY_ACCOUNTING')
+        w.require(set(state['outbox']) == {did for _,did,_ in completed}
+                  and state['last_run'] == max(completed)[0], 'HISTORY_SUBSTITUTION')
+        for _,did,rid in sorted(completed):
+            digest = w.verify(self.read(did),'watchlist-digest-v1')['body']
+            expected = old_id if did in prior['outbox'] else current_id
+            run = state['runs'][rid]
+            w.require(digest['policy_id'] == expected and digest['run_id'] == rid
+                      and digest['config_id'] == run['config']
+                      and digest['observations'] == sorted(run['observations'].values()), 'HISTORY_POLICY')
+            for oid in digest['observations']:
+                obs = observations[oid]
+                if obs['state'] == 'PRICED':
+                    previous[obs['subject']['subject_id']] = oid
+            entry = state['outbox'][did]
+            if entry['status'] == 'DELIVERED':
+                receipt = self.read(entry['receipt'])['body']
+                w.require(receipt['recipient'] == policy['recipient'], 'DELIVERY_DESTINATION')
+        w.require(previous == state['previous'], 'HISTORY_SUBSTITUTION')
+        return state
 
     def _validate_state(self,value):
         """Validate retained references before a recovery head can be published."""
@@ -103,6 +188,9 @@ class WatchlistStore:
             b=w.check_observation(r)['body'];policy=require_permit(self.permit)
             w.require(b['policy_id']==self.permit.record['record_id'] and b['subject']['subject_id'] in policy['subject_ids'],'OUT_OF_POLICY')
         if r['kind']=='watchlist-configuration-v1':require_permit(self.permit,config=w.check_config(r))
+        return self._install(r)
+
+    def _install(self, r):
         path=self.root/'records'/(r['record_id'][7:]+'.json');raw=w.documents.owned(r,limit=131072)
         w.require(not path.is_symlink(),'STORE_PATH')
         if path.exists():w.require(path.read_bytes()==raw,'IMMUTABLE_CONFLICT');return r['record_id']
@@ -141,6 +229,9 @@ class WatchlistStore:
             w.require(w.time(r['body']['created_at'])<=self.permit.boundary.clock.now,'FUTURE_CONFIGURATION')
             w.require(r['body']['parent']==(state['configs'][-1] if state['configs'] else None),'CONFIG_PARENT')
             w.require(not state['configs'] or w.time(r['body']['created_at'])>=w.time(self.read(state['configs'][-1])['body']['created_at']),'TIMESTAMP_ORDER')
+            if 'continuation' in self.permit.record['body']:
+                w.require(state['configs'] and 'predecessor' not in state, 'HISTORY_REQUIRED')
+                state['predecessor'] = deepcopy(self._predecessor(state))
             self.put(r);state['configs'].append(r['record_id']);self.commit(state)
         return r['record_id']
 
@@ -162,6 +253,7 @@ class WatchlistStore:
             return deepcopy(value)
 
     def restore(self,archive):
+        w.require('continuation' not in self.permit.record['body'], 'PILOT_RECOVERY_REQUIRED')
         self.guard();r=w.verify(archive,'watchlist-synthetic-recovery-v1');b=r['body']
         w.require(b['policy_id']==self.permit.record['record_id'],'RECOVERY_POLICY')
         w.require(b['implementation']==implementation_identity(),'RECOVERY_IMPLEMENTATION')
@@ -187,13 +279,28 @@ class WatchlistStore:
             return production_recovery(body)
 
     def restore_production(self,archive):
+        w.require('continuation' not in self.permit.record['body'], 'PILOT_RECOVERY_REQUIRED')
+        self._restore_production(archive)
+
+    def _restore_production(self,archive):
         self.guard();r=check_production_recovery(archive);b=r['body']
         w.require(b['policy_id']==self.permit.record['record_id'],'RECOVERY_POLICY')
         w.require(b['implementation']==implementation_identity(),'RECOVERY_IMPLEMENTATION')
         with self.locked():
             w.require(not(self.root/'state.json').exists(),'RESTORE_REQUIRES_EMPTY_STORE')
-            for record in b['records']:self.put(record)
-            self._validate_state(b['state'])
+            historical = set()
+            if 'continuation' in self.permit.record['body']:
+                w.require('predecessor' in b['state'], 'HISTORY_REQUIRED')
+                prior = self._predecessor(b['state'])
+                historical.update(prior['configs'])
+                historical.update(prior['observations'])
+            for record in b['records']:
+                if record['record_id'] in historical:
+                    # Exact frozen IDs only. Normal writes still require current policy.
+                    self._install(w.verify(record))
+                else:
+                    self.put(record)
+            self._checked_history(b['state'])
             self.commit(b['state']);self.state()
 
 

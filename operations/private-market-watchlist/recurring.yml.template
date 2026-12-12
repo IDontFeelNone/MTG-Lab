@@ -1,0 +1,5 @@
+# Inactive trigger fragment. Apply to the trusted monitor while disabled.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 7 * * *'

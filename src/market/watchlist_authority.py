@@ -133,6 +133,19 @@ class ProductionBoundary:
             w.require(0<=(utcnow()-w.time(self.pilot_started)).total_seconds()<600,'RUN_BUDGET')
 
 
+def policy_body(r, policy_pr, head, review):
+    """Deterministic identity fields only. Issuance requires current verified admission."""
+    b = r['body']
+    reviewed = w.time(review['submitted_at'])
+    interval,daily=quota_checked(b['quota'],b['subjects'])
+    w.require(w.time(b['quota']['captured_at'])<=reviewed,'SOURCE_QUOTA_UNVERIFIED')
+    fields=deepcopy(b);fields.update(minimum_interval_ms=interval,max_daily_attempts=daily,
+        proposal_id=r['record_id'],approval=dict(pr=policy_pr,review_id=int(review['id']),commit=head,
+            owner_id=OWNER_ID,submitted_at=review['submitted_at'],relationship='OWNER_ACCOUNT_APPROVED_EXACT_PROPOSAL_COMMIT_NOT_PHYSICAL_PRESENCE'),
+        scope='PRODUCTION_MARKET_ONLY_NO_CANONICAL_AUTHORITY')
+    return fields
+
+
 class GitHubMarketAuthority:
     """Fixed platform verifier; no caller-selected issuer, keys or API callbacks."""
     def __init__(self,token,*,source_root,record_root,policy_pr):
@@ -205,13 +218,8 @@ class GitHubMarketAuthority:
         commit=self.get('/git/commits/'+head)
         w.require([x.get('sha')for x in commit.get('parents',[])]==[b['workflow_commit']],'PROPOSAL_COMMIT')
         self.verify_release(b)
-        interval,daily=quota_checked(b['quota'],b['subjects'])
-        w.require(w.time(b['quota']['captured_at'])<=reviewed,'SOURCE_QUOTA_UNVERIFIED')
-        fields=deepcopy(b);fields.update(minimum_interval_ms=interval,max_daily_attempts=daily,
-            proposal_id=r['record_id'],approval=dict(pr=self.policy_pr,review_id=int(review['id']),commit=head,
-                owner_id=OWNER_ID,submitted_at=review['submitted_at'],relationship='OWNER_ACCOUNT_APPROVED_EXACT_PROPOSAL_COMMIT_NOT_PHYSICAL_PRESENCE'),
-            scope='PRODUCTION_MARKET_ONLY_NO_CANONICAL_AUTHORITY')
-        return w.sealed(POLICY_VERSION,fields)
+        fields = policy_body(r, self.policy_pr, head, review)
+        return w.sealed(POLICY_VERSION, fields)
     def verify_release(self,b):
         from .watchlist_store import implementation_identity,implementation_files
         root=self.source_root
