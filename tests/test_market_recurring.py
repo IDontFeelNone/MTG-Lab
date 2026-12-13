@@ -18,6 +18,7 @@ from market.watchlist_store import WatchlistStore, implementation_identity, prod
 from market_production_fixture import git
 from test_market_watchlist import response
 from test_market_watchlist_revision import ProposalFixture
+from test_market_recurring_workflow import compose, invocation, job_condition
 
 THRESHOLDS = dict(absolute_usd='5', percentage='5', mode='OR')
 TEMPLATES = Path(__file__).resolve().parents[1] / 'operations/private-market-watchlist'
@@ -93,9 +94,8 @@ class Recurring(ProposalFixture):
         self.review['state'] = 'COMMENTED'
         self.event = 'schedule'
         monitor = self.control / a.WORKFLOW
-        base = (TEMPLATES/'workflow.yml.template').read_text()
-        trigger = (TEMPLATES/'recurring.yml.template').read_text()
-        monitor.write_text(base.replace('on:\n  workflow_dispatch:\n', trigger))
+        monitor.write_text(compose(a.REPOSITORY, self.settings['repository_id'], a.OWNER_ID,
+                                   self.actor, self.release))
         git(self.control,'add','.')
         git(self.control,'-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','Trusted successor')
         self.workflow = git(self.control,'rev-parse','HEAD')
@@ -181,7 +181,16 @@ class RecurringTests(unittest.TestCase):
                 self.assertEqual(digest['policy_id'],new['policy_id'])
                 self.assertEqual(digest['implementation_id'],implementation_identity())
                 return {x['subject_id']:x for x in digest['comparisons']}
-            second = comparisons(f.observe())
+            # The exact workflow blob approved by the fixture must admit both
+            # invocations before either is handed to the signed Python verifier.
+            workflow = git(f.control,'show',f.workflow+':'+a.WORKFLOW)
+            def admitted():
+                claims = f.claims()
+                ctx = invocation(claims['repository'],claims['repository_id'],claims['repository_owner_id'],
+                                 claims['actor_id'],claims['event_name'])
+                self.assertTrue(job_condition(workflow,ctx))
+                return f.observe()
+            second = comparisons(admitted())
             ids = [s['subject_id'] for s in f.subjects]
             # Hand-calculated from the original prices, including the two OR arms.
             for i,delta,pct,significant in [(0,'0','0.000000',False),(1,'2','5.000000',True),
@@ -195,7 +204,7 @@ class RecurringTests(unittest.TestCase):
             self.assertEqual(second[ids[4]]['material']['state'],'UNAVAILABLE')
             f.new_run(0)
             f.event='workflow_dispatch'
-            self.assertEqual(f.observe()['status'],'REUSED_COMPLETE_RUN')
+            self.assertEqual(admitted()['status'],'REUSED_COMPLETE_RUN')
             self.assertEqual((sum(f.provider_attempts.values()),f.posts),(44,2))
             f.event='schedule'
             f.new_run(2)

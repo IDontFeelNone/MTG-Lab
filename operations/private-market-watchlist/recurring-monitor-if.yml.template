@@ -1,0 +1,15 @@
+    if: >-
+      github.repository == 'REPLACE_WITH_OWNER_AND_REPOSITORY' &&
+      github.repository_id == 'REPLACE_WITH_REPOSITORY_ID' &&
+      github.repository_owner_id == 'REPLACE_WITH_OWNER_ID' &&
+      github.ref == 'refs/heads/main' &&
+      github.workflow_ref == 'REPLACE_WITH_OWNER_AND_REPOSITORY/.github/workflows/private-market-watchlist.yml@refs/heads/main' &&
+      github.triggering_actor == github.actor &&
+      (
+        (github.event_name == 'workflow_dispatch' &&
+         github.actor == github.repository_owner &&
+         github.actor_id == 'REPLACE_WITH_OWNER_ID') ||
+        (github.event_name == 'schedule' &&
+         github.event.schedule == '17 7 * * *' &&
+         github.actor_id == 'REPLACE_WITH_SCHEDULED_ACTOR_ID')
+      )
