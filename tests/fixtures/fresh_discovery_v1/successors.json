@@ -152,6 +152,29 @@
           "sha256": "d1c4ed65116c66d419da943a35761903fb8a794970e0496cabd90ad572715211"
         }
       ]
+    },
+    "tests/test_candidate_mana_preservation.py": {
+      "old": {
+        "bytes": 3792,
+        "sha256": "d5e119cf5f66b42fef6f7a239c3382ccb4a37a46ad492bd5759a8b1c7d077acc"
+      },
+      "new": {
+        "bytes": 3816,
+        "sha256": "2e1655b346d1abc8e7a6204a246e9cf0cc1e92fed16d3d9d1be80e9d5af4d7ce"
+      },
+      "edits": [
+        [
+          2196,
+          2306,
+          "            self.assertEqual(guard.pin((guard.ROOT/name).read_bytes()),expected,name)\n"
+        ]
+      ],
+      "ancestors": [
+        {
+          "bytes": 3686,
+          "sha256": "af3ad4d1ff3317fbc42cb6a597ce68d430232ad8c071ccd0d13bb08a46c6c599"
+        }
+      ]
     }
   }
 }

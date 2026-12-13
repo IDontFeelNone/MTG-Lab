@@ -5,10 +5,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT/'tests/fixtures/fresh_discovery_v1/successors.json'
-SHA256 = '81f3ef1d4fddf2d7ec0e2919cd3ccc7cdc7a6be4c91fc7f4abe42e2e075457e8'
+SHA256 = 'df5ac0cdc487d1ca377d9415d2a942e99b6352f94f1b162a847a2e3b912ac585'
 FIXTURES = frozenset({'tests/market_production_fixture.py', 'tests/market_checkout_transport.py'})
 NAMES = FIXTURES | {'.github/workflows/python-validation.yml',
-                    'tests/query_attachment_performance_preservation.py'}
+                    'tests/query_attachment_performance_preservation.py',
+                    'tests/test_candidate_mana_preservation.py'}
 
 
 def pin(raw):
