@@ -79,7 +79,7 @@ def reviewed_native(*,replay=False):
         r=Path(temporary)
         for area in ('src','tests'):
             shutil.copytree(ROOT/area,r/area,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
-        for name in checkout.NAMES | checkout.recurring.NAMES:
+        for name in checkout.NAMES | checkout.recurring.NAMES | checkout.recurring.efficiency.FIXTURES:
             (r/name).write_bytes(checkout.preceding(name,(ROOT/name).read_bytes()))
         for name in ledger()['replacements']:
             if name.startswith(('src/','tests/')):

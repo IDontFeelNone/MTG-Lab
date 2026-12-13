@@ -51,7 +51,7 @@ def native():
         root = Path(folder)
         for area in ('src', 'tests'):
             shutil.copytree(ROOT / area, root / area, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-        for name in NAMES | recurring.NAMES:
+        for name in NAMES | recurring.NAMES | recurring.efficiency.FIXTURES:
             (root / name).write_bytes(preceding(name, (ROOT / name).read_bytes()))
         env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(root / 'src'), str(root / 'tests')]))
         script = 'from market.watchlist_store import implementation_identity; print(implementation_identity())'

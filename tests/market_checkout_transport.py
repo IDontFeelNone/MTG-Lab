@@ -64,7 +64,7 @@ class GitLoopback:
                     Backend(connection, self.client_address, self.server)
 
         self.server = ThreadingHTTPServer(('127.0.0.1', 0), Tunnel)
-        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread = threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True)
         self.thread.start()
 
     def close(self):
