@@ -1,0 +1,5 @@
+# Inactive pair. Replace on here AND jobs.monitor.if from recurring-monitor-if.yml.template.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 7 * * *'

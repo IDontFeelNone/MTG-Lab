@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import recurring_preservation as recurring
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / 'tests/fixtures/record_checkout_v1/successors.json'
@@ -27,6 +28,7 @@ def ledger():
 
 
 def preceding(name, raw):
+    raw = recurring.preceding(name, raw)
     if name not in NAMES:
         return raw
     if type(raw) is not bytes:
@@ -49,7 +51,7 @@ def native():
         root = Path(folder)
         for area in ('src', 'tests'):
             shutil.copytree(ROOT / area, root / area, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-        for name in NAMES:
+        for name in NAMES | recurring.NAMES:
             (root / name).write_bytes(preceding(name, (ROOT / name).read_bytes()))
         env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(root / 'src'), str(root / 'tests')]))
         script = 'from market.watchlist_store import implementation_identity; print(implementation_identity())'

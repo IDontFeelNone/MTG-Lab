@@ -41,7 +41,68 @@ def accounting(record):
     return r
 
 
-def proposal(subjects,*,workflow_id,**fields):
+_PRIOR_FIELDS = ('effective_at', 'expires_at', 'retention_until', 'release_commit',
+                 'release_tree', 'validation_run', 'workflow_commit', 'workflow_blob')
+
+
+def continuation_settings(prior, pr, review, state, budget, scheduled_actor_id):
+    """Build inert proposal settings from the reviewed, reconciled private checkpoint."""
+    old = check_proposal(prior)
+    w.require('continuation' not in old['body'], 'CONTINUATION_CHAIN')
+    w.require(type(review) is dict and review.get('state') == 'APPROVED'
+              and type(review.get('user')) is dict and review['user'].get('type') == 'User'
+              and str(review['user'].get('id')) == a.OWNER_ID, 'OWNER_APPROVAL_REQUIRED')
+    prior_body = a.policy_body(old, pr, review['commit_id'], review)
+    snapshot = w.verify(state, 'market-operational-head-v1')
+    _settled(snapshot['body'])
+    ledger = accounting(budget)['body']
+    w.require(ledger['repository_id'] == prior_body['storage']['repository_id'], 'CONTINUATION_ACCOUNTING')
+    return dict(previous={key: old['body'][key] for key in _PRIOR_FIELDS},
+                pr=pr, head=review['commit_id'], review_id=review['id'], submitted_at=review['submitted_at'],
+                policy_id=w.sealed(POLICY_KIND, prior_body)['record_id'], state_id=snapshot['record_id'],
+                blocks=len(ledger['blocks']), budget_id=budget['record_id'], stopped=ledger['stopped'],
+                scheduled_actor_id=str(scheduled_actor_id))
+
+
+def _settled(state):
+    w.require(state['configs'] and state['observations'] and state['runs']
+              and all(run['complete'] and run['receipts'] for run in state['runs'].values())
+              and state['outbox'] and all(entry['status'] == 'DELIVERED' for entry in state['outbox'].values()),
+              'HISTORY_UNSETTLED')
+
+
+def _check_continuation(link, current):
+    # Reconstruct the predecessor from the new terms and only the fields allowed
+    # to differ. Its historical identity must match the actual records on disk.
+    required = {'previous','pr','head','review_id','submitted_at','policy_id','state_id',
+                'blocks','budget_id','stopped','scheduled_actor_id'}
+    w.require(type(link) is dict and set(link) == required and type(link['previous']) is dict
+              and set(link['previous']) == set(_PRIOR_FIELDS), 'CONTINUATION_SHAPE')
+    w.require(all(type(link[k]) is int and link[k] > 0 for k in ('pr','review_id','blocks'))
+              and link['blocks'] <= 2048 and a._sha(link['head'])
+              and type(link['scheduled_actor_id']) is str and a._id(link['scheduled_actor_id'])
+              and type(link['stopped']) is list and all(type(x) is str for x in link['stopped'])
+              and all(type(link[k]) is str and re.fullmatch('sha256:[0-9a-f]{64}',link[k])
+                      for k in ('policy_id','state_id','budget_id')), 'CONTINUATION_SHAPE')
+    w.require(current['interval_days'] == 1, 'CONTINUATION_TERMS')
+    previous = link['previous']
+    w.require(all(current[key] == previous[key] for key in ('expires_at','retention_until'))
+              and w.time(previous['effective_at']) <= w.time(link['submitted_at'])
+              <= w.time(current['effective_at']), 'CONTINUATION_PERIOD')
+    prior = check_proposal(w.sealed(PROPOSAL_KIND, dict(current, **previous)))
+    review = dict(id=link['review_id'], submitted_at=link['submitted_at'])
+    body = a.policy_body(prior, link['pr'], link['head'], review)
+    w.require(w.sealed(POLICY_KIND, body)['record_id'] == link['policy_id'], 'CONTINUATION_TERMS')
+
+
+def check_accounting_prefix(link, ledger):
+    prefix = dict(repository_id=ledger['repository_id'], blocks=ledger['blocks'][:link['blocks']],
+                  stopped=link['stopped'])
+    w.require(w.sealed(CONTROL_KIND, prefix)['record_id'] == link['budget_id']
+              and set(link['stopped']) <= set(ledger['stopped']), 'CONTINUATION_ACCOUNTING')
+
+
+def proposal(subjects,*,workflow_id,continuation=None,**fields):
     base=a.proposal(subjects,**fields)['body']
     w.require(a._id(workflow_id),'WORKFLOW_ID')
     base.update(workflow_id=int(workflow_id),revocation='FRESH_WORKFLOW_STOP_BEFORE_EACH_EFFECT',
@@ -55,12 +116,16 @@ def proposal(subjects,*,workflow_id,**fields):
             bootstrap_scope='ONE_READ_ONLY_FIXED_REPOSITORY_GET_PER_AUTHENTICATED_WORKFLOW_ATTEMPT_NO_RETRY',
             bootstrap_accounting='SUCCESS_CHARGED_IN_FIRST_VERIFIED_BLOCK_ABANDONED_CALL_MAY_BE_UNJOURNALED',
             ceiling_scope='925_LEDGER_MANAGED_CALLS_NOT_A_HARD_AGGREGATE_BOUND_INCLUDING_ABANDONED_BOOTSTRAPS'))
+    if continuation is not None:
+        _check_continuation(continuation, base)
+        base['continuation'] = continuation
     return w.sealed(PROPOSAL_KIND,base)
 
 
 def check_proposal(record):
     r=w.verify(record,PROPOSAL_KIND);b=deepcopy(r['body'])
     try:
+        continuation = b.pop('continuation', None)
         workflow=b.pop('workflow_id');b.pop('pilot_amendment');b.pop('github_budget');b.pop('configuration_scope')
         b['revocation']='CLOSED_PR_NEGATIVE_OWNER_REVIEW_OR_SUSPEND_LABEL'
         old=a.check_proposal(w.sealed('market-operating-proposal-v1',b))['body']
@@ -70,7 +135,7 @@ def check_proposal(record):
             quota=old['quota'],effective_at=old['effective_at'],expires_at=old['expires_at'],
             retention_until=old['retention_until'],recovery_destination=old['recovery']['destination'],
             thresholds=old['thresholds'],overrides=old['overrides'],interval_days=old['interval_days'])
-        w.require(r==proposal(old['subjects'],workflow_id=workflow,**fields),'PROPOSAL_SHAPE')
+        w.require(r==proposal(old['subjects'],workflow_id=workflow,continuation=continuation,**fields),'PROPOSAL_SHAPE')
     except (KeyError,TypeError,ValueError):raise w.WatchlistError('PROPOSAL_SHAPE')from None
     return r
 
@@ -236,6 +301,20 @@ class PilotAuthority(a.GitHubMarketAuthority):
             w.require(self.get(path)==self.admission_reads[path],'INCONSISTENT_ADMISSION_EVIDENCE')
         b=record['body'];workflow=self.get('/actions/workflows/'+str(b['workflow_id']))
         self.workflow_check(workflow,b)
+        link = b.get('continuation')
+        if link:
+            w.require(w.time(b['approval']['submitted_at']) >= w.time(b['effective_at'])
+                      and self.policy_pr != link['pr'] and b['approval']['commit'] != link['head']
+                      and b['approval']['review_id'] != link['review_id'], 'FRESH_APPROVAL_REQUIRED')
+            check_accounting_prefix(link, self.ledger._read())
+        claims = self.admission_claims
+        if claims['event_name'] == 'schedule':
+            run = self.admission_reads['/actions/runs/' + str(claims['run_id'])]
+            actor = run.get('actor') or {}
+            w.require(link and type(actor) is dict and str(claims['actor_id']) == link['scheduled_actor_id']
+                      and actor.get('type') == 'User' and str(actor.get('id')) == link['scheduled_actor_id']
+                      and run.get('head_branch') == 'main' and run.get('path') == a.WORKFLOW
+                      and run.get('workflow_id') == b['workflow_id'], 'SCHEDULE_IDENTITY')
         result=w.sealed(POLICY_KIND,b)
         w.require(not self.ledger.stopped(result['record_id']),'POLICY_REVOKED')
         self.admitted=deepcopy(result);self.stopped=False;self.sequence=0
@@ -263,6 +342,9 @@ class PilotAuthority(a.GitHubMarketAuthority):
         if config is not None:
             b=w.check_config(config)['body']
             w.require(b['policy_id']==permit.record['record_id']and b['source_review_id']==p['source_review_id'],'POLICY_MISMATCH')
+            if 'continuation' in p:
+                w.require(all(b[k] == p[k] for k in ('subjects','interval_days','thresholds','overrides')),
+                          'CONTINUATION_TERMS')
             w.require({s['subject_id']for s in b['subjects']}<=set(p['subject_ids'])
                 and b['interval_days']>=p['interval_days'],'OUT_OF_POLICY')
         return deepcopy(p)
@@ -349,6 +431,8 @@ def restore_recovery(store,value,*,expected_id):
     ledger=store.permit.authority.ledger;old=accounting(b['accounting'])['body'];current=ledger._read()
     w.require(old['repository_id']==current['repository_id'],'RECOVERY_DESTINATION')
     w.require(b['market']['body']['policy_id']==store.permit.record['record_id'],'RECOVERY_POLICY')
+    if 'continuation' in store.permit.record['body']:
+        check_accounting_prefix(store.permit.record['body']['continuation'], old)
     merged=deepcopy(current)
     # Preserve multiplicity: equal-looking reserved blocks are still separate
     # charges. A recovery package must not collapse them into a set.
@@ -363,4 +447,4 @@ def restore_recovery(store,value,*,expected_id):
     # First retain conservative quota/revocation evidence, never roll it back.
     # A later invalid market head can leave only harmless conservative charges.
     ledger._publish(merged);ledger.remaining=0
-    store.restore_production(b['market'])
+    store._restore_production(b['market'])
