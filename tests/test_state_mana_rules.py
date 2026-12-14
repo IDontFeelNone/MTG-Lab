@@ -9,7 +9,9 @@ from card_rules_pilot import contract
 
 
 ROOT = Path(__file__).resolve().parents[1]
-REVIEW = ROOT / 'reference-reviews'
+# The expanded writer runs copied tests with the installed Python source.
+# Exercise the consumer at its installed root and replay at the catalog root.
+REVIEW = Path(timing.__file__).resolve().parents[2] / 'reference-reviews'
 DEFINITION = 'sha256:' + '7' * 64
 FEATURES = frozenset({'quantity', 'objects', 'controller', 'symbols', 'choice', 'color'})
 
@@ -48,7 +50,9 @@ class ConditionalTiming(unittest.TestCase):
         self.assertEqual(data['authority']['devotion'], 'NOT_ESTABLISHED')
         self.assertEqual(data['authority']['actual_output'], 'UNKNOWN')
         self.assertEqual(data['authority']['execution_authority'], 'BLOCKED')
-        consumer = timing.load_rules_reasoner(review_root=REVIEW, expected_context_id=data['context_id'])
+        self.assertEqual(data['context_id'], timing.CONTEXT_ID)
+        consumer = timing.load_rules_reasoner(review_root=ROOT / 'reference-reviews',
+                                              expected_context_id=data['context_id'])
         self.assertEqual(consumer.validate_report(native).to_dict(), native)
         native['authority']['legal_activation'] = 'APPROVED'
         forged = contract.seal(timing.VERSION, native, 'report_id')
