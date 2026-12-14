@@ -12,7 +12,7 @@ from private_factual_candidate_fixture import ROOT, SnapshotFixture, request, ca
 COUNT = '{2}, {T}: Add {B} for each Swamp you control.'
 CHOOSE = ('{T}: Choose a color. Add one mana of that color for each '
           'symbol of that color in mana costs of permanents you control.')
-CONTROL = [{'field':'zone', 'is':'battlefield'}, {'field':'controller', 'is':'you'}]
+CONTROL = [{'field':'controller', 'is':'you'}, {'field':'zone', 'is':'battlefield'}]
 
 
 class WrittenTests(unittest.TestCase):
@@ -22,7 +22,7 @@ class WrittenTests(unittest.TestCase):
             with self.subTest(noun=noun):
                 reading = recognize_field('{T}: Add {G} for each ' + noun + ' you control.')
                 self.assertEqual(reading['definition'], dict(version='state-mana-v1', cost='{T}',
-                    choices=[], output='G', quantity=dict(op='objects', where=CONTROL+[{'field':field,'is':expected}])))
+                    choices=[], output='G', quantity=dict(op='objects', where=[CONTROL[0], {'field':field,'is':expected}, CONTROL[1]])))
                 self.assertEqual(reading['source']['kind'], 'UNVERIFIED_SYNTHETIC_TEXT')
         choice = recognize_field(CHOOSE)['definition']
         self.assertEqual(choice, dict(version='state-mana-v1', cost='{T}', output='chosen',
@@ -31,9 +31,9 @@ class WrittenTests(unittest.TestCase):
         reading = recognize_field(text)
         self.assertEqual(reading['definition'], dict(version='state-mana-v1', cost='{99}, {T}',
             choices=[], output='C', quantity=dict(op='product', terms=[dict(op='constant',value=2),
-                dict(op='symbols', symbol='W', where=[{'field':'zone','is':'exile'},
-                     {'field':'owner','is':'you'}, {'field':'types','is':'Artifact'},
-                     {'field':'types','is':'Creature'}])])))
+                dict(op='symbols', symbol='W', where=[{'field':'owner','is':'you'},
+                     {'field':'types','is':'Artifact'}, {'field':'types','is':'Creature'},
+                     {'field':'zone','is':'exile'}])])))
         for key, literal in [('generic_digits','99'), ('cost','{99}, {T}'), ('fixed','{C}{C}'),
                              ('symbol','{W} symbol'), ('relation','you own in exile')]:
             span = reading['spans'][key]
@@ -114,7 +114,8 @@ class NativeFixtureTests(unittest.TestCase):
         self.assertEqual(report['evaluation']['alternatives'][0]['output'], 'B')
         self.assertEqual(reports.replay(operation, report, expected_id=pin, **native), report)
         reading = report['reading']
-        self.assertEqual(reading['definition']['quantity']['where'][-1], {'field':'subtypes','is':'Swamp'})
+        self.assertEqual(reading['definition']['quantity']['where'],
+                         [CONTROL[0], {'field':'subtypes','is':'Swamp'}, CONTROL[1]])
         proof = reading['source']['inspection']
         self.assertEqual(proof['admission_scope'], 'isolated-test')
         self.assertEqual(proof['mapping']['provider_card_id'], card_key(1))

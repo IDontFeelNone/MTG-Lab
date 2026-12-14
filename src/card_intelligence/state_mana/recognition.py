@@ -13,7 +13,7 @@ from .. import candidate_mana_costs as costs
 from .. import candidate_mana_families as families
 from .. import candidate_snapshot_v3 as snapshot
 from ..candidate_evidence_v2 import CandidateEvidenceError, identity, require
-from .model import Invalid, own
+from .model import Invalid, normalize_definition, own
 
 POLICY = 'pending-state-mana-reading-v1'
 _TYPES = ('artifact', 'battle', 'creature', 'enchantment', 'land', 'planeswalker')
@@ -194,6 +194,7 @@ def _selection(text, proof, implementation, index, scope, *, whole=False):
     if definition is None:
         diagnostics.append('MULTIPLE_OUTPUT_COLORS_REQUIRE_VECTOR')
     else:
+        normalize_definition(definition)
         result['definition'] = definition
         result['derivation'] = dict(operation='PENDING_WRITTEN_COMPONENTS', policy=policy,
             condition='HYPOTHETICAL_READING_ONLY', span_refs=sorted(spans))

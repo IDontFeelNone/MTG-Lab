@@ -1,4 +1,5 @@
 """Pure bounded selection, occurrence counting and gross-output arithmetic."""
+import math
 import re
 from . import model as m
 
@@ -32,7 +33,9 @@ def _select(obj, where, choice):
         target = predicate[test]
         candidates = target if type(target) is list else [target]
         values = actual if field in m.SETS else [actual]
-        hit = any(_resolve(item, choice) in values for item in candidates)
+        if field in ('colors', 'color_identity'):
+            candidates = [_resolve(item, choice) for item in candidates]
+        hit = any(item in values for item in candidates)
         if hit == (test in ('not', 'not_in')):
             failed.append(index)
     # A witnessed false conjunct excludes even if other fields are missing.
@@ -111,10 +114,9 @@ class _Evaluation:
         if None in values:
             value = None
         elif op == 'product':
-            value = 1
-            for factor in values:
-                value *= factor
-                m.require(value <= m.MAX_QUANTITY, 'QUANTITY_LIMIT')
+            # At most five bounded integers. Check the exact node result so
+            # reordering factors (including zero) cannot change acceptance.
+            value = math.prod(values)
         elif op == 'sum':
             value = sum(values)
         elif op == 'minimum':
