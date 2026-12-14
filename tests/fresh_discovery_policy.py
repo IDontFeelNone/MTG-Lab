@@ -1,0 +1,464 @@
+"""Bounded outer unittest discovery. Every case runs freshly, with no result cache.
+
+Only the full, clean Git checkout is eligible for private worker replicas.
+The isolated writer runs its existing serial discovery in the actual expanded
+tree, never in a clone of the original commit.
+"""
+import ctypes
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+POLICY = 'fresh-module-discovery-v1'
+COMMAND = [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py', '-v']
+GIB = 1024 ** 3
+
+
+class Unsupported(Exception):
+    """Pre-execution uncertainty selects original full serial discovery."""
+
+
+def capacity():
+    """Conservative Linux-only limit, also respecting the current cgroup."""
+    if sys.platform != 'linux' or not hasattr(os, 'sched_getaffinity'):
+        return 1
+    try:
+        return linux_capacity()
+    except (OSError, ValueError, IndexError, TypeError, ZeroDivisionError):
+        return 1
+
+
+def linux_capacity():
+    cpus = len(os.sched_getaffinity(0))
+    memory = int(re.search(r'MemAvailable:\s+(\d+)', Path('/proc/meminfo').read_text())[1]) * 1024
+    hierarchy = Path('/sys/fs/cgroup')
+    entry = Path('/proc/self/cgroup').read_text().strip()
+    if not entry.startswith('0::/') or '\n' in entry:
+        return 1
+    group = (hierarchy / entry[4:]).resolve()
+    if not group.is_relative_to(hierarchy) or not group.is_dir():
+        return 1
+    while True:
+        # A native unified root can lack controller limit files. A container's
+        # visible root may itself be limited. Check all visible ancestors.
+        if (group / 'cpu.max').exists():
+            quota, period = (group / 'cpu.max').read_text().split()
+            if quota != 'max':
+                cpus = min(cpus, int(quota) // int(period))
+        for key in ('memory', 'pids'):
+            limit = group / (key + '.max')
+            if limit.exists() and (high := limit.read_text().strip()) != 'max':
+                free = int(high) - int((group / (key + '.current')).read_text())
+                if key == 'memory':
+                    memory = min(memory, free)
+                elif free < 256:
+                    return 1
+        if group == hierarchy:
+            break
+        group = group.parent
+    if shutil.disk_usage(tempfile.gettempdir()).free < 3 * GIB:
+        return 1
+    return max(1, min(3, cpus, memory // (3 * GIB)))
+
+
+def git(root, *args):
+    return subprocess.check_output(['git', '-C', str(root), *args], stderr=subprocess.PIPE, timeout=90)
+
+
+def snapshot(root):
+    """Read current bytes, including ignored inputs. No timestamp-based equivalence."""
+    head = git(root, 'rev-parse', 'HEAD').decode().strip()
+    tree = git(root, 'rev-parse', 'HEAD^{tree}').decode().strip()
+    if git(root, 'status', '--porcelain', '--untracked-files=all'):
+        raise Unsupported('working tree is not clean')
+    tracked = set(git(root, 'ls-files', '-z').decode().split('\0')[:-1])
+    files = {}
+    for path in root.iterdir():
+        if path.name == '.git':
+            continue
+        for item in (path, *path.rglob('*')) if path.is_dir() else (path,):
+            if item.is_symlink():
+                raise Unsupported('symlink in input tree')
+            if item.is_dir():
+                continue
+            name = item.relative_to(root).as_posix()
+            if name not in tracked and item.parent.name == '__pycache__' and item.suffix == '.pyc':
+                continue  # fresh interpreter cache outside each new replica
+            if name not in tracked or not item.is_file():
+                raise Unsupported('additional input')
+            files[name] = [item.stat().st_mode & 0o111, hashlib.sha256(item.read_bytes()).hexdigest()]
+    if tracked != files.keys():
+        raise Unsupported('missing input')
+    return head, tree, fingerprint(files)
+
+
+def fingerprint(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def discover():
+    loader = unittest.TestLoader()
+    suite = loader.discover('tests', pattern='test_*.py')
+    if loader.errors:
+        raise Unsupported('discovery error')
+
+    def flatten(node):
+        if type(node) is unittest.TestSuite:
+            for child in node:
+                yield from flatten(child)
+        elif isinstance(node, unittest.TestCase):
+            yield node
+        else:
+            raise Unsupported('custom suite requires serial discovery')
+
+    cases = list(flatten(suite))
+    ids = [case.id() for case in cases]
+    if not ids or len(ids) != len(set(ids)):
+        raise ValueError('empty or duplicate discovery')
+    if any(getattr(case, '__unittest_expecting_failure__', False) or
+           getattr(getattr(case, case._testMethodName), '__unittest_expecting_failure__', False)
+           for case in cases):
+        raise Unsupported('expected failure requires standard reporting')
+    return cases
+
+
+def partition(cases, width):
+    """Schedule whole modules, retaining fixture ordering and every test ID."""
+    groups = {}
+    for case in cases:
+        groups.setdefault(type(case).__module__, []).append(case)
+    if not 2 <= width <= min(len(groups), 3):
+        raise Unsupported('insufficient independent workers or modules')
+    shards = [[] for _ in range(width)]
+    for i, group in enumerate(groups.values()):
+        shards[i % width].extend(group)
+    return shards
+
+
+class Observed(unittest.TextTestResult):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.completed = []
+        self.timings = {}
+
+    def startTest(self, test):
+        super().startTest(test)
+        self.started = time.monotonic()
+
+    def stopTest(self, test):
+        module = type(test).__module__
+        self.timings[module] = self.timings.get(module, 0) + time.monotonic() - self.started
+        super().stopTest(test)
+
+    def addSuccess(self, test):
+        super().addSuccess(test)
+        self.completed.append(test.id())
+
+    def addSkip(self, test, reason):
+        super().addSkip(test, reason)
+        self.completed.append(test.id())
+
+
+def plan(nonce, identity, ids, expected):
+    if not expected or len(ids) != len(set(ids)) or len(expected) != len(set(expected)):
+        raise ValueError('invalid discovery inventory')
+    return fingerprint([POLICY, nonce, identity, ids, expected])
+
+
+def worker(fd, width, index, nonce, required):
+    os.set_inheritable(fd, False)
+    cases = discover()
+    selected = partition(cases, width)[index]
+    ids = [case.id() for case in cases]
+    identity = snapshot(ROOT)
+    if required != plan(nonce, identity, ids, [c.id() for c in selected]):
+        raise ValueError('worker discovery or input drift')
+    result = Observed(unittest.runner._WritelnDecorator(sys.stderr), True, 2)
+    result.startTestRun()
+    try:
+        unittest.TestSuite(selected).run(result)
+    finally:
+        result.stopTestRun()
+    result.printErrors()
+    if not result.wasSuccessful() or result.testsRun != len(selected):
+        print('Worker failed:', len(result.failures), 'failures,', len(result.errors), 'errors', file=sys.stderr)
+        return 1
+    slowest = sorted(result.timings.items(), key=lambda pair: -pair[1])[:5]
+    print(json.dumps({'worker': index, 'slowest_modules_seconds':
+                      {name: round(seconds, 3) for name, seconds in slowest}}))
+    # Only the inherited pipe of this live subprocess reports completion.
+    receipt = [plan(nonce, identity, ids, result.completed), len(result.skipped), result.testsRun]
+    os.write(fd, json.dumps(receipt).encode())
+    return 0
+
+
+def verbose_skips(log):
+    return len(re.findall(rb'^.* \.\.\. skipped [^\r\n]+$', log, re.M))
+
+
+def verify(raw, required, count, log):
+    skips = verbose_skips(log)
+    if not count or skips > count or raw != json.dumps([required, skips, count]).encode():
+        raise ValueError('incomplete or inconsistent live execution')
+    return skips
+
+
+def replica(root, directory, identity):
+    work = directory / 'checkout'
+    # No hardlinks, shared Git metadata or checkout credentials.
+    git(root, 'clone', '--quiet', '--no-local', '--no-checkout', '--single-branch', '--', str(root), str(work))
+    git(work, 'checkout', '--quiet', '--detach', identity[0])
+    if snapshot(work) != identity:
+        raise Unsupported('checkout input drift')
+    return work
+
+
+def reap(children):
+    """Wait for the actual launch PIDs and drain adopted Git descendants."""
+    finished = {}
+    while True:
+        try:
+            pid, status = os.wait()
+        except ChildProcessError:
+            break
+        if pid in children and children[pid].returncode is None:
+            children[pid].returncode = os.waitstatus_to_exitcode(status)
+            finished[pid] = time.monotonic()
+            if len(children) > 1:
+                print('Outer workers remaining', len(children) - len(finished), flush=True)
+    if len(finished) != len(children):
+        raise RuntimeError('lost worker status')
+    return finished
+
+
+def terminate(children):
+    for pid, proc in children.items():
+        if proc.returncode is None:
+            try:
+                os.killpg(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+    for proc in children.values():
+        proc.wait()
+
+
+class SerialResult(Observed):
+    """Also account for expected failures, which select serial execution."""
+
+    def stopTestRun(self):
+        super().stopTestRun()
+        if self.wasSuccessful() and (self.testsRun != len(self.discovered)
+                                     or self.completed != self.discovered):
+            raise ValueError('unresolved serial test identities')
+
+    def addExpectedFailure(self, test, err):
+        super().addExpectedFailure(test, err)
+        self.completed.append(test.id())
+
+
+def serial_ids(node):
+    if isinstance(node, unittest.TestCase):
+        yield node.id()
+    else:
+        for child in node:
+            yield from serial_ids(child)
+
+
+class SerialRunner(unittest.TextTestRunner):
+    resultclass = SerialResult
+
+    def _makeResult(self):
+        result = super()._makeResult()
+        result.discovered = self.ids
+        return result
+
+    def run(self, suite):
+        # Inspect the original suite before unittest consumes it. Keep the
+        # original suite, discovery order and fixture hooks for execution.
+        self.ids = list(serial_ids(suite))
+        if (not self.ids or len(set(self.ids)) != len(self.ids)
+                or len(self.ids) != suite.countTestCases()):
+            raise ValueError('invalid serial discovery inventory')
+        return super().run(suite)
+
+
+def serial_worker(nonce):
+    # Keep the anonymous completion stream separate from both test output
+    # streams, including writes to fd 1 by subprocesses.
+    with os.fdopen(os.dup(1), 'wb') as completion:
+        os.dup2(2, 1)
+
+        program = unittest.main(module=None, argv=COMMAND[2:], testRunner=SerialRunner, exit=False)
+        result = program.result
+        if not result.wasSuccessful():
+            return 1
+        digest = fingerprint(result.discovered)
+        receipt = [nonce, digest, len(result.skipped), result.testsRun, len(result.expectedFailures)]
+        completion.write(json.dumps(receipt).encode())
+    return 0
+
+
+SERIAL = """import os, sys
+sys.path[0] = os.getcwd()
+sys.path.insert(0, os.path.abspath('tests'))
+from fresh_discovery_policy import COMMAND, serial_worker
+nonce = sys.argv.pop()
+sys.argv = COMMAND[2:]
+sys.exit(serial_worker(nonce))
+"""
+
+
+def serial():
+    nonce = secrets.token_hex(32)
+    with tempfile.TemporaryFile() as completion, tempfile.TemporaryFile() as log:
+        proc = subprocess.Popen([sys.executable, '-c', SERIAL, nonce], stdout=completion, stderr=log,
+                                start_new_session=(sys.platform == 'linux'))
+        if sys.platform == 'linux':
+            try:
+                reap({proc.pid: proc})
+            finally:
+                terminate({proc.pid: proc})
+        else:
+            with proc:
+                proc.wait()
+        log.seek(0)
+        raw = log.read()
+        sys.stdout.buffer.write(raw)
+        sys.stdout.buffer.flush()
+        completion.seek(0)
+        try:
+            token, digest, skipped, count, expected = json.loads(completion.read(513))
+            summaries = re.findall(rb'^Ran (\d+) tests? in [\d.]+s\r?$', raw, re.M)
+            if (proc.returncode or not all(type(n) is int and n >= 0 for n in (count, skipped, expected))
+                    or not count or skipped + expected > count
+                    or not re.fullmatch('[0-9a-f]{64}', digest)
+                    or token != nonce or skipped != verbose_skips(raw)
+                    or summaries != [str(count).encode()]):
+                raise ValueError('serial execution mismatch')
+        except (ValueError, TypeError):
+            print('Unresolved serial discovery, exit', proc.returncode, file=sys.stderr)
+            return 1
+        print(json.dumps(dict(policy=POLICY, mode='serial', ids=digest, discovered=count,
+                              executed=count-skipped, skipped=skipped, expected_failures=expected,
+                              reused=0, failures=0, errors=0, unresolved=0)))
+        return 0
+
+
+WORKER = """import os, sys
+sys.path[0] = os.getcwd()
+sys.path.insert(0, os.path.abspath('tests'))
+from fresh_discovery_policy import worker
+sys.exit(worker(*map(int, sys.argv[1:4]), *sys.argv[4:]))
+"""
+
+
+def execute(shards, roots, identity, started, cases):
+    import resource
+    children = {}
+    streams = []
+    nonce = secrets.token_hex(32)
+    ids = [case.id() for case in cases]
+    assignments = [[case.id() for case in group] for group in shards]
+    if sorted(ids) != sorted(test for group in assignments for test in group):
+        raise ValueError('missing or repeated assignment')
+    plans = [plan(nonce, identity, ids, group) for group in assignments]
+    launched = time.monotonic()
+    try:
+        for index, root in enumerate(roots):
+            temp = root.parent / 'tmp'
+            temp.mkdir()
+            env = dict(os.environ, PYTHONPATH='src', TMPDIR=str(temp), PYTHONUNBUFFERED='1',
+                       PYTHONPYCACHEPREFIX=str(root.parent / 'bytecode'))
+            if 'GITHUB_WORKSPACE' in env:
+                env['GITHUB_WORKSPACE'] = str(root)
+            rd, wr = os.pipe()
+            log = tempfile.TemporaryFile(dir=root.parent)
+            streams.append((rd, log))
+            try:
+                proc = subprocess.Popen([sys.executable, '-c', WORKER, str(wr), str(len(roots)),
+                                         str(index), nonce, plans[index]], cwd=root, env=env,
+                                        stdout=log, stderr=subprocess.STDOUT,
+                                        start_new_session=True, pass_fds=(wr,))
+                children[proc.pid] = proc
+            finally:
+                os.close(wr)
+        finished = reap(children)
+        checked = time.monotonic()
+        details = []
+        skipped = 0
+        for proc, (rd, log), group, required in zip(children.values(), streams, assignments, plans, strict=True):
+            log.seek(0)
+            raw = log.read()
+            sys.stdout.buffer.write(raw)
+            sys.stdout.buffer.flush()
+            os.set_blocking(rd, False)
+            try:
+                if proc.returncode:
+                    raise ValueError('worker failed')
+                skipped += verify(os.read(rd, 513), required, len(group), raw)
+            except (ValueError, BlockingIOError):
+                print('Unresolved worker, exit', proc.returncode, 'assigned', len(group), flush=True)
+                continue
+            details.append(dict(count=len(group), exit=proc.returncode,
+                                seconds=round(finished[proc.pid] - launched, 3)))
+        if len(details) != len(roots):
+            raise RuntimeError('fresh discovery failed or interrupted')
+        if snapshot(ROOT) != identity or any(snapshot(path) != identity for path in roots):
+            raise RuntimeError('validation input drift')
+        usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+        print(json.dumps(dict(policy=POLICY, head=identity[0], tree=identity[1], inputs=identity[2],
+                              ids=fingerprint(ids), workers=details, discovered=len(ids),
+                              executed=len(ids)-skipped, reused=0, skipped=skipped,
+                              failures=0, errors=0, unresolved=0,
+                              setup_seconds=round(launched-started, 3),
+                              check_seconds=round(time.monotonic()-checked, 3),
+                              child_cpu_seconds=round(usage.ru_utime+usage.ru_stime, 3),
+                              max_child_kib=usage.ru_maxrss)))
+        print('Ran %d tests in %.3fs\n' % (len(ids), time.monotonic()-started))
+        print('OK'+(' (skipped=%d)' % skipped if skipped else ''))
+    finally:
+        terminate(children)
+        for rd, log in streams:
+            os.close(rd)
+            log.close()
+
+
+def main():
+    if Path.cwd().resolve() != ROOT or len(sys.argv) != 1:
+        raise ValueError('run from checkout root without arguments')
+    sys.path.insert(0, str(ROOT))
+    started = time.monotonic()
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    subreaper = sys.platform == 'linux' and ctypes.CDLL(None).prctl(36, 1, 0, 0, 0) == 0
+    with tempfile.TemporaryDirectory(prefix='outer-validation-') as tmp:
+        try:
+            width = capacity()
+            if (not subreaper or width < 2 or os.environ.get('PYTHONPATH') != 'src'
+                    or any(k.startswith(('MTGLAB_', 'MTG_LAB_', 'GIT_')) and k != 'GIT_PAGER'
+                           for k in os.environ)):
+                raise Unsupported('environment requires serial discovery')
+            identity = snapshot(ROOT)
+            cases = discover()
+            shards = partition(cases, width)
+            roots = [replica(ROOT, Path(tmp) / str(i), identity) for i in range(width)]
+        except (Unsupported, OSError, subprocess.SubprocessError) as error:
+            print('Full serial discovery:', type(error).__name__, flush=True)
+            return serial()
+        print('Fresh outer discovery', len(cases), 'cases in', width, 'private checkouts', flush=True)
+        execute(shards, roots, identity, started, cases)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

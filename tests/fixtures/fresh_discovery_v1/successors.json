@@ -1,0 +1,180 @@
+{
+  "base": "91fafbc7d7bb683706a87579b89b02c59404ee9a",
+  "tree": "4957a0bb6ca3026a23b3c357f32447c70c8028c5",
+  "successor_implementation": "sha256:8c21d457e4a7b24723165f6d3aa30568a1ff7e20fe3782a69c7dd2d3eaee0e4a",
+  "replacements": {
+    ".github/workflows/python-validation.yml": {
+      "old": {
+        "bytes": 1158,
+        "sha256": "9c945a48bfce23e9a57837df4080f3cada93af041bb4d4ef55502d1207bff2e2"
+      },
+      "new": {
+        "bytes": 1215,
+        "sha256": "e090ba826f0add4204ae0c20ee178d4cf9927919bcd2673c77ccab11d9116fe7"
+      },
+      "edits": [
+        [
+          771,
+          896,
+          "      - run: python -m unittest discover -s tests -p \"test_*.py\" -v\n"
+        ]
+      ],
+      "ancestors": [
+        {
+          "bytes": 643,
+          "sha256": "4c4c7e42ff96c59e6edbe2c4d204c50a464d907153d9caf9df9564b03430b6a2"
+        }
+      ]
+    },
+    "tests/market_checkout_transport.py": {
+      "old": {
+        "bytes": 3425,
+        "sha256": "3073cd6ee940c9419e01723744712b2974a387e4ee60ac5fffb003462fc2d3a5"
+      },
+      "new": {
+        "bytes": 3457,
+        "sha256": "9cef7701ad30d72bc913ee698e30813f3e15c4ec66e7b283c2236b9f6eabc418"
+      },
+      "edits": [
+        [
+          3196,
+          3314,
+          "        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)\n"
+        ]
+      ],
+      "ancestors": []
+    },
+    "tests/market_production_fixture.py": {
+      "old": {
+        "bytes": 13713,
+        "sha256": "33eca594711fd2d37137060ee5d3be13f2ab34ab920b333098d095992fb662ca"
+      },
+      "new": {
+        "bytes": 13941,
+        "sha256": "bc0e79fb242111087b2056834ceadaefd217569e7f6f7f8993fb33924abf8a75"
+      },
+      "edits": [
+        [
+          5666,
+          5881,
+          ""
+        ],
+        [
+          7541,
+          7674,
+          "        self.thread=threading.Thread(target=self.server.serve_forever,daemon=True);self.thread.start()\n"
+        ],
+        [
+          8057,
+          8126,
+          "            context=original_context(*args,**kwargs);context.load_verify_locations(cafile=str(cert));return context\n"
+        ],
+        [
+          8399,
+          8480,
+          "                         GIT_SSL_CAINFO=str(cert))\n"
+        ]
+      ],
+      "ancestors": [
+        {
+          "bytes": 12744,
+          "sha256": "573e6d1360b1536ecb8f7cc0fe79d05ab1c2832d4e073f6b094e1c4e149c4435"
+        },
+        {
+          "bytes": 12930,
+          "sha256": "7d8e7f8d2c8aa105a38be61bf4f3b7d4f44697d0da53c52ca429a48cce932dee"
+        },
+        {
+          "bytes": 13565,
+          "sha256": "9c74fe601e15285a257803315948cf7e763ddef2e436ba3806ccdafe7441754e"
+        }
+      ]
+    },
+    "tests/query_attachment_performance_preservation.py": {
+      "old": {
+        "bytes": 10752,
+        "sha256": "b43c3aeaeb1156766fba2e3ab071468ccfc8ea2d2a3ed7bb71306ebac58ebf8f"
+      },
+      "new": {
+        "bytes": 11082,
+        "sha256": "e4cad3b10e32caefe1f345634a34eb151f86cbd52c38f56fb653830f231a718b"
+      },
+      "edits": [
+        [
+          8648,
+          9007,
+          "        _check_pin(raw, row)\n"
+        ]
+      ],
+      "ancestors": [
+        {
+          "bytes": 9919,
+          "sha256": "af48c41dda3437bff7fb4f5956564f7904a2085aa83f949f2c9b230ba6bb28b5"
+        },
+        {
+          "bytes": 10287,
+          "sha256": "e78f23880205a2a3f50b1d8957736103d207586c119e29c5e656d72a0ae71821"
+        },
+        {
+          "bytes": 9341,
+          "sha256": "2ebc5a58a1d8737f61999de86eb7a912f357e681364b9dc88545b3b5ac65c851"
+        },
+        {
+          "bytes": 9111,
+          "sha256": "32181bd350595928836357dec6473b7efdb75d5177efe6cb1796699e26ed515d"
+        },
+        {
+          "bytes": 8881,
+          "sha256": "bf6c871dd27a773a6f208268e1c14c84a867e6156b4fc53c8f797ab7fabf2e37"
+        },
+        {
+          "bytes": 8657,
+          "sha256": "a3d722282f89fc40e2a2a02c51c03f5debb8e9f5002d51951cfa5e5de8088950"
+        },
+        {
+          "bytes": 7813,
+          "sha256": "e33231e26584953a35614f4c43eff969a6e0373d738aa8931e8ff623b9acf363"
+        },
+        {
+          "bytes": 7074,
+          "sha256": "62142d823cb059d53a5eeafd7ead4d05be998be5f7b9d59ac8b03b6344d1fa17"
+        },
+        {
+          "bytes": 6178,
+          "sha256": "aa0014b2aefab9076d6e963247cf98378594bddcd7dc2f5832384932ef70c980"
+        },
+        {
+          "bytes": 6178,
+          "sha256": "02cf8b5b84104a62a5067df1c96e6e88bcecbba5fb533740835b6fdd790c6bbc"
+        },
+        {
+          "bytes": 6178,
+          "sha256": "d1c4ed65116c66d419da943a35761903fb8a794970e0496cabd90ad572715211"
+        }
+      ]
+    },
+    "tests/test_candidate_mana_preservation.py": {
+      "old": {
+        "bytes": 3792,
+        "sha256": "d5e119cf5f66b42fef6f7a239c3382ccb4a37a46ad492bd5759a8b1c7d077acc"
+      },
+      "new": {
+        "bytes": 3816,
+        "sha256": "2e1655b346d1abc8e7a6204a246e9cf0cc1e92fed16d3d9d1be80e9d5af4d7ce"
+      },
+      "edits": [
+        [
+          2196,
+          2306,
+          "            self.assertEqual(guard.pin((guard.ROOT/name).read_bytes()),expected,name)\n"
+        ]
+      ],
+      "ancestors": [
+        {
+          "bytes": 3686,
+          "sha256": "af3ad4d1ff3317fbc42cb6a597ce68d430232ad8c071ccd0d13bb08a46c6c599"
+        }
+      ]
+    }
+  }
+}

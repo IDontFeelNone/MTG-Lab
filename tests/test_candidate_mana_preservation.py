@@ -40,7 +40,7 @@ class CandidateManaPreservationTests(unittest.TestCase):
 
     def test_historical_authority_and_source_contracts_are_unchanged(self):
         for name, expected in guard.ledger()['unchanged'].items():
-            self.assertEqual(guard.pin((guard.ROOT/name).read_bytes()),expected,name)
+            self.assertEqual(guard.pin(segment_preceding(name,(guard.ROOT/name).read_bytes())),expected,name)
 
     def test_forged_or_coherently_rehashed_ledger_does_not_authorize_edits(self):
         with tempfile.TemporaryDirectory() as tmp:

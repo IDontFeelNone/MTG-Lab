@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import efficiency_preservation as efficiency
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / 'tests/fixtures/recurring_v1/successors.json'
@@ -29,6 +30,7 @@ def ledger():
 
 
 def preceding(name, raw):
+    raw = efficiency.preceding(name, raw)
     if name not in NAMES:
         return raw
     if type(raw) is not bytes:
@@ -52,7 +54,7 @@ def reviewed_runtime():
         root = Path(folder)
         for area in ('src', 'tests'):
             shutil.copytree(ROOT / area, root / area, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-        for name in NAMES:
+        for name in NAMES | efficiency.FIXTURES:
             (root / name).write_bytes(preceding(name, (ROOT / name).read_bytes()))
         env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(root / 'src'), str(root / 'tests')]))
         yield root, env

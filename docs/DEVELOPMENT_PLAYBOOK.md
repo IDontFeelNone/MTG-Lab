@@ -23,6 +23,31 @@ Contributors must follow higher-priority architecture, decision, governance, and
 - Add tests with every behavior change.
 - Update repository state documents when implementation changes project status.
 
+## Accelerated Engineering Strategy
+
+Choose a coherent, independently reviewable capability that shortens the time to practical use. Within Owner authorization, choose the implementation and validation order that delivers the most verified functionality per cycle. Build reusable, composable primitives and use existing AI capabilities when they help. Keep contracts model-independent and independently check results. Delegate independent experiments, implementation or review to native agents when useful. Give each writer a separate checkout, cap total resource use and assign one engineer to integrate results and own the evidence. Existing governance, spending limits, acceptance criteria and Owner decisions still apply.
+
+### Fresh regression and dependency precision V1
+
+Run the two gates in order from the checkout root.
+
+```sh
+PYTHONPATH=src python tests/fresh_discovery_policy.py
+PYTHONPATH=src:tests python tests/publication_validation_regression.py
+```
+
+The first command discovers the complete outer inventory. On a clean Linux checkout with capacity it distributes whole test modules across at most three local clones. Each worker rediscovers the inventory, compares the exact assignment and input fingerprint, uses private working, temporary and bytecode directories and executes the assigned cases in discovery order. Keep fixtures local to their module or test. Workers share the interpreter installation, system resources and external environment. They are trusted test processes, without a security sandbox. The supervisor reaps adopted Git processes. Read the single summary with its per-worker counts and times. Executed plus inherited skips equals discovery, with zero reuse. A failed worker, missing completion, duplicate identity, inconsistent skips or changed input fails the gate. Restart interrupted validation from clean inputs. No saved worker result authorizes completion.
+
+For unsupported platforms, constrained resources or unresolved checkout inputs the runner selects full serial discovery before execution. It runs the original unittest suite and checks ordered outcomes against the discovered identities. The supervising process requires a fresh completion record, consistent counts and a successful exit. An interrupted run must start over. Use the following raw command for diagnostic comparisons only. It lacks the supervisor’s completion check.
+
+```sh
+PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+The second gate always runs full serial discovery in the actual disposable 654-Card writer expansion under the isolated 7,200-second policy. It checks writer integrity, publication and independent Git readback. A helper or child process can distinguish catalog bytes even when all Python files match. Separate CI steps, environments, installed dependencies, filesystem views and generated inputs preclude transferring a success between these gates. Both execute freshly. Only the existing independently verified exact-tree merge contract can reuse prior hosted validation. Production admission and its deadline remain unchanged.
+
+Reproduce the focused differential checks with `PYTHONPATH=src:tests python -m unittest test_fresh_discovery_policy test_market_fixture_isolation`. The synthetic HTTPS fixture supplies only its own trust root to fresh Python and native Git connections. Preserve the original transaction counts, 25 subjects, 30 cycles, adversarial checks and native predecessor replays. The test-only inverse in `tests/efficiency_preservation.py` recovers the reviewed workflow and fixtures without changing prior ledgers.
+
 ## Adding a New Module
 
 1. Confirm its architectural layer, placement, owner, and single responsibility.

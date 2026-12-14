@@ -42,6 +42,19 @@ _CERT=(x509.CertificateBuilder().subject_name(_NAME).issuer_name(_NAME).public_k
     .sign(_TLS_KEY,hashes.SHA256()))
 
 
+_CERT_DER = _CERT.public_bytes(serialization.Encoding.DER)
+
+
+class _FixtureSocket(ssl.SSLSocket):
+    def do_handshake(self, block=False):
+        super().do_handshake(block)
+        # OpenSSL may discover additional directory roots lazily. Even a
+        # normally valid same-host certificate cannot replace this peer.
+        if self.getpeercert(binary_form=True) != _CERT_DER:
+            self.close()
+            raise ssl.SSLCertVerificationError('unexpected loopback certificate')
+
+
 def git(root,*args):
     p=subprocess.run(['git','-C',str(root),*args],capture_output=True,check=True)
     return p.stdout.decode().strip()
@@ -83,6 +96,10 @@ class ControlledProduction:
         self.post_mode='OK';self.overrides={};self.network_errors=[];self.github_budget=None
         cert=self.root/'certificate.pem';key=self.root/'key.pem'
         cert.write_bytes(_CERT.public_bytes(serialization.Encoding.PEM));key.write_bytes(_TLS_KEY.private_bytes(serialization.Encoding.PEM,serialization.PrivateFormat.PKCS8,serialization.NoEncryption()))
+        # Trust only this isolated service. Supplying both Git CA settings
+        # avoids libcurl scanning the host CA directory on every connection.
+        empty_ca=self.root/'empty-ca'
+        empty_ca.mkdir()
         outer=self
         class Handler(BaseHTTPRequestHandler):
             def log_message(self,*args):pass
@@ -106,19 +123,32 @@ class ControlledProduction:
         self.server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
         ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);ctx.minimum_version=ssl.TLSVersion.TLSv1_2;ctx.load_cert_chain(cert,key)
         self.server.socket=ctx.wrap_socket(self.server.socket,server_side=True)
-        self.thread=threading.Thread(target=self.server.serve_forever,daemon=True);self.thread.start()
+        self.thread=threading.Thread(target=self.server.serve_forever,kwargs={'poll_interval':0.02},daemon=True);self.thread.start()
         original_connect=http.client.HTTPSConnection.connect;original_context=ssl.create_default_context
         def routed_connect(connection):
             connection._create_connection=lambda address,timeout,*a,**k:socket.create_connection(('127.0.0.1',outer.server.server_port),timeout)
             return original_connect(connection)
         def fixture_context(*args,**kwargs):
-            context=original_context(*args,**kwargs);context.load_verify_locations(cafile=str(cert));return context
+            context = original_context(*args, cafile=str(cert), **kwargs)
+            if context.cert_store_stats()['x509'] != 1:
+                # cafile adds to existing trust. On CPython, bypass a Python
+                # constructor that preloads roots without touching global SSL.
+                clean = ssl._SSLContext.__new__(type(context), ssl.PROTOCOL_TLS_CLIENT)
+                clean.verify_flags = context.verify_flags
+                clean.load_verify_locations(cafile=str(cert))
+                context = clean
+            if (context.cert_store_stats()['x509'] != 1
+                    or context.get_ca_certs(binary_form=True) != [_CERT_DER]
+                    or context.verify_mode != ssl.CERT_REQUIRED or not context.check_hostname):
+                raise ssl.SSLError('fixture trust could not be isolated')
+            context.sslsocket_class = _FixtureSocket
+            return context
         from market_checkout_transport import GitLoopback
         self.git_service = GitLoopback(self.remote, ctx)
         def env():
             value = git_environment()
             value.update(https_proxy='http://127.0.0.1:' + str(self.git_service.server.server_port),
-                         GIT_SSL_CAINFO=str(cert))
+                         GIT_SSL_CAINFO=str(cert), GIT_SSL_CAPATH=str(empty_ca))
             return value
         self.start(patch.dict(os.environ,{'GITHUB_TOKEN':'original-isolated-token'}))
         self.start(patch('http.client.HTTPSConnection.connect',routed_connect));self.start(patch('ssl.create_default_context',fixture_context))

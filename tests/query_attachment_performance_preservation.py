@@ -168,7 +168,12 @@ def historical_inventory_row(row, root=ROOT):
     if row["path"] == ".github/workflows/python-validation.yml":
         from ci_workflow_preservation import preceding_bytes
         raw = regular_bytes(row["path"], root)
-        _check_pin(raw, row)
+        # Accept the exact CI predecessor view or the verified new on-disk row.
+        from efficiency_preservation import ledger as fresh_ledger
+        if row == dict(path=row["path"], **fresh_ledger()['replacements'][row["path"]]['new']):
+            _check_pin((Path(root) / row["path"]).read_bytes(), row)
+        else:
+            _check_pin(raw, row)
         old = preceding_bytes(row["path"], raw)
         return {"path": row["path"], "bytes": len(old), "sha256": hashlib.sha256(old).hexdigest()}
     from test_evidence_review_malformed import HANDOFF_SOURCE_PATHS, handoff_preceding_bytes
