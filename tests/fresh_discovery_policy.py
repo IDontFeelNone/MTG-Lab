@@ -203,8 +203,12 @@ def worker(fd, width, index, nonce, required):
     return 0
 
 
+def verbose_skips(log):
+    return len(re.findall(rb'^.* \.\.\. skipped [^\r\n]+$', log, re.M))
+
+
 def verify(raw, required, count, log):
-    skips = len(re.findall(rb'^.* \.\.\. skipped [^\r\n]+$', log, re.M))
+    skips = verbose_skips(log)
     if not count or skips > count or raw != json.dumps([required, skips, count]).encode():
         raise ValueError('incomplete or inconsistent live execution')
     return skips
@@ -249,15 +253,106 @@ def terminate(children):
         proc.wait()
 
 
+class SerialResult(Observed):
+    """Also account for expected failures, which select serial execution."""
+
+    def stopTestRun(self):
+        super().stopTestRun()
+        if self.wasSuccessful() and (self.testsRun != len(self.discovered)
+                                     or self.completed != self.discovered):
+            raise ValueError('unresolved serial test identities')
+
+    def addExpectedFailure(self, test, err):
+        super().addExpectedFailure(test, err)
+        self.completed.append(test.id())
+
+
+def serial_ids(node):
+    if isinstance(node, unittest.TestCase):
+        yield node.id()
+    else:
+        for child in node:
+            yield from serial_ids(child)
+
+
+class SerialRunner(unittest.TextTestRunner):
+    resultclass = SerialResult
+
+    def _makeResult(self):
+        result = super()._makeResult()
+        result.discovered = self.ids
+        return result
+
+    def run(self, suite):
+        # Inspect the original suite before unittest consumes it. Keep the
+        # original suite, discovery order and fixture hooks for execution.
+        self.ids = list(serial_ids(suite))
+        if (not self.ids or len(set(self.ids)) != len(self.ids)
+                or len(self.ids) != suite.countTestCases()):
+            raise ValueError('invalid serial discovery inventory')
+        return super().run(suite)
+
+
+def serial_worker(nonce):
+    # Keep the anonymous completion stream separate from both test output
+    # streams, including writes to fd 1 by subprocesses.
+    with os.fdopen(os.dup(1), 'wb') as completion:
+        os.dup2(2, 1)
+
+        program = unittest.main(module=None, argv=COMMAND[2:], testRunner=SerialRunner, exit=False)
+        result = program.result
+        if not result.wasSuccessful():
+            return 1
+        digest = fingerprint(result.discovered)
+        receipt = [nonce, digest, len(result.skipped), result.testsRun, len(result.expectedFailures)]
+        completion.write(json.dumps(receipt).encode())
+    return 0
+
+
+SERIAL = """import os, sys
+sys.path[0] = os.getcwd()
+sys.path.insert(0, os.path.abspath('tests'))
+from fresh_discovery_policy import COMMAND, serial_worker
+nonce = sys.argv.pop()
+sys.argv = COMMAND[2:]
+sys.exit(serial_worker(nonce))
+"""
+
+
 def serial():
-    if sys.platform != 'linux':
-        return subprocess.call(COMMAND)
-    proc = subprocess.Popen(COMMAND, start_new_session=True)
-    try:
-        reap({proc.pid: proc})
-        return proc.returncode
-    finally:
-        terminate({proc.pid: proc})
+    nonce = secrets.token_hex(32)
+    with tempfile.TemporaryFile() as completion, tempfile.TemporaryFile() as log:
+        proc = subprocess.Popen([sys.executable, '-c', SERIAL, nonce], stdout=completion, stderr=log,
+                                start_new_session=(sys.platform == 'linux'))
+        if sys.platform == 'linux':
+            try:
+                reap({proc.pid: proc})
+            finally:
+                terminate({proc.pid: proc})
+        else:
+            with proc:
+                proc.wait()
+        log.seek(0)
+        raw = log.read()
+        sys.stdout.buffer.write(raw)
+        sys.stdout.buffer.flush()
+        completion.seek(0)
+        try:
+            token, digest, skipped, count, expected = json.loads(completion.read(513))
+            summaries = re.findall(rb'^Ran (\d+) tests? in [\d.]+s\r?$', raw, re.M)
+            if (proc.returncode or not all(type(n) is int and n >= 0 for n in (count, skipped, expected))
+                    or not count or skipped + expected > count
+                    or not re.fullmatch('[0-9a-f]{64}', digest)
+                    or token != nonce or skipped != verbose_skips(raw)
+                    or summaries != [str(count).encode()]):
+                raise ValueError('serial execution mismatch')
+        except (ValueError, TypeError):
+            print('Unresolved serial discovery, exit', proc.returncode, file=sys.stderr)
+            return 1
+        print(json.dumps(dict(policy=POLICY, mode='serial', ids=digest, discovered=count,
+                              executed=count-skipped, skipped=skipped, expected_failures=expected,
+                              reused=0, failures=0, errors=0, unresolved=0)))
+        return 0
 
 
 WORKER = """import os, sys

@@ -113,6 +113,71 @@ def read():
         self.commit()
         self.assertIn('Ran 5 tests', self.invoke())
 
+    def test_serial_interruption_and_restart_even_without_parallel_capacity(self):
+        self.write('untracked', 'force the real fallback')
+        self.write('tests/test_b.py', SAMPLE + '        os._exit(0)\n')
+        failed = self.invoke(success=False)
+        self.assertIn('Full serial discovery', failed)
+        self.assertIn('test_a.Example.test_value) ... ok', failed)
+        self.assertIn('test_b.Example.test_value) ...', failed)
+        self.assertNotIn('test_c.Example', failed)
+        self.assertIn('Unresolved serial discovery, exit 0', failed)
+        self.write('tests/test_b.py', SAMPLE)
+        recovered = self.invoke()
+        self.assertIn('Ran 4 tests', recovered)
+        report, = [json.loads(line) for line in recovered.splitlines() if line.startswith('{"policy":')]
+        self.assertEqual(report['mode'], 'serial')
+        self.assertEqual([report[k] for k in ('discovered', 'executed', 'skipped', 'reused',
+                                              'unresolved', 'failures', 'errors')], [4,3,1,0,0,0,0])
+        ids = ['test_a.Example.test_value', 'test_b.Example.test_value',
+               'test_c.Example.test_known', 'test_c.Example.test_value']
+        self.assertEqual(report['ids'], policy.fingerprint(ids))
+
+    def test_serial_rejects_inconsistent_cases_and_forged_summary(self):
+        self.write('untracked', 'force the real fallback')
+        for body in ('result.stop(); return super().run(result)',
+                     'result.startTest(self); result.stopTest(self)',
+                     'result.startTest(self); result.addSuccess(unittest.TestCase()); result.stopTest(self)'):
+            with self.subTest(body=body):
+                self.write('tests/test_b.py', SAMPLE + '    def run(self, result):\n        ' + body + '\n')
+                self.assertIn('unresolved serial test identities', self.invoke(success=False))
+        self.write('tests/test_b.py', SAMPLE + """
+def load_tests(loader, tests, pattern):
+    return unittest.TestSuite([tests, tests])
+""")
+        self.assertIn('invalid serial discovery inventory', self.invoke(success=False))
+        self.write('tests/test_b.py', SAMPLE + """
+        print('\\nRan 4 tests in 1.000s\\n\\nOK (skipped=1)', flush=True)
+        os._exit(0)
+""")
+        result = subprocess.run([sys.executable, RUNNER], cwd=self.root, env=self.env, text=True,
+                                capture_output=True, timeout=90)
+        self.assertIn('OK (skipped=1)', result.stdout)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Unresolved serial discovery', result.stderr)
+
+    def test_serial_preserves_expected_failures_and_suite_hooks(self):
+        self.write('untracked', 'force the real fallback')
+        self.write('tests/test_b.py', SAMPLE + """
+    @unittest.expectedFailure
+    def test_expected(self):
+        self.fail()
+
+class OriginalSuite(unittest.TestSuite):
+    def run(self, result, debug=False):
+        Path('ran-hook').write_text('yes')
+        return super().run(result, debug)
+
+def load_tests(loader, tests, pattern):
+    return OriginalSuite([tests])
+""")
+        result = subprocess.run([sys.executable, RUNNER], cwd=self.root, env=self.env, text=True,
+                                capture_output=True, timeout=90)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual((self.root / 'ran-hook').read_text(), 'yes')
+        self.assertIn('OK (skipped=1, expected failures=1)', result.stdout)
+        self.assertIn('"expected_failures": 1', result.stdout)
+
     def test_interrupted_worker_and_restart(self):
         self.write('tests/test_b.py', SAMPLE + '        os._exit(0)\n')
         self.commit()

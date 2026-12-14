@@ -38,7 +38,7 @@ PYTHONPATH=src:tests python tests/publication_validation_regression.py
 
 The first command discovers the complete outer inventory. On a clean Linux checkout with capacity it distributes whole test modules across at most three local clones. Each worker rediscovers the inventory, compares the exact assignment and input fingerprint, uses private working, temporary and bytecode directories and executes the assigned cases in discovery order. Keep fixtures local to their module or test. Workers share the interpreter installation, system resources and external environment. They are trusted test processes, without a security sandbox. The supervisor reaps adopted Git processes. Read the single summary with its per-worker counts and times. Executed plus inherited skips equals discovery, with zero reuse. A failed worker, missing completion, duplicate identity, inconsistent skips or changed input fails the gate. Restart interrupted validation from clean inputs. No saved worker result authorizes completion.
 
-For unsupported platforms, constrained resources or unresolved checkout inputs the runner selects the original full serial command before execution. It can also be invoked directly.
+For unsupported platforms, constrained resources or unresolved checkout inputs the runner selects full serial discovery before execution. It runs the original unittest suite and checks ordered outcomes against the discovered identities. The supervising process requires a fresh completion record, consistent counts and a successful exit. An interrupted run must start over. Use the following raw command for diagnostic comparisons only. It lacks the supervisor’s completion check.
 
 ```sh
 PYTHONPATH=src python -m unittest discover -s tests -p "test_*.py" -v
