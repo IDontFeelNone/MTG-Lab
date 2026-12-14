@@ -1,0 +1,95 @@
+{
+  "freeze": {
+    "commit": "36bbd16782c6a6e6c03155e7e65211a8261a1aac",
+    "tree": "c9b12bef4db9496531b40f0b6acbd158c6e5af1a",
+    "implementation": "sha256:4e3e97c3f9f97e9cec714a5d07d301a255a2c1c20e76416eb144456aea2e9c4f"
+  },
+  "design": "Synthetic counterexamples designed after the freeze from the JSON grammar. Expectations calculated by hand before evaluation. Each state lists object keys in input order.",
+  "definitions": {
+    "borrowed": {
+      "version": "state-mana-v1", "cost": "{T}", "choices": ["W", "G"], "output": "chosen",
+      "quantity": {"op": "minimum", "terms": [
+        {"op": "constant", "value": 8},
+        {"op": "product", "terms": [
+          {"op": "objects", "where": [
+            {"field": "zone", "is": "battlefield"}, {"field": "types", "is": "Relic"},
+            {"field": "subtypes", "is": "Vane"}, {"field": "controller", "is": "p"},
+            {"field": "owner", "not": "p"}, {"field": "tapped", "is": false}
+          ]},
+          {"op": "sum", "terms": [
+            {"op": "constant", "value": 1},
+            {"op": "symbols", "symbol": "chosen", "where": [
+              {"field": "zone", "in": ["exile", "hand"]}, {"field": "owner", "is": "p"}
+            ]}
+          ]}
+        ]}
+      ]}
+    },
+    "routes": {
+      "version": "state-mana-v1", "cost": "{T}", "choices": ["W", "G"], "output": "R",
+      "quantity": {"op": "by_color", "cases": {
+        "G": {"op": "maximum", "terms": [
+          {"op": "constant", "value": 2},
+          {"op": "product", "terms": [
+            {"op": "constant", "value": 3},
+            {"op": "objects", "where": [
+              {"field": "colors", "not": "chosen"}, {"field": "color_identity", "is": "chosen"},
+              {"field": "zone", "not_in": ["library", "graveyard"]}, {"field": "mana_value", "in": [1, 4]}
+            ]}
+          ]}
+        ]},
+        "W": {"op": "minimum", "terms": [
+          {"op": "symbols", "symbol": "C", "where": [{"field": "zone", "is": "graveyard"}]},
+          {"op": "objects", "where": [{"field": "colors", "is": "chosen"}]}
+        ]}
+      }}
+    },
+    "alien": {
+      "version": "state-mana-v1", "cost": "{T}", "choices": [], "output": "C",
+      "quantity": {"op": "maximum", "terms": [
+        {"op": "constant", "value": 7}, {"op": "median", "terms": [{"op": "objects", "where": []}]}
+      ]}
+    }
+  },
+  "objects": {
+    "a": {"id":"a","zone":"battlefield","controller":"p","owner":"q","types":["Relic","Tower"],"subtypes":["Vane"],"tapped":false},
+    "b": {"id":"b","zone":"battlefield","controller":"p","owner":"r","types":["Relic"],"subtypes":["Vane","Bell"],"tapped":false},
+    "tapped_b": {"id":"b","zone":"battlefield","controller":"p","owner":"r","types":["Relic"],"subtypes":["Vane","Bell"],"tapped":true},
+    "own": {"id":"d","zone":"battlefield","controller":"p","owner":"p","types":["Relic"],"subtypes":["Vane"],"tapped":false},
+    "away": {"id":"e","zone":"battlefield","controller":"q","owner":"r","types":["Relic"],"subtypes":["Vane"],"tapped":false},
+    "type": {"id":"f","zone":"battlefield","controller":"p","owner":"q","types":["Tower"],"subtypes":["Vane"],"tapped":false},
+    "sub": {"id":"h","zone":"battlefield","controller":"p","owner":"q","types":["Relic"],"subtypes":["Bell"],"tapped":false},
+    "x": {"id":"x","zone":"exile","owner":"p","mana_cost":["{W}","{G}","{2}","{G}"]},
+    "y": {"id":"y","zone":"hand","owner":"p","mana_cost":["{G}","{C}","{G}","{W}"]},
+    "gap": {"id":"x","zone":"exile","owner":"p","mana_cost":{"status":"UNKNOWN"}},
+    "odd": {"id":"x","zone":"exile","owner":"p","mana_cost":["{W}","{G/W}"]},
+    "extra": {"id":"x","zone":"exile","owner":"p","mana_cost":["{W}"],"multiplier":9},
+    "i": {"id":"i","zone":"hand","colors":["W"],"color_identity":["W","G"],"mana_value":1},
+    "j": {"id":"j","zone":"exile","colors":[],"color_identity":["G"],"mana_value":4},
+    "k": {"id":"k","zone":"hand","colors":["G"],"color_identity":["G"],"mana_value":1},
+    "l": {"id":"l","zone":"library","colors":[],"color_identity":["G"],"mana_value":1},
+    "m": {"id":"m","zone":"graveyard","colors":[],"color_identity":[],"mana_value":4,"mana_cost":["{C}","{C}","{2}"]}
+  },
+  "states": {
+    "both": ["a","b","own","away","type","sub","x","y"],
+    "tap": ["a","tapped_b","own","away","type","sub","x","y"],
+    "split": ["m","k","l","j","i"],
+    "empty": [],
+    "unknown": ["a","gap"],
+    "hybrid": ["a","odd"],
+    "extension": ["a","extra"]
+  },
+  "cases": [
+    {"definition":"borrowed","state":"both","choice":"W","gross":{"W":6},"why":"Only a and b pass all six tests. Each supplies 1 plus the two white symbols across x and y."},
+    {"definition":"borrowed","state":"both","choice":"G","gross":{"G":8},"why":"Two vanes times (1 + four green occurrences) gives ten, capped at eight."},
+    {"definition":"borrowed","state":"tap","choice":"G","gross":{"G":5},"why":"Tapping b leaves a alone. The same four occurrences now yield five."},
+    {"definition":"borrowed","state":"empty","choice":"W","gross":{"W":0},"why":"The offset inside the product is multiplied by zero vanes."},
+    {"definition":"routes","state":"split","choice":"G","gross":{"R":6},"why":"Only i and j have green identity without green color in allowed zones. Three times two beats the floor."},
+    {"definition":"routes","state":"split","choice":"W","gross":{"R":1},"why":"Two colorless occurrences in m compete with one white object i. The smaller count produces red."},
+    {"definition":"routes","state":"empty","choice":"G","gross":{"R":2},"why":"The green branch has a floor of two even with no objects."},
+    {"definition":"borrowed","state":"unknown","choice":"W","blocked":"UNKNOWN","why":"An eligible cost is unknown, so the white symbol count is indeterminate."},
+    {"definition":"borrowed","state":"hybrid","choice":"W","blocked":"UNSUPPORTED","why":"The ordinary white symbol cannot justify a partial total alongside a hybrid."},
+    {"definition":"borrowed","state":"extension","choice":"W","blocked":"UNEXPECTED_OR_MISSING_FIELDS","why":"An unexplained multiplier is outside the closed object model."},
+    {"definition":"alien","state":"empty","choice":null,"blocked":"UNSUPPORTED_OPERATION","why":"A fallback constant cannot legalize a nested median."}
+  ]
+}
