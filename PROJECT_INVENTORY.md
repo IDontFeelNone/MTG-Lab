@@ -1,3 +1,13 @@
+# Composable State-Dependent Mana Intelligence V1
+
+The additive `src/card_intelligence/state_mana/` package owns the closed
+definition, written recognition, computation, dependencies and report replay.
+Original examples and preservation evidence live under
+`tests/fixtures/state_mana_v1/`. The existing candidate and market runtimes
+retain their identities.
+
+[Capability and limits](docs/STATE_DEPENDENT_MANA_V1.md). Earlier entries below retain their historical scope.
+
 # Mana-color selection V1 — closed shared interpretation families
 
 Two additive modules support exactly `Add one mana of any color.` with the existing

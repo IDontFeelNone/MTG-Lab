@@ -242,3 +242,27 @@ standing policies and escalation of conflicts, consequential decisions and autho
 expansions. This direction grants no standing-policy execution or authentication
 implementation authority. Existing ChatGPT tasks remain active until replacement
 coverage and actual delivery are demonstrated.
+
+## Autonomous Intelligence and Meta-Intelligence
+
+MTG Lab should do progressively more of its own intellectual work. Continuous
+mechanical learning starts with the ability to tell three kinds of work apart.
+
+- **A.** Apply known computational behavior to another supported question.
+- **B.** Compose existing primitives through reviewed, versioned structured
+  knowledge. A new combination can require review without new Python behavior.
+- **C.** Identify a genuinely missing computation or missing evidence and explain
+  which conclusions depend on it.
+
+Meta-Intelligence is the longer-term ability to assess this boundary, recognize
+recurring gaps and identify missing primitives, analytical tools and sources.
+Under authorization, MTG Lab should investigate options, rank them by expected
+capability gains, practical usefulness and engineering cost, then measure what
+improved on independent examples. Evidence-backed recommendations should help
+the PM, Codex and Owner prioritize development. The state-dependent mana consumer
+provides an early example through explicit missing dependencies and reproducible
+hypotheses. An autonomous improvement engine remains a future objective.
+
+Intelligence confers no authority to modify production code, expand permissions,
+approve changes or promote conclusions. Repository governance and Owner authority
+continue to apply.

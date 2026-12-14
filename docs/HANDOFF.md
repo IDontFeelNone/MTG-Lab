@@ -1,3 +1,12 @@
+# Composable State-Dependent Mana Intelligence V1
+
+Review the runnable example, frozen held-out definitions and native fixture
+replay together. Verify both fresh regression runs, disposable publication
+and independent readback on the proposed tree. Preserve all predecessor
+bindings and leave operations untouched. Stop for independent PM review.
+
+[Capability and limits](STATE_DEPENDENT_MANA_V1.md). Earlier entries below retain their historical scope.
+
 # Release verifier compatibility repair — independent PM review boundary
 
 Canonical main was independently fetched and verified at
