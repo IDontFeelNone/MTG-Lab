@@ -23,12 +23,31 @@ def ledger():
     return json.loads(raw)
 
 
+# Invert only the two PM-273-002 edits, then use the original reviewed
+# discovery ledger unchanged. Offsets address the exact successor bytes.
+TLS_FIXTURE = 'tests/market_production_fixture.py'
+TLS_SUCCESSOR = dict(bytes=15271, sha256='e0032d4aa0f20290e4f5dc402a6a3ac47596facf874129ed7a3fea05be8ca296')
+
+
+def reviewed_fixture(raw):
+    if type(raw) is not bytes or pin(raw) != TLS_SUCCESSOR:
+        raise AssertionError('exact TLS fixture successor required')
+    old = (raw[:1858] + raw[2348:8547]
+           + b'            return original_context(*args,cafile=str(cert),**kwargs)\n'
+           + raw[9456:])
+    if pin(old) != ledger()['replacements'][TLS_FIXTURE]['new']:
+        raise AssertionError('exact reviewed TLS fixture required')
+    return old
+
+
 def preceding(name, raw):
     if name not in NAMES:
         return raw
     if type(raw) is not bytes:
         raise AssertionError('exact named validation bytes required')
     row = ledger()['replacements'][name]
+    if name == TLS_FIXTURE and pin(raw) == TLS_SUCCESSOR:
+        raw = reviewed_fixture(raw)
     actual = pin(raw)
     if actual == row['old'] or actual in row['ancestors']:
         return raw

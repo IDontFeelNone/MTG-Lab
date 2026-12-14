@@ -217,7 +217,9 @@ class AccountingTests(unittest.TestCase):
         self.assertEqual(set(ledger['replacements']), guard.NAMES)
         for name, row in ledger['replacements'].items():
             raw = (guard.ROOT / name).read_bytes()
-            self.assertEqual(guard.pin(raw), row['new'])
+            reviewed = guard.reviewed_fixture(raw) if name == guard.TLS_FIXTURE else raw
+            self.assertEqual(guard.pin(reviewed), row['new'])
+            self.assertEqual(guard.pin(guard.preceding(name, reviewed)), row['old'])
             self.assertEqual(guard.pin(guard.preceding(name, raw)), row['old'])
             with self.assertRaises(AssertionError):
                 guard.preceding(name, raw+b'drift')

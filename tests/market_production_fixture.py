@@ -42,6 +42,19 @@ _CERT=(x509.CertificateBuilder().subject_name(_NAME).issuer_name(_NAME).public_k
     .sign(_TLS_KEY,hashes.SHA256()))
 
 
+_CERT_DER = _CERT.public_bytes(serialization.Encoding.DER)
+
+
+class _FixtureSocket(ssl.SSLSocket):
+    def do_handshake(self, block=False):
+        super().do_handshake(block)
+        # OpenSSL may discover additional directory roots lazily. Even a
+        # normally valid same-host certificate cannot replace this peer.
+        if self.getpeercert(binary_form=True) != _CERT_DER:
+            self.close()
+            raise ssl.SSLCertVerificationError('unexpected loopback certificate')
+
+
 def git(root,*args):
     p=subprocess.run(['git','-C',str(root),*args],capture_output=True,check=True)
     return p.stdout.decode().strip()
@@ -116,7 +129,20 @@ class ControlledProduction:
             connection._create_connection=lambda address,timeout,*a,**k:socket.create_connection(('127.0.0.1',outer.server.server_port),timeout)
             return original_connect(connection)
         def fixture_context(*args,**kwargs):
-            return original_context(*args,cafile=str(cert),**kwargs)
+            context = original_context(*args, cafile=str(cert), **kwargs)
+            if context.cert_store_stats()['x509'] != 1:
+                # cafile adds to existing trust. On CPython, bypass a Python
+                # constructor that preloads roots without touching global SSL.
+                clean = ssl._SSLContext.__new__(type(context), ssl.PROTOCOL_TLS_CLIENT)
+                clean.verify_flags = context.verify_flags
+                clean.load_verify_locations(cafile=str(cert))
+                context = clean
+            if (context.cert_store_stats()['x509'] != 1
+                    or context.get_ca_certs(binary_form=True) != [_CERT_DER]
+                    or context.verify_mode != ssl.CERT_REQUIRED or not context.check_hostname):
+                raise ssl.SSLError('fixture trust could not be isolated')
+            context.sslsocket_class = _FixtureSocket
+            return context
         from market_checkout_transport import GitLoopback
         self.git_service = GitLoopback(self.remote, ctx)
         def env():
