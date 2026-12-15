@@ -10,6 +10,7 @@ from card_intelligence.procedures import coverage
 from card_intelligence.state_mana import reports as state_mana
 from card_intelligence.state_mana.model import Invalid
 from card_rules_pilot.behavior_context import CONTEXT_REFERENCES
+from card_rules_pilot.land_context import read_context
 from gameplay_rules.models import STATE_SCHEMAS_BY_PROFILE
 from gameplay_rules.session import replay_session
 from gameplay_rules.snapshots import load_card_semantics, load_rules_snapshot
@@ -87,6 +88,13 @@ class MechanicalCoverage(unittest.TestCase):
         semantic = self.dimensions['semantic_interpretation']
         partial = {k for k, v in semantic['members'].items() if v == 'PARTIALLY_SUPPORTED'}
         self.assertEqual(partial, set(CONTEXT_REFERENCES))
+        retained = read_context(ROOT / 'reference-reviews')['retained_rules']
+        self.assertEqual(retained['context_id'], semantic['context_id'])
+        self.assertEqual(partial, set(retained['references']))
+        self.assertEqual(retained['semantic_closure'], 'OPEN')
+        self.assertEqual(retained['execution_authority'], 'BLOCKED')
+        for gap in retained['unresolved_frontiers']:
+            self.assertNotIn(gap['target'], self.dimensions['structured_rules']['members'])
         self.assertEqual(semantic['counts']['FULLY_SUPPORTED'], 0)
         self.assertEqual(semantic['counts']['UNVERIFIED'], 80)
 
