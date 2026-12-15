@@ -116,3 +116,15 @@ ordinary-symbol counts, variable quantities and choice-dependent explicitly
 hypothetical evaluation. Preserve its missing-rules prerequisites and independently
 reviewed historical runtime/versioning requirement before changing any 354-file
 binding. The market milestone neither reopens nor implements that assessment.
+
+## Composable state-dependent mana V1
+
+The implementation authorized after the assessment above now supports pending
+written readings and structured hypothetical definitions. One evaluator combines
+object selection, counting, ordinary symbol projections, arithmetic and explicit
+color alternatives. Its output is conditional gross mana with an inspectable
+trace. The prior 354-file runtime remains intact. General color, choice, symbol
+and devotion prerequisites remain open for authoritative interpretation.
+
+See [the V1 contract and runnable example](STATE_DEPENDENT_MANA_V1.md) for
+the representation, bounded evidence path, rules dependencies and replay.

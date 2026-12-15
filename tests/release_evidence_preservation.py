@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import tempfile
 import record_checkout_preservation as checkout
+import state_mana_preservation as state_mana
 ROOT=Path(__file__).resolve().parents[1]
 LEDGER=ROOT/'tests/fixtures/release_evidence_v1/successors.json'
 _LEDGER_CACHE=None
@@ -35,6 +36,7 @@ def ledger():
     return d
 
 def document_bytes(name,raw):
+    raw = state_mana.preceding(name, raw)
     # Only the exact current successor is reversed here. Older document owners
     # retain their own complete pin/type/suffix checks for every other input.
     if type(name)is str and type(raw)is bytes:
@@ -64,6 +66,8 @@ def preceding_bytes(name,raw):
     return old
 
 def is_addition(path,root=ROOT):
+    if state_mana.is_addition(path, root):
+        return True
     name=path.relative_to(root).as_posix();d=ledger()
     if name not in d['additions'] and name!='tests/fixtures/release_evidence_v1/successors.json':return False
     if any(x.is_symlink()for x in(path,*path.parents))or not path.is_file()or path.stat().st_mode&0o111:raise AssertionError('ordinary release addition required')

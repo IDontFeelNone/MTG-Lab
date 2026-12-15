@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import state_mana_preservation as state_mana
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT/'tests/fixtures/fresh_discovery_v1/successors.json'
@@ -41,6 +42,7 @@ def reviewed_fixture(raw):
 
 
 def preceding(name, raw):
+    raw = state_mana.preceding(name, raw)
     if name not in NAMES:
         return raw
     if type(raw) is not bytes:

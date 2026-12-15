@@ -1,3 +1,12 @@
+# Composable State-Dependent Mana Intelligence V1
+
+The assessment has advanced to a bounded implementation for review. Extend
+coverage through reviewed compositions where existing primitives suffice.
+Legal choice, devotion and effective characteristics still require applicable
+evidence. New computation and new source use require separate authorization.
+
+[Capability and limits](STATE_DEPENDENT_MANA_V1.md). Earlier entries below retain their historical scope.
+
 # Mana-color selection V1 — closed shared interpretation families
 
 Two additive modules support exactly `Add one mana of any color.` with the existing
