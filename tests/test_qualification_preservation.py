@@ -87,12 +87,22 @@ class QualificationPreservation(unittest.TestCase):
         before = historical.ledger()['production'] | source_pins(prior.ledger())
         self.assertEqual(len(before), 361)
         self.assertEqual(old.dependency_inventory(), before)
-        added = source_pins(guard.ledger())
+
+        def identity(files):
+            material = dict(domain='mana-qualification-implementation-v1', content=dict(files=files))
+            raw = json.dumps(material, sort_keys=True, separators=(',', ':')).encode()
+            return 'sha256:' + hashlib.sha256(raw).hexdigest()
+
+        original = before | source_pins(guard.ledger())
+        self.assertEqual(identity(original),
+                         'sha256:9314d4f7df57a67c57c5c50e2b384842b09c0e2029dd94e2debcb60b17a1a5d8')
+        added = source_pins(dict(additions=guard.current_additions()))
         self.assertTrue(added.keys().isdisjoint(before))
         pins = before | added
         self.assertEqual(len(pins), 369)
         self.assertEqual(reports.dependency_inventory(), pins)
-        material = dict(domain='mana-qualification-implementation-v1', content=dict(files=pins))
-        raw = json.dumps(material, sort_keys=True, separators=(',', ':')).encode()
-        self.assertEqual(reports.implementation_identity(), 'sha256:' + hashlib.sha256(raw).hexdigest())
+        self.assertEqual(set(original.items()) - set(pins.items()),
+                         {('card_intelligence/mana_qualification/evaluation.py',
+                           '79501524882f95463e2c3648791913f0bdef5d566e43fdd890ef77e807617b13')})
+        self.assertEqual(reports.implementation_identity(), identity(pins))
         checks.Preservation.check_imports(self, added, pins)

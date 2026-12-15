@@ -25,6 +25,10 @@ def observed(report):
     return dict(status=report['status'], alternatives=alternatives)
 
 
+# Run the original sealed definitions unchanged on the separately frozen correction.
+CORRECTED = 'sha256:fb72419511da4a0e8d0cbed4661662fe4fd4cab5e8ccd263968d9cb28b55ab7b'
+
+
 class HeldOutQualification(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -32,9 +36,12 @@ class HeldOutQualification(unittest.TestCase):
         if hashlib.sha256(contents).hexdigest() != SEALED_DIGEST:
             raise AssertionError('The sealed held-out hypotheses changed')
         cls.fixture = json.loads(contents)
-        cls.frozen = cls.fixture['freeze']['implementation']
+        if cls.fixture['freeze']['implementation'] != (
+                'sha256:9314d4f7df57a67c57c5c50e2b384842b09c0e2029dd94e2debcb60b17a1a5d8'):
+            raise AssertionError('The historical freeze changed')
+        cls.frozen = CORRECTED
         if reports.implementation_identity() != cls.frozen:
-            raise AssertionError('The implementation differs from the held-out freeze')
+            raise AssertionError('The implementation differs from the corrective freeze')
 
     def test_compositions(self):
         for group in self.fixture['compositions']:
@@ -62,3 +69,21 @@ class HeldOutQualification(unittest.TestCase):
                         else 'UNSUPPORTED_OPERATION')
                 with self.assertRaisesRegex(ValueError, f'^{code}$'):
                     reports.evaluate(request(case['definition'], case))
+
+    def test_subtotal_challenge(self):
+        # Independent hand expectations sealed in c2c5e25 after the correction.
+        raw = FIXTURE.with_name('subtotal_challenge.json').read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         '08f62c07117b47c6395f1b1159a6fc88d1f8771178a161593af69f4a4f5198dc')
+        data = json.loads(raw)
+        for case in data['cases']:
+            with self.subTest(case=case['id']):
+                req = request(data['definition'], dict(case, premises=None))
+                if case['expected'] == 'QUANTITY_LIMIT':
+                    with self.assertRaisesRegex(ValueError, '^QUANTITY_LIMIT$'):
+                        reports.evaluate(req)
+                else:
+                    report = reports.evaluate(req)
+                    row, = report['evaluation']['alternatives']
+                    actual = dict(status=report['status'], totals=row['totals'])
+                    self.assertEqual(actual, case['expected'], case['rationale'])

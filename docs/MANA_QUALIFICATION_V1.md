@@ -137,7 +137,20 @@ relevant cost remains unresolved. No printed characteristic supplies an
 effective characteristic. Supplied color, identity, mana value, controller,
 owner, cost and production remain independent. Use local comparisons against
 mana_value or cost for numeric thresholds. A known subtotal above the quantity
-limit refuses a sum even when another contribution is missing.
+limit refuses a sum even when another contribution is missing. An unresolved
+trace can carry a positive `lower_bound` while its value stays null. This
+bound proves excess only. It never supplies a missing operand or decides
+a comparison. Only confirmed objects, selected branches and compatible
+components within one alternative contribute. Sums, products and extrema
+use the same operation over nonnegative bounds. An unknown factor can
+still be zero. A bound of exactly 1,000,000 permits an unresolved result.
+
+For example, with X equal to 600,000 and Y missing, X + (X + Y) exceeds
+the limit even when the two terms are split across simultaneous components
+of the same kind. For the original pre-correction reports and sealed
+examples use the reviewed checkout `6a8bdbd9b4be25e871b199b96dc10eac3cc310ab`.
+The corrected evaluator has its own implementation identity. Keep the
+original reports separate from fresh evaluation of the same questions.
 
 The Python entry is `card_intelligence.mana_qualification.reports.evaluate`.
 Use a structured definition or the synthetic source object with exact text,
