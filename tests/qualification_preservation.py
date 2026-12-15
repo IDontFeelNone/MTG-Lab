@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import procedure_preservation as procedure
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / 'tests/fixtures/mana_qualification_v1/successors.json'
@@ -52,6 +53,7 @@ def current_additions():
 
 def preceding(name, raw):
     """Reverse only exact new document bytes before applying all older guards."""
+    raw = procedure.preceding(name, raw)
     if type(name) is str and name in PREFIX | SUFFIX and type(raw) is bytes:
         row = ledger()['documents'][name]
         if pin(raw) == row['new']:
@@ -64,6 +66,8 @@ def preceding(name, raw):
 
 
 def is_addition(path, root=ROOT):
+    if procedure.is_addition(path, root):
+        return True
     name = path.relative_to(root).as_posix()
     if name not in ADDITIONS:
         return False
