@@ -1,3 +1,12 @@
+# Composable Mana Qualification and Symbol Intelligence V1
+
+Review the original example, the separately sealed compositions and their
+declarations against the full discovery, expansion and readback evidence.
+Confirm the predecessor identity and explicit successor policy before
+comparing results. Stop at independent PM review. Operations remain separate.
+
+[Contract and runnable examples](MANA_QUALIFICATION_V1.md). Older entries below retain their historical scope.
+
 # Composable State-Dependent Mana Intelligence V1
 
 Review the runnable example, frozen held-out definitions and native fixture

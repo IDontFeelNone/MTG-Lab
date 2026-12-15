@@ -128,3 +128,13 @@ and devotion prerequisites remain open for authoritative interpretation.
 
 See [the V1 contract and runnable example](STATE_DEPENDENT_MANA_V1.md) for
 the representation, bounded evidence path, rules dependencies and replay.
+
+## Composable mana qualification and symbol intelligence V1
+
+The [qualification consumer](MANA_QUALIFICATION_V1.md) reuses the state-mana
+runtime for historical questions, written evidence and compatible computation.
+An explicit successor definition can now ask several questions about one
+symbol inventory, qualify objects by cost, branch on thresholds and explain
+simultaneous gross outputs. The earlier interpretation and report identities
+remain unchanged. Neither a contribution nor a proposed payment alternative
+establishes a legal devotion total or playable ability.
