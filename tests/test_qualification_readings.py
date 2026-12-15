@@ -3,6 +3,7 @@ import tempfile
 import unittest
 
 from card_intelligence.candidate_evidence_v2 import CandidateEvidenceError
+from card_intelligence.mana_qualification import reports
 from card_intelligence.mana_qualification.recognition import read
 from card_rules_pilot import contract
 from private_factual_candidate_fixture import SnapshotFixture, card_key, request
@@ -42,7 +43,11 @@ class Readings(unittest.TestCase):
         native = dict(query=fixture.query, controls=fixture.controls)
         req = dict(candidate=dict(request(), index=0, scope_assumption=None),
                    state=dict(objects=[]), choice=None, premises=None)
-        result = read(req, **native)
+        operation = dict(candidate=req['candidate'], state=req['state'], bindings={},
+                         variables={}, premises=None)
+        report = reports.evaluate(operation, **native)
+        self.assertEqual(report['evaluation']['alternatives'][0]['totals'], dict(U=2, C=1, G=1))
+        result = report['reading']
         self.assert_mixed(result)
         reading = result['predecessor']['reading']
         self.assertEqual(reading['field']['value'], MIXED)
@@ -58,7 +63,7 @@ class Readings(unittest.TestCase):
         path = fixture.oracle_workspace / 'output/report.json'
         path.write_bytes(path.read_bytes()+b'changed')
         with self.assertRaises(CandidateEvidenceError):
-            read(req, **native)
+            reports.replay(operation, report, expected_id=report["report_id"], **native)
 
     def test_positions(self):
         text = MIXED + '\n' + MIXED

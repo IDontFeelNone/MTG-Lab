@@ -2,6 +2,7 @@
 from itertools import product
 import operator
 
+from card_rules_pilot import contract
 from ..state_mana import evaluation as prior
 from ..state_mana import model as m
 from . import symbols
@@ -11,11 +12,11 @@ _COMPARE = dict(eq=operator.eq, ne=operator.ne, gt=operator.gt, lt=operator.lt,
 
 
 def _total(values):
-    if None in values:
-        return None
-    total = sum(values)
+    # Every contribution is nonnegative. A known overflow cannot be
+    # repaired by resolving a missing contribution.
+    total = sum(v for v in values if v is not None)
     m.require(total <= m.MAX_QUANTITY, 'QUANTITY_LIMIT')
-    return total
+    return None if None in values else total
 
 
 class _Evaluation(prior._Evaluation):
@@ -99,8 +100,9 @@ class _Evaluation(prior._Evaluation):
                 terms.append(1)
             else:
                 terms.append(self.cost(obj, node['policy'])['value'])
+        total = _total(terms)
         trace = dict(op=node['op'], where=node['where'], qualifying=matched, excluded=excluded,
-                     unresolved=gaps, having=having, value=None if gaps else _total(terms))
+                     unresolved=gaps, having=having, value=None if gaps else total)
         if node['op'] == 'symbols':
             trace['policy'] = node['policy']
         return trace
@@ -110,7 +112,10 @@ class _Evaluation(prior._Evaluation):
         # Named choices are resolved here, never by the V1 implicit choice node.
         op = node['op']
         if op in ('constant', 'objects', 'symbols', 'sum', 'product', 'minimum', 'maximum'):
-            return super().evaluate(node, obj)
+            trace = super().evaluate(node, obj)
+            if op == 'sum' and trace['value'] is None:
+                _total([term['value'] for term in trace['terms']])
+            return trace
         self.charge(1)
         if op == 'variable':
             value = self.variables.get(node['name'])
@@ -158,7 +163,7 @@ def compute(definition, state, inventory, bindings, variables):
     remaining = prior.MAX_TRACE_BYTES
     for values in product(*domains):
         row = engine.alternative(definition['outputs'], dict(zip(keys, values)))
-        remaining -= len(m.contract.owned(row, limit=prior.MAX_TRACE_BYTES))
+        remaining -= len(contract.owned(row, limit=prior.MAX_TRACE_BYTES))
         m.require(remaining >= 0, 'TRACE_LIMIT')
         alternatives.append(row)
     pending = sorted(choices.keys() - bindings.keys())
