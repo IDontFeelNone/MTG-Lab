@@ -16,7 +16,7 @@ class Preservation(unittest.TestCase):
     def test_documents(self):
         for name, row in guard.ledger()['documents'].items():
             with self.subTest(name=name):
-                raw = (guard.ROOT / name).read_bytes()
+                raw = guard.qualification.preceding(name, (guard.ROOT / name).read_bytes())
                 self.assertEqual(guard.pin(raw), row['new'])
                 old = guard.preceding(name, raw)
                 self.assertEqual(guard.pin(old), row['old'])
@@ -65,6 +65,9 @@ class Preservation(unittest.TestCase):
         raw = json.dumps(material, sort_keys=True, separators=(',', ':')).encode()
         self.assertEqual(reports.implementation_identity(), 'sha256:' + hashlib.sha256(raw).hexdigest())
 
+        self.check_imports(added, pins)
+
+    def check_imports(self, added, pins):
         # Walk local imports without importing the CLI or executing any source.
         root = guard.ROOT / 'src'
         pending, visited = set(added), set()
