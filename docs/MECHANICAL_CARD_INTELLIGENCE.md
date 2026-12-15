@@ -138,3 +138,15 @@ symbol inventory, qualify objects by cost, branch on thresholds and explain
 simultaneous gross outputs. The earlier interpretation and report identities
 remain unchanged. Neither a contribution nor a proposed payment alternative
 establishes a legal devotion total or playable ability.
+
+## Composable procedure intelligence
+
+[The procedure evaluator](MECHANICAL_PROCEDURES_V1.md) uses versioned
+hypothetical knowledge to connect population queries and resource
+feasibility. [Six independent measures](MECHANICAL_COVERAGE_V1.md)
+distinguish source availability, representation, interpretation,
+computation, profile execution and verified interactions. Use the
+Accelerated Engineering Strategy to test new combinations first and
+prioritize reusable operations for unresolved needs. Continuous mechanical
+learning can inform strategic, deck, competitive and market investigation.
+This does not grant execution authority or permission to acquire data.

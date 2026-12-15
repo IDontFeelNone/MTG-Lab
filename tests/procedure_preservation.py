@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / 'tests/fixtures/mechanical_procedures_v1/successors.json'
-SHA256 = 'UNSEALED'
+SHA256 = '74c8dfde9ba09701bff872fe95049578a8e098102dce0592746785cf4196c0ce'
 BASE = '981bd44b3f84e8d4bc27c6891e0c92dff45cede4'
 TREE = '2cfc959fd6858651fd603b6a54b219d97a9fe45c'
 PREFIX = frozenset({'PROJECT_INVENTORY.md', 'docs/PROJECT_STATUS.md', 'docs/ROADMAP.md',

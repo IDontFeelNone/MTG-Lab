@@ -164,3 +164,20 @@ continuations, exclusions and duplicate checks would need independent
 validation before publishing any denominator. Raw retention, dissemination,
 model export, service rights, new semantic approvals and gameplay activation
 are separate decisions. None is required for the baseline above.
+
+## Successor comparison
+
+The CLI returns the baseline under `baseline` and exercises a separate
+`computational_panel` with the same nine hypothesis IDs. The original
+five definitions still match their 33 alternative-outcome cases. The
+four preserved refusal cases now have hypothetical numerical answers
+after explicit opt-in to the successor grammar. The independent
+`test_frozen_questions` check expects union 3, lower median 5, peer
+group 1 and position sum 21. This brings the bounded computational
+comparison to nine answerable definitions. These are known regression
+questions. Keep the new blind procedure cases separate.
+
+Run `PYTHONPATH=src:tests python -m unittest -v test_mechanical_population test_mechanical_procedure test_mechanical_fictional`
+to verify the answers, control transfer, timing, cost and assignment
+interactions, and compare a declared procedure to native fictional
+transitions. No new source, semantic unit or execution profile is claimed.

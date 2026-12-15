@@ -229,3 +229,36 @@ and use its matching replay command. New reports bind the 369 predecessor
 files, six additional existing dependencies and nine procedure modules.
 Test-only finite inverses check exact additions and restore historical
 document bytes. No historical definition opts in implicitly.
+
+## Worked outcome
+
+In the comparison above two controlled creatures share Scout and together
+supply three distinct subtype labels. The first tap offers three C. A
+second tap costs one generic and offers two W because the shared group
+exists and the two qualifying occurrences each count once. C, W, W and
+one generic remain payable with nothing left. Changing only the second
+creature's controller leaves two labels and no shared group. Production
+falls to two C and zero W. After the activation charge, one C remains.
+The spell is short two W and one generic. Both examples keep ownership
+and the proposed payment timing fixed.
+
+## Validation capacity
+
+The fresh discovery runner retains its original worker and serial
+completion checks. Successful verbose output now uses `outer-ok-v1` for
+runs of ordinary successes where encoding saves bytes. Each numbered
+chunk restores at most 32 original rows. Decode a complete local or
+GitHub log from the checkout root with
+
+```sh
+PYTHONPATH=src:tests python -c 'from fresh_discovery_policy import expand_log; import sys; sys.stdout.buffer.write(expand_log(sys.stdin.buffer.read()))' < job.log > expanded.log
+```
+
+Both frame hashes, chunk order and the decoded size bound must verify.
+Compare the sorted decoded identities, outcomes and explicit skip reasons
+to independent discovery, the summary fingerprint and the trusted run's
+checkout. The frame alone grants no evidence reuse. Small, incompressible,
+legacy and failed transcripts stay verbose. Nested execution and its
+digest, the publication receipt and the original production deadline
+remain unchanged. This change touches the discovery policy, so a merge
+requires full post-merge validation under the existing classification.
