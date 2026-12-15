@@ -1,5 +1,6 @@
 """Evaluate validated hypotheses with per-alternative projection evidence."""
 from itertools import product
+import math
 import operator
 
 from card_rules_pilot import contract
@@ -11,12 +12,31 @@ _COMPARE = dict(eq=operator.eq, ne=operator.ne, gt=operator.gt, lt=operator.lt,
                 ge=operator.ge, le=operator.le)
 
 
-def _total(values):
-    # Every contribution is nonnegative. A known overflow cannot be
-    # repaired by resolving a missing contribution.
-    total = sum(v for v in values if v is not None)
-    m.require(total <= m.MAX_QUANTITY, 'QUANTITY_LIMIT')
-    return None if None in values else total
+def _lower(term):
+    # Zero is the universal lower bound, never a replacement for a missing value.
+    return term['value'] if term['value'] is not None else term.get('lower_bound', 0)
+
+
+def _quantity(value, lower):
+    m.require(lower <= m.MAX_QUANTITY, 'QUANTITY_LIMIT')
+    if value is None and lower:
+        return dict(value=None, lower_bound=lower)
+    return dict(value=value)
+
+
+def _forward(term):
+    return _quantity(term['value'], _lower(term))
+
+
+def _total(terms, *, gaps=False):
+    lower = sum(map(_lower, terms))
+    unresolved = gaps or any(term['value'] is None for term in terms)
+    return _quantity(None if unresolved else lower, lower)
+
+
+# These operations are monotone on nonnegative quantities. Apply the operation
+# to all child bounds together (a zero factor can eliminate a product bound).
+_REDUCE = dict(sum=sum, product=math.prod, minimum=min, maximum=max)
 
 
 class _Evaluation(prior._Evaluation):
@@ -43,8 +63,8 @@ class _Evaluation(prior._Evaluation):
                 rows = [dict(symbols.project(item, self.policies[key], self.bindings,
                                              self.variables), position=item['position'])
                         for item in occurrences]
-                target[oid] = dict(value=_total([r['value'] for r in rows]), contributions=rows)
-        return dict(op='cost', policy=key, object_id=oid, value=target[oid]['value'])
+                target[oid] = dict(contributions=rows, **_total(rows))
+        return dict(op='cost', policy=key, object_id=oid, **_forward(target[oid]))
 
     def condition(self, node, obj):
         self.charge(1)
@@ -97,12 +117,11 @@ class _Evaluation(prior._Evaluation):
                 continue
             matched.append(oid)
             if node['op'] == 'objects':
-                terms.append(1)
+                terms.append(dict(value=1))
             else:
-                terms.append(self.cost(obj, node['policy'])['value'])
-        total = _total(terms)
+                terms.append(self.cost(obj, node['policy']))
         trace = dict(op=node['op'], where=node['where'], qualifying=matched, excluded=excluded,
-                     unresolved=gaps, having=having, value=None if gaps else total)
+                     unresolved=gaps, having=having, **_total(terms, gaps=bool(gaps)))
         if node['op'] == 'symbols':
             trace['policy'] = node['policy']
         return trace
@@ -113,8 +132,9 @@ class _Evaluation(prior._Evaluation):
         op = node['op']
         if op in ('constant', 'objects', 'symbols', 'sum', 'product', 'minimum', 'maximum'):
             trace = super().evaluate(node, obj)
-            if op == 'sum' and trace['value'] is None:
-                _total([term['value'] for term in trace['terms']])
+            if op in _REDUCE and trace['value'] is None:
+                lower = _REDUCE[op](map(_lower, trace['terms']))
+                trace.update(_quantity(None, lower))
             return trace
         self.charge(1)
         if op == 'variable':
@@ -128,14 +148,14 @@ class _Evaluation(prior._Evaluation):
         if op == 'by_color':
             color = self.bindings[node['choice']]
             trace = self.evaluate(node['cases'][color], obj)
-            return dict(op=op, choice=node['choice'], branch=color, result=trace, value=trace['value'])
+            return dict(op=op, choice=node['choice'], branch=color, result=trace, **_forward(trace))
         if op == 'if':
             test = self.condition(node['condition'], obj)
             if test['value'] is None:
                 return dict(op=op, condition=test, branch=None, value=None)
             side = 'then' if test['value'] else 'otherwise'
             trace = self.evaluate(node[side], obj)
-            return dict(op=op, condition=test, branch=side, result=trace, value=trace['value'])
+            return dict(op=op, condition=test, branch=side, result=trace, **_forward(trace))
         raise m.Invalid('UNSUPPORTED_OPERATION')
 
     def alternative(self, outputs, bindings):
@@ -147,8 +167,8 @@ class _Evaluation(prior._Evaluation):
                 kind = bindings[kind[1:]]
             trace = self.evaluate(item['quantity'], None)
             components.append(dict(id=item['id'], kind=kind, quantity=trace['value'], trace=trace))
-            groups.setdefault(kind, []).append(trace['value'])
-        totals = {kind: _total(values) for kind, values in groups.items()}
+            groups.setdefault(kind, []).append(trace)
+        totals = {kind: _total(terms)['value'] for kind, terms in groups.items()}
         return dict(bindings=bindings, components=components, totals=totals,
                     projections=self.projections, resolved=None not in totals.values())
 
