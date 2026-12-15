@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import qualification_preservation as qualification
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / 'tests/fixtures/state_mana_v1/successors.json'
@@ -38,6 +39,7 @@ def _verified(raw):
 
 def preceding(name, raw):
     """Reverse only exact successor bytes. Older guards verify all other inputs."""
+    raw = qualification.preceding(name, raw)
     if type(name) is str and name in PREFIX | SUFFIX and type(raw) is bytes:
         row = ledger()['documents'][name]
         if pin(raw) == row['new']:
@@ -50,6 +52,8 @@ def preceding(name, raw):
 
 
 def is_addition(path, root=ROOT):
+    if qualification.is_addition(path, root):
+        return True
     name = path.relative_to(root).as_posix()
     if name not in ADDITIONS:
         return False

@@ -1,3 +1,12 @@
+# Composable Mana Qualification and Symbol Intelligence V1
+
+The qualification increment supports reviewed combinations of existing
+computations through explicit definitions. General payment, legal devotion,
+effective characteristics and new source use still require appropriate
+evidence and approval. No follow-on implementation is authorized here.
+
+[Contract and runnable examples](MANA_QUALIFICATION_V1.md). Older entries below retain their historical scope.
+
 # Composable State-Dependent Mana Intelligence V1
 
 The assessment has advanced to a bounded implementation for review. Extend

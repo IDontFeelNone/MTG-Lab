@@ -1,0 +1,497 @@
+{
+  "cases": [
+    {
+      "bindings": {
+        "dye": "R"
+      },
+      "expected": {
+        "status": "EVALUATED",
+        "totals": {
+          "C": 3,
+          "R": 1000000
+        }
+      },
+      "id": "exact_cap",
+      "rationale": "Two X plus Y give 400000. Doubling gives 800000. W/U matches only U, so reserve contributes 200000. G/U and both B/R/P each give one C.",
+      "state": {
+        "objects": [
+          {
+            "id": "mist",
+            "mana_cost": [
+              "{Y}"
+            ],
+            "zone": "battlefield"
+          },
+          {
+            "id": "lens",
+            "mana_cost": [
+              "{X}",
+              "{G/U}",
+              "{X}",
+              "{B/R/P}",
+              "{B/R/P}"
+            ],
+            "zone": "battlefield"
+          },
+          {
+            "id": "foil",
+            "mana_cost": [
+              "{W/U}"
+            ],
+            "zone": "exile"
+          }
+        ]
+      },
+      "variables": {
+        "X": 199999,
+        "Y": 2,
+        "Z": 0
+      }
+    },
+    {
+      "bindings": {
+        "dye": "R"
+      },
+      "expected": {
+        "status": "UNRESOLVED",
+        "totals": {
+          "C": 3,
+          "R": null
+        }
+      },
+      "id": "missing_at_cap",
+      "rationale": "Even with Y missing, two X reach the cap, guaranteeing 800000. W/U gives one match so the reserve floor is 200000. Missing Z leaves the total open at the inclusive limit. The three battlefield pairs still give one C each.",
+      "state": {
+        "objects": [
+          {
+            "id": "mist",
+            "mana_cost": [
+              "{Y}"
+            ],
+            "zone": "battlefield"
+          },
+          {
+            "id": "lens",
+            "mana_cost": [
+              "{X}",
+              "{G/U}",
+              "{X}",
+              "{B/R/P}",
+              "{B/R/P}"
+            ],
+            "zone": "battlefield"
+          },
+          {
+            "id": "foil",
+            "mana_cost": [
+              "{W/U}"
+            ],
+            "zone": "exile"
+          }
+        ]
+      },
+      "variables": {
+        "X": 200000
+      }
+    },
+    {
+      "bindings": {
+        "dye": "R"
+      },
+      "expected": "QUANTITY_LIMIT",
+      "id": "extra_exile",
+      "rationale": "Two X guarantee 400000 before doubling even with Y missing. U/R supplies two matches, so the exile adds one. The reserve is at least 200001 regardless of Z, forcing at least 1000001 R.",
+      "state": {
+        "objects": [
+          {
+            "id": "mist",
+            "mana_cost": [
+              "{Y}"
+            ],
+            "zone": "battlefield"
+          },
+          {
+            "id": "lens",
+            "mana_cost": [
+              "{X}",
+              "{G/U}",
+              "{X}",
+              "{B/R/P}",
+              "{B/R/P}"
+            ],
+            "zone": "battlefield"
+          },
+          {
+            "id": "foil",
+            "mana_cost": [
+              "{U/R}"
+            ],
+            "zone": "exile"
+          }
+        ]
+      },
+      "variables": {
+        "X": 200000
+      }
+    },
+    {
+      "bindings": {
+        "dye": "R"
+      },
+      "expected": {
+        "status": "UNRESOLVED",
+        "totals": {
+          "C": 3,
+          "R": null
+        }
+      },
+      "id": "near_cap_tie",
+      "rationale": "Two X alone give 399998, so the doubled floor is 799996. Z beats 200001, bringing the floor to 1000000. Y could be zero or positive. Each battlefield pair supplies one C.",
+      "state": {
+        "objects": [
+          {
+            "id": "mist",
+            "mana_cost": [
+              "{Y}"
+            ],
+            "zone": "battlefield"
+          },
+          {
+            "id": "lens",
+            "mana_cost": [
+              "{X}",
+              "{G/U}",
+              "{X}",
+              "{B/R/P}",
+              "{B/R/P}"
+            ],
+            "zone": "battlefield"
+          },
+          {
+            "id": "foil",
+            "mana_cost": [
+              "{U/R}"
+            ],
+            "zone": "exile"
+          }
+        ]
+      },
+      "variables": {
+        "X": 199999,
+        "Z": 200004
+      }
+    },
+    {
+      "bindings": {
+        "dye": "R"
+      },
+      "expected": "QUANTITY_LIMIT",
+      "id": "near_cap_over",
+      "rationale": "With Y missing the doubled floor stays 799996. Z raises the reserve to 200005, forcing 1000001 R even at zero Y.",
+      "state": {
+        "objects": [
+          {
+            "id": "mist",
+            "mana_cost": [
+              "{Y}"
+            ],
+            "zone": "battlefield"
+          },
+          {
+            "id": "lens",
+            "mana_cost": [
+              "{X}",
+              "{G/U}",
+              "{X}",
+              "{B/R/P}",
+              "{B/R/P}"
+            ],
+            "zone": "battlefield"
+          },
+          {
+            "id": "foil",
+            "mana_cost": [
+              "{U/R}"
+            ],
+            "zone": "exile"
+          }
+        ]
+      },
+      "variables": {
+        "X": 199999,
+        "Z": 200005
+      }
+    },
+    {
+      "bindings": {
+        "dye": "R"
+      },
+      "expected": "QUANTITY_LIMIT",
+      "id": "overflow_before_cap",
+      "rationale": "The first object has unknown Y. The two X occurrences on the second object alone give 1000002, exceeding the selected projection limit before the minimum applies.",
+      "state": {
+        "objects": [
+          {
+            "id": "mist",
+            "mana_cost": [
+              "{Y}"
+            ],
+            "zone": "battlefield"
+          },
+          {
+            "id": "lens",
+            "mana_cost": [
+              "{X}",
+              "{G/U}",
+              "{X}",
+              "{B/R/P}",
+              "{B/R/P}"
+            ],
+            "zone": "battlefield"
+          },
+          {
+            "id": "foil",
+            "mana_cost": [
+              "{W/U}"
+            ],
+            "zone": "exile"
+          }
+        ]
+      },
+      "variables": {
+        "X": 500001,
+        "Z": 0
+      }
+    },
+    {
+      "bindings": {
+        "dye": "G"
+      },
+      "expected": {
+        "status": "EVALUATED",
+        "totals": {
+          "C": 2,
+          "G": 5,
+          "R": 200001
+        }
+      },
+      "id": "inactive_projection",
+      "rationale": "Green selects five without projecting variables. G/U qualifies the exile for one, giving 200001 R. On the battlefield G/U contributes two C and both B/R/P contribute zero.",
+      "state": {
+        "objects": [
+          {
+            "id": "mist",
+            "mana_cost": [
+              "{Y}"
+            ],
+            "zone": "battlefield"
+          },
+          {
+            "id": "lens",
+            "mana_cost": [
+              "{X}",
+              "{G/U}",
+              "{X}",
+              "{B/R/P}",
+              "{B/R/P}"
+            ],
+            "zone": "battlefield"
+          },
+          {
+            "id": "foil",
+            "mana_cost": [
+              "{G/U}"
+            ],
+            "zone": "exile"
+          }
+        ]
+      },
+      "variables": {
+        "X": 500001,
+        "Z": 0
+      }
+    },
+    {
+      "bindings": {
+        "dye": "R"
+      },
+      "expected": {
+        "status": "UNRESOLVED",
+        "totals": {
+          "C": 3,
+          "R": null
+        }
+      },
+      "id": "gap_in_exile",
+      "rationale": "The exact doubled amount is 800000. A missing exile cost leaves qualification open and the reserve floor at 200000. An extra one is possible but unproved. Each battlefield pair contributes one C.",
+      "state": {
+        "objects": [
+          {
+            "id": "mist",
+            "mana_cost": [
+              "{Y}"
+            ],
+            "zone": "battlefield"
+          },
+          {
+            "id": "lens",
+            "mana_cost": [
+              "{X}",
+              "{G/U}",
+              "{X}",
+              "{B/R/P}",
+              "{B/R/P}"
+            ],
+            "zone": "battlefield"
+          },
+          {
+            "id": "foil",
+            "zone": "exile"
+          }
+        ]
+      },
+      "variables": {
+        "X": 199999,
+        "Y": 2,
+        "Z": 0
+      }
+    }
+  ],
+  "definition": {
+    "choices": {
+      "dye": [
+        "R",
+        "G"
+      ]
+    },
+    "cost": "{3}, {T}",
+    "outputs": [
+      {
+        "id": "tint",
+        "kind": "$dye",
+        "quantity": {
+          "cases": {
+            "G": {
+              "op": "constant",
+              "value": 5
+            },
+            "R": {
+              "op": "product",
+              "terms": [
+                {
+                  "op": "constant",
+                  "value": 2
+                },
+                {
+                  "op": "minimum",
+                  "terms": [
+                    {
+                      "op": "constant",
+                      "value": 400000
+                    },
+                    {
+                      "op": "symbols",
+                      "policy": "pulse",
+                      "where": [
+                        {
+                          "field": "zone",
+                          "is": "battlefield"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "choice": "dye",
+          "op": "by_color"
+        }
+      },
+      {
+        "id": "reserve",
+        "kind": "R",
+        "quantity": {
+          "op": "maximum",
+          "terms": [
+            {
+              "name": "Z",
+              "op": "variable"
+            },
+            {
+              "op": "sum",
+              "terms": [
+                {
+                  "op": "constant",
+                  "value": 200000
+                },
+                {
+                  "having": {
+                    "left": {
+                      "op": "cost",
+                      "policy": "pair"
+                    },
+                    "op": "compare",
+                    "right": {
+                      "op": "constant",
+                      "value": 2
+                    },
+                    "test": "ge"
+                  },
+                  "op": "objects",
+                  "where": [
+                    {
+                      "field": "zone",
+                      "is": "exile"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "glint",
+        "kind": "C",
+        "quantity": {
+          "op": "symbols",
+          "policy": "pair",
+          "where": [
+            {
+              "field": "zone",
+              "is": "battlefield"
+            }
+          ]
+        }
+      }
+    ],
+    "policies": {
+      "pair": {
+        "colors": [
+          "$dye",
+          "U"
+        ],
+        "exclude": [],
+        "families": [
+          "hybrid",
+          "hybrid_phyrexian"
+        ],
+        "match": "any",
+        "measure": "matching_colors",
+        "version": "contribution-v1"
+      },
+      "pulse": {
+        "colors": [],
+        "exclude": [],
+        "families": [
+          "variable"
+        ],
+        "match": "any",
+        "measure": "variable",
+        "version": "contribution-v1"
+      }
+    },
+    "version": "mana-qualification-v1"
+  }
+}

@@ -1,3 +1,12 @@
+# Composable Mana Qualification and Symbol Intelligence V1
+
+The additive `src/card_intelligence/mana_qualification/` package owns symbol
+descriptors, qualification policies, conditional quantities, mixed outputs,
+evidence adapters and replay. `tests/fixtures/mana_qualification_v1/` holds
+original demonstrations and the finite preservation record.
+
+[Contract and runnable examples](docs/MANA_QUALIFICATION_V1.md). Older entries below retain their historical scope.
+
 # Composable State-Dependent Mana Intelligence V1
 
 The additive `src/card_intelligence/state_mana/` package owns the closed

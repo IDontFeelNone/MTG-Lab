@@ -1,3 +1,12 @@
+# Composable Mana Qualification and Symbol Intelligence V1
+
+Implemented for independent review. Original hypothetical inputs can drive
+several contribution policies and conditional gross output components.
+The earlier state-mana runtime remains reproducible. No new authoritative
+rules, effective characteristics or gameplay behavior have been accepted.
+
+[Contract and runnable examples](MANA_QUALIFICATION_V1.md). Older entries below retain their historical scope.
+
 # Composable State-Dependent Mana Intelligence V1
 
 Implemented for independent review. The shared evaluator explains gross output

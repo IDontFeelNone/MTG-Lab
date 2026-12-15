@@ -1,0 +1,94 @@
+{
+  "additions": {
+    "docs/MANA_QUALIFICATION_V1.md": {
+      "bytes": 12305,
+      "sha256": "4bcce46a676930fc5fba356b22eeffb41377158f52edc58460117a8a2960429b"
+    },
+    "src/card_intelligence/mana_qualification/__init__.py": {
+      "bytes": 86,
+      "sha256": "fd73498bfb52e0e7bae614d4c1c3312198bea2343149a4ad46d3a3d4301dbefd"
+    },
+    "src/card_intelligence/mana_qualification/__main__.py": {
+      "bytes": 1199,
+      "sha256": "f9ba8cb10a6bd604f2cb1b19785a6f681bcb4b7245d683c79ab1efacc4a003b8"
+    },
+    "src/card_intelligence/mana_qualification/evaluation.py": {
+      "bytes": 8056,
+      "sha256": "79501524882f95463e2c3648791913f0bdef5d566e43fdd890ef77e807617b13"
+    },
+    "src/card_intelligence/mana_qualification/model.py": {
+      "bytes": 8615,
+      "sha256": "b6ecb55a069cdb2fc49f227e3b16b1ed3faea355831ade9f4f5fbae87e3fe39b"
+    },
+    "src/card_intelligence/mana_qualification/recognition.py": {
+      "bytes": 3780,
+      "sha256": "13977e7f0fe74225476c0f62f5a48e6b605ee51a4e018cb30f65a2d3dce17b38"
+    },
+    "src/card_intelligence/mana_qualification/reports.py": {
+      "bytes": 5591,
+      "sha256": "624833ae5af8c25e1c3832a52b610c8ecd1d1513a157eb387e2a9bfa3d06764e"
+    },
+    "src/card_intelligence/mana_qualification/rules.py": {
+      "bytes": 4756,
+      "sha256": "ec2e4c5dcdc7ef5b010b950ccfcccb719d4d62e0f299f71532093e3c559f7306"
+    },
+    "src/card_intelligence/mana_qualification/symbols.py": {
+      "bytes": 6647,
+      "sha256": "7b3961e9000e942f19982bad22d23dd67f3a32becc03ea10bbce15f3e983a924"
+    }
+  },
+  "base": "784ccd0493d9066bca01f4f4e1722525688d9dce",
+  "documents": {
+    "PROJECT_INVENTORY.md": {
+      "new": {
+        "bytes": 128787,
+        "sha256": "ff1d9819384551a1f44a9e95cf37d86943ca6b69c33bd145a8850056cf886942"
+      },
+      "old": {
+        "bytes": 128320,
+        "sha256": "79377df5cececc40729c41a1619076d95ce79d92106d8aec350b62a33ecf7f74"
+      }
+    },
+    "docs/HANDOFF.md": {
+      "new": {
+        "bytes": 2753,
+        "sha256": "685d4aef1288d73557f0b4291991bf8243e7d90cfc8242b1c4bc4fe835c26a5c"
+      },
+      "old": {
+        "bytes": 2284,
+        "sha256": "5156cfc52780547b49d993586e497c99c48e5620d885ed2a9ec9461c9a6829ac"
+      }
+    },
+    "docs/MECHANICAL_CARD_INTELLIGENCE.md": {
+      "new": {
+        "bytes": 14184,
+        "sha256": "72613d5aa4a07a7651efef829fc9d5876697595e00504037ff47abdb29528527"
+      },
+      "old": {
+        "bytes": 13608,
+        "sha256": "5257facd19dfaad6436ed7616650faf59fe661521106558e4956355c3c96b227"
+      }
+    },
+    "docs/PROJECT_STATUS.md": {
+      "new": {
+        "bytes": 146988,
+        "sha256": "344f38f07aa74d796b959965c34c57a43f9ebe1341c57157f9dfd968c096c566"
+      },
+      "old": {
+        "bytes": 146521,
+        "sha256": "37596c1c0294e176c807ba354f7a14e9234e40137bd4f8aca90937310e0e9de5"
+      }
+    },
+    "docs/ROADMAP.md": {
+      "new": {
+        "bytes": 76998,
+        "sha256": "c4ab081daf76b8e1cc01ad0407035fe6b662465200d411c467e0e6d5cc191971"
+      },
+      "old": {
+        "bytes": 76536,
+        "sha256": "5d444c0e473bb8d9ad714b304bd7825f121c8814abfd4828e49305248e731c0d"
+      }
+    }
+  },
+  "tree": "78cd2cecdacdf6ab53d2b8e9d27a71b03733c1f7"
+}

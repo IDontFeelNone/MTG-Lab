@@ -1,0 +1,1305 @@
+{
+  "freeze": {
+    "commit": "01a205b2dabdd829337f3d938cc967fe36963204",
+    "tree": "7a6e78ee12afba4933d59dfdb585b5f432e9bcbb",
+    "implementation": "sha256:9314d4f7df57a67c57c5c50e2b384842b09c0e2029dd94e2debcb60b17a1a5d8"
+  },
+  "origin": "Original synthetic hypotheses designed from the public interface after freeze. The amounts in each alternative follow output order. All expected values were derived by hand before evaluation.",
+  "compositions": [
+    {
+      "id": "prism",
+      "hypothesis": "New facets policy. Credit distinct chosen colors per occurrence across simple, paired and Phyrexian families, vetoing numeric hybrids. Also credit paired occurrences covering both selections once, and add red for snow or colorless occurrences.",
+      "definition": {
+        "version": "mana-qualification-v1",
+        "cost": "{4}, {T}",
+        "choices": {"edge": ["R", "W"], "lens": ["G", "R"]},
+        "policies": {
+          "facets": {
+            "version": "contribution-v1",
+            "families": ["colored", "hybrid", "hybrid_phyrexian", "phyrexian", "numeric_hybrid"],
+            "exclude": ["numeric_hybrid"],
+            "colors": ["$edge", "$lens"],
+            "match": "any",
+            "measure": "matching_colors"
+          },
+          "bridges": {
+            "version": "contribution-v1",
+            "families": ["hybrid", "hybrid_phyrexian"],
+            "exclude": [],
+            "colors": ["$edge", "$lens"],
+            "match": "all",
+            "measure": "once"
+          },
+          "base": {
+            "version": "contribution-v1",
+            "families": ["snow", "colorless"],
+            "exclude": [],
+            "colors": [],
+            "match": "any",
+            "measure": "once"
+          }
+        },
+        "outputs": [
+          {
+            "id": "facets",
+            "kind": "$edge",
+            "quantity": {
+              "op": "symbols",
+              "where": [{"field": "zone", "is": "battlefield"}, {"field": "controller", "is": "you"}],
+              "policy": "facets"
+            }
+          },
+          {
+            "id": "bridges",
+            "kind": "$lens",
+            "quantity": {
+              "op": "symbols",
+              "where": [{"field": "zone", "is": "battlefield"}, {"field": "controller", "is": "you"}],
+              "policy": "bridges"
+            }
+          },
+          {
+            "id": "base",
+            "kind": "R",
+            "quantity": {
+              "op": "symbols",
+              "where": [{"field": "zone", "is": "battlefield"}, {"field": "controller", "is": "you"}],
+              "policy": "base"
+            }
+          }
+        ]
+      },
+      "cases": [
+        {
+          "id": "cross",
+          "state": {
+            "objects": [
+              {
+                "id": "pane",
+                "zone": "battlefield",
+                "controller": "you",
+                "mana_cost": ["{R/W}", "{R/W/P}", "{R}", "{2/R}", "{R/P}", "{R/G}", "{R/G}", "{G/W}", "{S}", "{C}"]
+              },
+              {"id": "decoy", "zone": "battlefield", "controller": "other", "mana_cost": ["{G/W}", "{C}"]}
+            ]
+          },
+          "bindings": {},
+          "variables": {},
+          "premises": null,
+          "rationale": "White, red and green have 3, 6 and 3 facets. WR appears twice, WG once and RG twice. Equal selections count four red pairs once each. Snow and C supply the last two red.",
+          "expected": {
+            "status": "CHOICE_REQUIRED",
+            "alternatives": [
+              {
+                "bindings": {"edge": "W", "lens": "R"},
+                "amounts": [9, 2, 2],
+                "totals": {"W": 9, "R": 4},
+                "resolved": true
+              },
+              {
+                "bindings": {"edge": "W", "lens": "G"},
+                "amounts": [6, 1, 2],
+                "totals": {"W": 6, "G": 1, "R": 2},
+                "resolved": true
+              },
+              {
+                "bindings": {"edge": "R", "lens": "R"},
+                "amounts": [6, 4, 2],
+                "totals": {"R": 12},
+                "resolved": true
+              },
+              {
+                "bindings": {"edge": "R", "lens": "G"},
+                "amounts": [9, 2, 2],
+                "totals": {"R": 11, "G": 2},
+                "resolved": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "one_bound",
+          "state": {
+            "objects": [
+              {
+                "id": "pane",
+                "zone": "battlefield",
+                "controller": "you",
+                "mana_cost": ["{R/W}", "{R/W/P}", "{R}", "{2/R}", "{R/P}", "{R/G}", "{R/G}", "{G/W}", "{S}", "{C}"]
+              },
+              {"id": "decoy", "zone": "battlefield", "controller": "other", "mana_cost": ["{G/W}", "{C}"]}
+            ]
+          },
+          "bindings": {"lens": "R"},
+          "variables": {},
+          "premises": null,
+          "rationale": "Fixing the second reference to red leaves the WR and RR rows.",
+          "expected": {
+            "status": "CHOICE_REQUIRED",
+            "alternatives": [
+              {
+                "bindings": {"edge": "W", "lens": "R"},
+                "amounts": [9, 2, 2],
+                "totals": {"W": 9, "R": 4},
+                "resolved": true
+              },
+              {
+                "bindings": {"edge": "R", "lens": "R"},
+                "amounts": [6, 4, 2],
+                "totals": {"R": 12},
+                "resolved": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "collapsed",
+          "state": {
+            "objects": [
+              {
+                "id": "pane",
+                "zone": "battlefield",
+                "controller": "you",
+                "mana_cost": ["{R/W}", "{R/W/P}", "{R}", "{2/R}", "{R/P}", "{R/G}", "{R/G}", "{G/W}", "{S}", "{C}"]
+              },
+              {"id": "decoy", "zone": "battlefield", "controller": "other", "mana_cost": ["{G/W}", "{C}"]}
+            ]
+          },
+          "bindings": {"edge": "R", "lens": "R"},
+          "variables": {},
+          "premises": null,
+          "rationale": "Red appears on six eligible occurrences including four pairs. All three outputs add together.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [
+              {
+                "bindings": {"edge": "R", "lens": "R"},
+                "amounts": [6, 4, 2],
+                "totals": {"R": 12},
+                "resolved": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "veto_only",
+          "state": {
+            "objects": [{"id": "pane", "zone": "battlefield", "controller": "you", "mana_cost": ["{2/R}", "{2/R}"]}]
+          },
+          "bindings": {"edge": "R", "lens": "G"},
+          "variables": {},
+          "premises": null,
+          "rationale": "The veto defeats inclusion even for repeated red numeric hybrids.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [
+              {
+                "bindings": {"edge": "R", "lens": "G"},
+                "amounts": [0, 0, 0],
+                "totals": {"R": 0, "G": 0},
+                "resolved": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "no_cost",
+          "state": {"objects": [{"id": "pane", "zone": "battlefield", "controller": "you"}]},
+          "bindings": {"edge": "W", "lens": "G"},
+          "variables": {},
+          "premises": null,
+          "rationale": "All three symbol rules need the absent cost.",
+          "expected": {
+            "status": "UNRESOLVED",
+            "alternatives": [
+              {
+                "bindings": {"edge": "W", "lens": "G"},
+                "amounts": [null, null, null],
+                "totals": {"W": null, "G": null, "R": null},
+                "resolved": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "no_members",
+          "state": {
+            "objects": [{"id": "decoy", "zone": "battlefield", "controller": "other", "mana_cost": ["{G/W}", "{C}"]}]
+          },
+          "bindings": {"edge": "W", "lens": "G"},
+          "variables": {},
+          "premises": null,
+          "rationale": "The opposing controller prevents every contribution.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [
+              {
+                "bindings": {"edge": "W", "lens": "G"},
+                "amounts": [0, 0, 0],
+                "totals": {"W": 0, "G": 0, "R": 0},
+                "resolved": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "hypothesis": "Sum bound variable occurrences on owned exiled objects whose printed numbers meet their supplied mana value. A separate opposing artifact count pays one colorless below two, or Z per artifact otherwise.",
+      "definition": {
+        "version": "mana-qualification-v1",
+        "cost": "{T}",
+        "choices": {},
+        "policies": {
+          "figures": {
+            "version": "contribution-v1",
+            "families": ["generic", "numeric_hybrid"],
+            "exclude": [],
+            "colors": [],
+            "match": "any",
+            "measure": "number"
+          },
+          "letters": {
+            "version": "contribution-v1",
+            "families": ["variable"],
+            "exclude": [],
+            "colors": [],
+            "match": "any",
+            "measure": "variable"
+          }
+        },
+        "outputs": [
+          {
+            "id": "rebate",
+            "kind": "U",
+            "quantity": {
+              "op": "symbols",
+              "where": [{"field": "zone", "is": "exile"}, {"field": "owner", "is": "you"}],
+              "policy": "letters",
+              "having": {
+                "op": "compare",
+                "left": {"op": "cost", "policy": "figures"},
+                "test": "ge",
+                "right": {"op": "mana_value"}
+              }
+            }
+          },
+          {
+            "id": "levy",
+            "kind": "C",
+            "quantity": {
+              "op": "if",
+              "condition": {
+                "op": "compare",
+                "left": {
+                  "op": "objects",
+                  "where": [
+                    {"field": "zone", "is": "battlefield"},
+                    {"field": "controller", "is": "other"},
+                    {"field": "types", "is": "Artifact"}
+                  ]
+                },
+                "test": "ge",
+                "right": {"op": "constant", "value": 2}
+              },
+              "then": {
+                "op": "product",
+                "terms": [
+                  {"op": "variable", "name": "Z"},
+                  {
+                    "op": "objects",
+                    "where": [
+                      {"field": "zone", "is": "battlefield"},
+                      {"field": "controller", "is": "other"},
+                      {"field": "types", "is": "Artifact"}
+                    ]
+                  }
+                ]
+              },
+              "otherwise": {"op": "constant", "value": 1}
+            }
+          }
+        ]
+      },
+      "cases": [
+        {
+          "id": "equal",
+          "state": {
+            "objects": [
+              {
+                "id": "stub",
+                "zone": "exile",
+                "owner": "you",
+                "mana_value": 5,
+                "mana_cost": ["{2/G}", "{3}", "{0}", "{X}", "{Y}", "{X}"]
+              },
+              {"id": "slip", "zone": "exile", "owner": "you", "mana_value": 6, "mana_cost": ["{5}", "{X}"]},
+              {"id": "fold", "zone": "exile", "owner": "you", "mana_value": 0, "mana_cost": ["{0}", "{Y}"]},
+              {"id": "other", "zone": "exile", "owner": "other", "mana_value": 3, "mana_cost": ["{7}", "{Y}"]},
+              {"id": "pipe", "zone": "battlefield", "controller": "other", "types": ["Artifact", "Creature"]},
+              {"id": "coil", "zone": "battlefield", "controller": "other", "types": ["Artifact", "Creature"]}
+            ]
+          },
+          "bindings": {},
+          "variables": {"X": 2, "Y": 3, "Z": 4},
+          "premises": null,
+          "rationale": "5 and 0 meet the thresholds on stub and fold. Their values are 2+3+2 and 3. Slip misses by one. Both artifacts supply 4.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [{"bindings": {}, "amounts": [10, 8], "totals": {"U": 10, "C": 8}, "resolved": true}]
+          }
+        },
+        {
+          "id": "include_slip",
+          "state": {
+            "objects": [
+              {
+                "id": "stub",
+                "zone": "exile",
+                "owner": "you",
+                "mana_value": 5,
+                "mana_cost": ["{2/G}", "{3}", "{0}", "{X}", "{Y}", "{X}"]
+              },
+              {"id": "slip", "zone": "exile", "owner": "you", "mana_value": 5, "mana_cost": ["{5}", "{X}"]},
+              {"id": "fold", "zone": "exile", "owner": "you", "mana_value": 0, "mana_cost": ["{0}", "{Y}"]},
+              {"id": "other", "zone": "exile", "owner": "other", "mana_value": 3, "mana_cost": ["{7}", "{Y}"]},
+              {"id": "pipe", "zone": "battlefield", "controller": "other", "types": ["Artifact", "Creature"]},
+              {"id": "coil", "zone": "battlefield", "controller": "other", "types": ["Artifact", "Creature"]}
+            ]
+          },
+          "bindings": {},
+          "variables": {"X": 2, "Y": 3, "Z": 4},
+          "premises": null,
+          "rationale": "Slip now qualifies, adding X of 2. The opposing population is unchanged.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [{"bindings": {}, "amounts": [12, 8], "totals": {"U": 12, "C": 8}, "resolved": true}]
+          }
+        },
+        {
+          "id": "third",
+          "state": {
+            "objects": [
+              {
+                "id": "stub",
+                "zone": "exile",
+                "owner": "you",
+                "mana_value": 5,
+                "mana_cost": ["{2/G}", "{3}", "{0}", "{X}", "{Y}", "{X}"]
+              },
+              {"id": "slip", "zone": "exile", "owner": "you", "mana_value": 6, "mana_cost": ["{5}", "{X}"]},
+              {"id": "fold", "zone": "exile", "owner": "you", "mana_value": 0, "mana_cost": ["{0}", "{Y}"]},
+              {"id": "other", "zone": "exile", "owner": "other", "mana_value": 3, "mana_cost": ["{7}", "{Y}"]},
+              {"id": "pipe", "zone": "battlefield", "controller": "other", "types": ["Artifact", "Creature"]},
+              {"id": "coil", "zone": "battlefield", "controller": "other", "types": ["Artifact", "Creature"]},
+              {"id": "rod", "zone": "battlefield", "controller": "other", "types": ["Artifact", "Creature"]}
+            ]
+          },
+          "bindings": {},
+          "variables": {"X": 2, "Y": 3, "Z": 4},
+          "premises": null,
+          "rationale": "The third artifact increases only the levy to three times four.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [{"bindings": {}, "amounts": [10, 12], "totals": {"U": 10, "C": 12}, "resolved": true}]
+          }
+        },
+        {
+          "id": "unread_z",
+          "state": {
+            "objects": [
+              {
+                "id": "stub",
+                "zone": "exile",
+                "owner": "you",
+                "mana_value": 5,
+                "mana_cost": ["{2/G}", "{3}", "{0}", "{X}", "{Y}", "{X}"]
+              },
+              {"id": "slip", "zone": "exile", "owner": "you", "mana_value": 6, "mana_cost": ["{5}", "{X}"]},
+              {"id": "fold", "zone": "exile", "owner": "you", "mana_value": 0, "mana_cost": ["{0}", "{Y}"]},
+              {"id": "other", "zone": "exile", "owner": "other", "mana_value": 3, "mana_cost": ["{7}", "{Y}"]},
+              {"id": "pipe", "zone": "battlefield", "controller": "other", "types": ["Artifact", "Creature"]}
+            ]
+          },
+          "bindings": {},
+          "variables": {"X": 2, "Y": 3},
+          "premises": null,
+          "rationale": "One opposing artifact selects the constant. Missing Z is immaterial.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [{"bindings": {}, "amounts": [10, 1], "totals": {"U": 10, "C": 1}, "resolved": true}]
+          }
+        },
+        {
+          "id": "unbound_y",
+          "state": {
+            "objects": [
+              {
+                "id": "stub",
+                "zone": "exile",
+                "owner": "you",
+                "mana_value": 5,
+                "mana_cost": ["{2/G}", "{3}", "{0}", "{X}", "{Y}", "{X}"]
+              },
+              {"id": "slip", "zone": "exile", "owner": "you", "mana_value": 6, "mana_cost": ["{5}", "{X}"]},
+              {"id": "fold", "zone": "exile", "owner": "you", "mana_value": 0, "mana_cost": ["{0}", "{Y}"]},
+              {"id": "other", "zone": "exile", "owner": "other", "mana_value": 3, "mana_cost": ["{7}", "{Y}"]},
+              {"id": "pipe", "zone": "battlefield", "controller": "other", "types": ["Artifact", "Creature"]},
+              {"id": "coil", "zone": "battlefield", "controller": "other", "types": ["Artifact", "Creature"]}
+            ]
+          },
+          "bindings": {},
+          "variables": {"X": 2, "Z": 4},
+          "premises": null,
+          "rationale": "Two qualifying objects refer to Y. The levy still uses the supplied Z.",
+          "expected": {
+            "status": "UNRESOLVED",
+            "alternatives": [{"bindings": {}, "amounts": [null, 8], "totals": {"U": null, "C": 8}, "resolved": false}]
+          }
+        },
+        {
+          "id": "all_zero",
+          "state": {
+            "objects": [
+              {
+                "id": "stub",
+                "zone": "exile",
+                "owner": "you",
+                "mana_value": 5,
+                "mana_cost": ["{2/G}", "{3}", "{0}", "{X}", "{Y}", "{X}"]
+              },
+              {"id": "slip", "zone": "exile", "owner": "you", "mana_value": 6, "mana_cost": ["{5}", "{X}"]},
+              {"id": "fold", "zone": "exile", "owner": "you", "mana_value": 0, "mana_cost": ["{0}", "{Y}"]},
+              {"id": "other", "zone": "exile", "owner": "other", "mana_value": 3, "mana_cost": ["{7}", "{Y}"]},
+              {"id": "pipe", "zone": "battlefield", "controller": "other", "types": ["Artifact", "Creature"]},
+              {"id": "coil", "zone": "battlefield", "controller": "other", "types": ["Artifact", "Creature"]}
+            ]
+          },
+          "bindings": {},
+          "variables": {"X": 0, "Y": 0, "Z": 0},
+          "premises": null,
+          "rationale": "Every referenced binding is explicitly zero.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [{"bindings": {}, "amounts": [0, 0], "totals": {"U": 0, "C": 0}, "resolved": true}]
+          }
+        },
+        {
+          "id": "uncertain_threshold",
+          "state": {
+            "objects": [
+              {
+                "id": "stub",
+                "zone": "exile",
+                "owner": "you",
+                "mana_value": 5,
+                "mana_cost": ["{2/G}", "{3}", "{0}", "{X}", "{Y}", "{X}"]
+              },
+              {
+                "id": "slip",
+                "zone": "exile",
+                "owner": "you",
+                "mana_value": {"status": "UNKNOWN"},
+                "mana_cost": ["{5}", "{X}"]
+              },
+              {"id": "fold", "zone": "exile", "owner": "you", "mana_value": 0, "mana_cost": ["{0}", "{Y}"]},
+              {"id": "other", "zone": "exile", "owner": "other", "mana_value": 3, "mana_cost": ["{7}", "{Y}"]},
+              {"id": "pipe", "zone": "battlefield", "controller": "other", "types": ["Artifact", "Creature"]},
+              {"id": "coil", "zone": "battlefield", "controller": "other", "types": ["Artifact", "Creature"]}
+            ]
+          },
+          "bindings": {},
+          "variables": {"X": 2, "Y": 3, "Z": 4},
+          "premises": null,
+          "rationale": "Slip may add 2, leaving the rebate indeterminate. Opposing count stays at two.",
+          "expected": {
+            "status": "UNRESOLVED",
+            "alternatives": [{"bindings": {}, "amounts": [null, 8], "totals": {"U": null, "C": 8}, "resolved": false}]
+          }
+        },
+        {
+          "id": "uncertain_gate",
+          "state": {
+            "objects": [
+              {
+                "id": "stub",
+                "zone": "exile",
+                "owner": "you",
+                "mana_value": 5,
+                "mana_cost": ["{2/G}", "{3}", "{0}", "{X}", "{Y}", "{X}"]
+              },
+              {"id": "slip", "zone": "exile", "owner": "you", "mana_value": 6, "mana_cost": ["{5}", "{X}"]},
+              {"id": "fold", "zone": "exile", "owner": "you", "mana_value": 0, "mana_cost": ["{0}", "{Y}"]},
+              {"id": "other", "zone": "exile", "owner": "other", "mana_value": 3, "mana_cost": ["{7}", "{Y}"]},
+              {"id": "pipe", "zone": "battlefield", "controller": "other", "types": ["Artifact", "Creature"]},
+              {"id": "coil", "zone": "battlefield", "controller": "other"}
+            ]
+          },
+          "bindings": {},
+          "variables": {"X": 2, "Y": 3, "Z": 4},
+          "premises": null,
+          "rationale": "The second artifact membership is unknown, so the levy could be 1 or 8.",
+          "expected": {
+            "status": "UNRESOLVED",
+            "alternatives": [{"bindings": {}, "amounts": [10, null], "totals": {"U": 10, "C": null}, "resolved": false}]
+          }
+        }
+      ]
+    },
+    {
+      "id": "shade",
+      "hypothesis": "In the owned hand, count occurrences lacking the selected color, skipping variables and generic numbers. Black caps that count at four and adds one black. Green floors the count at two and adds Y black.",
+      "definition": {
+        "version": "mana-qualification-v1",
+        "cost": "{T}",
+        "choices": {"shade": ["G", "B"]},
+        "policies": {
+          "outside": {
+            "version": "contribution-v1",
+            "families": [],
+            "exclude": ["generic", "variable"],
+            "colors": ["$shade"],
+            "match": "none",
+            "measure": "once"
+          }
+        },
+        "outputs": [
+          {
+            "id": "shade",
+            "kind": "$shade",
+            "quantity": {
+              "op": "by_color",
+              "choice": "shade",
+              "cases": {
+                "B": {
+                  "op": "minimum",
+                  "terms": [
+                    {"op": "constant", "value": 4},
+                    {
+                      "op": "symbols",
+                      "where": [{"field": "zone", "is": "hand"}, {"field": "owner", "is": "you"}],
+                      "policy": "outside"
+                    }
+                  ]
+                },
+                "G": {
+                  "op": "maximum",
+                  "terms": [
+                    {"op": "constant", "value": 2},
+                    {
+                      "op": "symbols",
+                      "where": [{"field": "zone", "is": "hand"}, {"field": "owner", "is": "you"}],
+                      "policy": "outside"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "reserve",
+            "kind": "B",
+            "quantity": {
+              "op": "if",
+              "condition": {"op": "selected", "choice": "shade", "in": ["B"]},
+              "then": {"op": "constant", "value": 1},
+              "otherwise": {"op": "variable", "name": "Y"}
+            }
+          }
+        ]
+      },
+      "cases": [
+        {
+          "id": "fan",
+          "state": {
+            "objects": [
+              {
+                "id": "silk",
+                "zone": "hand",
+                "owner": "you",
+                "mana_cost": ["{B}", "{B/G}", "{B/G/P}", "{G}", "{2/G}", "{B/P}", "{G/U}", "{S}", "{C}", "{9}", "{Y}"]
+              },
+              {"id": "wax", "zone": "hand", "owner": "other", "mana_cost": ["{B}"]}
+            ]
+          },
+          "bindings": {},
+          "variables": {"Y": 3},
+          "premises": null,
+          "rationale": "Five nonblack occurrences are G, 2/G, G/U, S and C. Four nongreen occurrences are B, B/P, S and C. Only black hits its cap.",
+          "expected": {
+            "status": "CHOICE_REQUIRED",
+            "alternatives": [
+              {"bindings": {"shade": "B"}, "amounts": [4, 1], "totals": {"B": 5}, "resolved": true},
+              {"bindings": {"shade": "G"}, "amounts": [4, 3], "totals": {"G": 4, "B": 3}, "resolved": true}
+            ]
+          }
+        },
+        {
+          "id": "same_kind_gap",
+          "state": {"objects": [{"id": "silk", "zone": "hand", "owner": "you", "mana_cost": {"status": "UNAVAILABLE"}}]},
+          "bindings": {"shade": "B"},
+          "variables": {},
+          "premises": null,
+          "rationale": "One black is certain, but the total also depends on the missing cost.",
+          "expected": {
+            "status": "UNRESOLVED",
+            "alternatives": [{"bindings": {"shade": "B"}, "amounts": [null, 1], "totals": {"B": null}, "resolved": false}]
+          }
+        },
+        {
+          "id": "floor",
+          "state": {
+            "objects": [
+              {"id": "silk", "zone": "hand", "owner": "you", "mana_cost": ["{G}", "{G/U}", "{X}"]},
+              {"id": "wax", "zone": "hand", "owner": "other", "mana_cost": ["{B}"]}
+            ]
+          },
+          "bindings": {"shade": "G"},
+          "variables": {"Y": 0},
+          "premises": null,
+          "rationale": "No eligible occurrences lack green. X is excluded, so the floor gives two even without X.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [{"bindings": {"shade": "G"}, "amounts": [2, 0], "totals": {"G": 2, "B": 0}, "resolved": true}]
+          }
+        },
+        {
+          "id": "unknown_letter",
+          "state": {"objects": [{"id": "silk", "zone": "hand", "owner": "you", "mana_cost": ["{Q}"]}]},
+          "bindings": {"shade": "G"},
+          "variables": {"Y": 2},
+          "premises": null,
+          "rationale": "An unsupported token cannot supply a numeric projection. The independent reserve is two.",
+          "expected": {
+            "status": "UNRESOLVED",
+            "alternatives": [
+              {
+                "bindings": {"shade": "G"},
+                "amounts": [null, 2],
+                "totals": {"G": null, "B": 2},
+                "resolved": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "excluded_letter",
+          "state": {
+            "objects": [
+              {"id": "wax", "zone": "hand", "owner": "other", "mana_cost": ["{Q}"]},
+              {"id": "silk", "zone": "hand", "owner": "you", "mana_cost": []}
+            ]
+          },
+          "bindings": {"shade": "B"},
+          "variables": {},
+          "premises": null,
+          "rationale": "Only silk is owned, and its cost is known empty. The unsupported token belongs to another owner.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [{"bindings": {"shade": "B"}, "amounts": [0, 1], "totals": {"B": 1}, "resolved": true}]
+          }
+        },
+        {
+          "id": "reserve_gap",
+          "state": {
+            "objects": [
+              {
+                "id": "silk",
+                "zone": "hand",
+                "owner": "you",
+                "mana_cost": ["{B}", "{B/G}", "{B/G/P}", "{G}", "{2/G}", "{B/P}", "{G/U}", "{S}", "{C}", "{9}", "{Y}"]
+              }
+            ]
+          },
+          "bindings": {"shade": "G"},
+          "variables": {},
+          "premises": null,
+          "rationale": "Y is excluded from symbol counting but needed by the green branch of the reserve.",
+          "expected": {
+            "status": "UNRESOLVED",
+            "alternatives": [
+              {
+                "bindings": {"shade": "G"},
+                "amounts": [4, null],
+                "totals": {"G": 4, "B": null},
+                "resolved": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "below_cap",
+          "state": {
+            "objects": [{"id": "silk", "zone": "hand", "owner": "you", "mana_cost": ["{B/G/P}", "{G}", "{0}", "{S}"]}]
+          },
+          "bindings": {"shade": "B"},
+          "variables": {},
+          "premises": null,
+          "rationale": "Only G and S lack black and survive the exclusions. These two add to the reserve.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [{"bindings": {"shade": "B"}, "amounts": [2, 1], "totals": {"B": 3}, "resolved": true}]
+          }
+        }
+      ]
+    },
+    {
+      "id": "echo",
+      "hypothesis": "Among battlefield objects other than lands and battles, count untapped objects or those with more than X paired color components. Independently count tapped objects with mana value below X. Each count yields white, with green for owned graveyard objects.",
+      "definition": {
+        "version": "mana-qualification-v1",
+        "cost": "{T}",
+        "choices": {},
+        "policies": {
+          "pairs": {
+            "version": "contribution-v1",
+            "families": ["hybrid", "hybrid_phyrexian"],
+            "exclude": [],
+            "colors": [],
+            "match": "any",
+            "measure": "matching_colors"
+          }
+        },
+        "outputs": [
+          {
+            "id": "eligible",
+            "kind": "W",
+            "quantity": {
+              "op": "objects",
+              "where": [{"field": "zone", "is": "battlefield"}, {"field": "types", "not_in": ["Land", "Battle"]}],
+              "having": {
+                "op": "any",
+                "terms": [
+                  {"field": "tapped", "is": false},
+                  {
+                    "op": "compare",
+                    "left": {"op": "cost", "policy": "pairs"},
+                    "test": "gt",
+                    "right": {"op": "variable", "name": "X"}
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "echo",
+            "kind": "W",
+            "quantity": {
+              "op": "objects",
+              "where": [{"field": "zone", "is": "battlefield"}, {"field": "types", "not_in": ["Land", "Battle"]}],
+              "having": {
+                "op": "all",
+                "terms": [
+                  {"field": "tapped", "is": true},
+                  {
+                    "op": "compare",
+                    "left": {"op": "mana_value"},
+                    "test": "lt",
+                    "right": {"op": "variable", "name": "X"}
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "witness",
+            "kind": "G",
+            "quantity": {"op": "objects", "where": [{"field": "zone", "is": "graveyard"}, {"field": "owner", "is": "you"}]}
+          }
+        ]
+      },
+      "cases": [
+        {
+          "id": "shared",
+          "state": {
+            "objects": [
+              {
+                "id": "ring",
+                "zone": "battlefield",
+                "types": ["Creature"],
+                "tapped": true,
+                "mana_value": 2,
+                "mana_cost": ["{B/R/P}", "{R/G}", "{2/U}"]
+              },
+              {"id": "tile", "zone": "battlefield", "types": ["Enchantment"], "tapped": false},
+              {"id": "lobe", "zone": "battlefield", "types": ["Artifact", "Land"]},
+              {"id": "seed", "zone": "graveyard", "owner": "you"}
+            ]
+          },
+          "bindings": {},
+          "variables": {"X": 3},
+          "premises": null,
+          "rationale": "Ring contributes four paired colors and has mana value two, so both tests pass at X of three. Untapped tile qualifies once despite absent cost and value. Lobe is a land.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [{"bindings": {}, "amounts": [2, 1, 1], "totals": {"W": 3, "G": 1}, "resolved": true}]
+          }
+        },
+        {
+          "id": "upper_edge",
+          "state": {
+            "objects": [
+              {
+                "id": "ring",
+                "zone": "battlefield",
+                "types": ["Creature"],
+                "tapped": true,
+                "mana_value": 2,
+                "mana_cost": ["{B/R/P}", "{R/G}", "{2/U}"]
+              },
+              {"id": "tile", "zone": "battlefield", "types": ["Enchantment"], "tapped": false},
+              {"id": "lobe", "zone": "battlefield", "types": ["Artifact", "Land"]},
+              {"id": "seed", "zone": "graveyard", "owner": "you"}
+            ]
+          },
+          "bindings": {},
+          "variables": {"X": 4},
+          "premises": null,
+          "rationale": "Four paired colors equal X, failing the strict comparison. Ring still meets the mana value test.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [{"bindings": {}, "amounts": [1, 1, 1], "totals": {"W": 2, "G": 1}, "resolved": true}]
+          }
+        },
+        {
+          "id": "lower_edge",
+          "state": {
+            "objects": [
+              {
+                "id": "ring",
+                "zone": "battlefield",
+                "types": ["Creature"],
+                "tapped": true,
+                "mana_value": 2,
+                "mana_cost": ["{B/R/P}", "{R/G}", "{2/U}"]
+              },
+              {"id": "tile", "zone": "battlefield", "types": ["Enchantment"], "tapped": false},
+              {"id": "lobe", "zone": "battlefield", "types": ["Artifact", "Land"]},
+              {"id": "seed", "zone": "graveyard", "owner": "you"}
+            ]
+          },
+          "bindings": {},
+          "variables": {"X": 2},
+          "premises": null,
+          "rationale": "Mana value equals X, failing the other strict comparison. Ring still meets the paired colors test.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [{"bindings": {}, "amounts": [2, 0, 1], "totals": {"W": 2, "G": 1}, "resolved": true}]
+          }
+        },
+        {
+          "id": "short_circuit",
+          "state": {
+            "objects": [
+              {"id": "tile", "zone": "battlefield", "types": ["Enchantment"], "tapped": false},
+              {"id": "lobe", "zone": "battlefield", "types": ["Artifact", "Land"]},
+              {"id": "seed", "zone": "graveyard", "owner": "you"}
+            ]
+          },
+          "bindings": {},
+          "variables": {},
+          "premises": null,
+          "rationale": "Absent X, cost and value do not matter because the known tap state decides both predicates on tile.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [{"bindings": {}, "amounts": [1, 0, 1], "totals": {"W": 1, "G": 1}, "resolved": true}]
+          }
+        },
+        {
+          "id": "unknown_tap",
+          "state": {
+            "objects": [
+              {
+                "id": "ring",
+                "zone": "battlefield",
+                "types": ["Creature"],
+                "tapped": {"status": "CONTRADICTORY"},
+                "mana_value": 2,
+                "mana_cost": ["{B/R/P}", "{R/G}", "{2/U}"]
+              },
+              {"id": "seed", "zone": "graveyard", "owner": "you"}
+            ]
+          },
+          "bindings": {},
+          "variables": {"X": 3},
+          "premises": null,
+          "rationale": "Four paired colors establish eligibility. Contradictory tap state leaves only the second count unknown.",
+          "expected": {
+            "status": "UNRESOLVED",
+            "alternatives": [{"bindings": {}, "amounts": [1, null, 1], "totals": {"W": null, "G": 1}, "resolved": false}]
+          }
+        },
+        {
+          "id": "no_x",
+          "state": {
+            "objects": [
+              {
+                "id": "ring",
+                "zone": "battlefield",
+                "types": ["Creature"],
+                "tapped": true,
+                "mana_value": 2,
+                "mana_cost": ["{B/R/P}", "{R/G}", "{2/U}"]
+              },
+              {"id": "tile", "zone": "battlefield", "types": ["Enchantment"], "tapped": false},
+              {"id": "lobe", "zone": "battlefield", "types": ["Artifact", "Land"]},
+              {"id": "seed", "zone": "graveyard", "owner": "you"}
+            ]
+          },
+          "bindings": {},
+          "variables": {},
+          "premises": null,
+          "rationale": "The tapped ring needs X for both comparisons. The graveyard count does not.",
+          "expected": {
+            "status": "UNRESOLVED",
+            "alternatives": [{"bindings": {}, "amounts": [null, null, 1], "totals": {"W": null, "G": 1}, "resolved": false}]
+          }
+        },
+        {
+          "id": "other_zone",
+          "state": {
+            "objects": [
+              {
+                "id": "ring",
+                "zone": "battlefield",
+                "types": ["Creature"],
+                "tapped": true,
+                "mana_value": 2,
+                "mana_cost": ["{B/R/P}", "{R/G}", "{2/U}"]
+              },
+              {"id": "tile", "zone": "battlefield", "types": ["Enchantment"], "tapped": false},
+              {"id": "lobe", "zone": "battlefield", "types": ["Artifact", "Land"]}
+            ]
+          },
+          "bindings": {},
+          "variables": {"X": 3},
+          "premises": null,
+          "rationale": "Removing seed changes only the separate graveyard population.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [{"bindings": {}, "amounts": [2, 1, 0], "totals": {"W": 3, "G": 0}, "resolved": true}]
+          }
+        }
+      ]
+    },
+    {
+      "id": "azure",
+      "hypothesis": "Count blue-bearing occurrences on owned library objects, independent of their colors. Produce that much black, and also that much plus Y blue only when the count is exactly X.",
+      "definition": {
+        "version": "mana-qualification-v1",
+        "cost": "{T}",
+        "choices": {},
+        "policies": {
+          "azure": {
+            "version": "contribution-v1",
+            "families": [],
+            "exclude": [],
+            "colors": ["U"],
+            "match": "any",
+            "measure": "once"
+          }
+        },
+        "outputs": [
+          {
+            "id": "blue",
+            "kind": "U",
+            "quantity": {
+              "op": "if",
+              "condition": {
+                "op": "compare",
+                "left": {
+                  "op": "symbols",
+                  "where": [{"field": "zone", "is": "library"}, {"field": "owner", "is": "you"}],
+                  "policy": "azure"
+                },
+                "test": "eq",
+                "right": {"op": "variable", "name": "X"}
+              },
+              "then": {
+                "op": "sum",
+                "terms": [
+                  {
+                    "op": "symbols",
+                    "where": [{"field": "zone", "is": "library"}, {"field": "owner", "is": "you"}],
+                    "policy": "azure"
+                  },
+                  {"op": "variable", "name": "Y"}
+                ]
+              },
+              "otherwise": {"op": "constant", "value": 0}
+            }
+          },
+          {
+            "id": "shadow",
+            "kind": "B",
+            "quantity": {
+              "op": "symbols",
+              "where": [{"field": "zone", "is": "library"}, {"field": "owner", "is": "you"}],
+              "policy": "azure"
+            }
+          }
+        ]
+      },
+      "cases": [
+        {
+          "id": "all_blue_families",
+          "state": {
+            "objects": [
+              {
+                "id": "silk",
+                "zone": "library",
+                "owner": "you",
+                "colors": ["G"],
+                "mana_cost": ["{U}", "{2/U}", "{U/P}", "{U/B}", "{U/R/P}", "{U}", "{3}", "{S}"]
+              },
+              {"id": "ash", "zone": "library", "owner": "you", "colors": ["U"], "mana_cost": ["{2/G}", "{C}"]}
+            ]
+          },
+          "bindings": {},
+          "variables": {"X": 6, "Y": 2},
+          "premises": null,
+          "rationale": "Two ordinary symbols plus numeric hybrid, Phyrexian, hybrid and hybrid Phyrexian yield six blue occurrences. Add two for the blue output only.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [{"bindings": {}, "amounts": [8, 6], "totals": {"U": 8, "B": 6}, "resolved": true}]
+          }
+        },
+        {
+          "id": "mismatch",
+          "state": {
+            "objects": [
+              {
+                "id": "silk",
+                "zone": "library",
+                "owner": "you",
+                "colors": ["G"],
+                "mana_cost": ["{U}", "{2/U}", "{U/P}", "{U/B}", "{U/R/P}", "{U}", "{3}", "{S}"]
+              },
+              {"id": "ash", "zone": "library", "owner": "you", "colors": ["U"], "mana_cost": ["{2/G}", "{C}"]}
+            ]
+          },
+          "bindings": {},
+          "variables": {"X": 5},
+          "premises": null,
+          "rationale": "Six misses the target of five. The unused Y cannot prevent the known zero.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [{"bindings": {}, "amounts": [0, 6], "totals": {"U": 0, "B": 6}, "resolved": true}]
+          }
+        },
+        {
+          "id": "absent_target",
+          "state": {
+            "objects": [
+              {
+                "id": "silk",
+                "zone": "library",
+                "owner": "you",
+                "colors": ["G"],
+                "mana_cost": ["{U}", "{2/U}", "{U/P}", "{U/B}", "{U/R/P}", "{U}", "{3}", "{S}"]
+              },
+              {"id": "ash", "zone": "library", "owner": "you", "colors": ["U"], "mana_cost": ["{2/G}", "{C}"]}
+            ]
+          },
+          "bindings": {},
+          "variables": {"Y": 2},
+          "premises": null,
+          "rationale": "Without X the conditional is undecided, but the independent blue count remains six.",
+          "expected": {
+            "status": "UNRESOLVED",
+            "alternatives": [{"bindings": {}, "amounts": [null, 6], "totals": {"U": null, "B": 6}, "resolved": false}]
+          }
+        },
+        {
+          "id": "identity_trap",
+          "state": {
+            "objects": [{"id": "ash", "zone": "library", "owner": "you", "colors": ["U"], "mana_cost": ["{2/G}", "{C}"]}]
+          },
+          "bindings": {},
+          "variables": {"X": 0, "Y": 3},
+          "premises": null,
+          "rationale": "The blue object has no blue symbols. Zero matches the target and releases the bonus.",
+          "expected": {
+            "status": "EVALUATED",
+            "alternatives": [{"bindings": {}, "amounts": [3, 0], "totals": {"U": 3, "B": 0}, "resolved": true}]
+          }
+        },
+        {
+          "id": "unresolved_bonus",
+          "state": {
+            "objects": [
+              {
+                "id": "silk",
+                "zone": "library",
+                "owner": "you",
+                "colors": ["G"],
+                "mana_cost": ["{U}", "{2/U}", "{U/P}", "{U/B}", "{U/R/P}", "{U}", "{3}", "{S}"]
+              },
+              {"id": "ash", "zone": "library", "owner": "you", "colors": ["U"], "mana_cost": ["{2/G}", "{C}"]}
+            ]
+          },
+          "bindings": {},
+          "variables": {"X": 6},
+          "premises": null,
+          "rationale": "The target is met and the resulting blue sum needs Y, independent of the black output.",
+          "expected": {
+            "status": "UNRESOLVED",
+            "alternatives": [{"bindings": {}, "amounts": [null, 6], "totals": {"U": null, "B": 6}, "resolved": false}]
+          }
+        }
+      ]
+    }
+  ],
+  "unsupported": [
+    {
+      "id": "union",
+      "rationale": "A population-wide union of distinct subtypes cannot be replaced by an object count or additive symbol projection.",
+      "definition": {
+        "version": "mana-qualification-v1",
+        "cost": "{T}",
+        "choices": {},
+        "policies": {},
+        "outputs": [
+          {
+            "id": "special",
+            "kind": "C",
+            "quantity": {
+              "op": "distinct",
+              "field": "subtypes",
+              "where": [{"field": "zone", "is": "battlefield"}, {"field": "controller", "is": "you"}]
+            }
+          }
+        ]
+      },
+      "state": {
+        "objects": [
+          {"id": "ivy", "zone": "battlefield", "controller": "you", "subtypes": ["Mist", "Wax"]},
+          {"id": "fern", "zone": "battlefield", "controller": "you", "subtypes": ["Mist", "Ice"]}
+        ]
+      },
+      "bindings": {},
+      "variables": {},
+      "premises": null,
+      "expected": {"error": "ValueError"}
+    },
+    {
+      "id": "median",
+      "rationale": "The middle mana value in a sorted population requires an order statistic.",
+      "definition": {
+        "version": "mana-qualification-v1",
+        "cost": "{T}",
+        "choices": {},
+        "policies": {},
+        "outputs": [
+          {
+            "id": "special",
+            "kind": "C",
+            "quantity": {
+              "op": "median",
+              "field": "mana_value",
+              "where": [{"field": "zone", "is": "hand"}, {"field": "owner", "is": "you"}]
+            }
+          }
+        ]
+      },
+      "state": {
+        "objects": [
+          {"id": "jade", "zone": "hand", "owner": "you", "mana_value": 9},
+          {"id": "tin", "zone": "hand", "owner": "you", "mana_value": 1},
+          {"id": "slate", "zone": "hand", "owner": "you", "mana_value": 5}
+        ]
+      },
+      "bindings": {},
+      "variables": {},
+      "premises": null,
+      "expected": {"error": "ValueError"}
+    },
+    {
+      "id": "peer_group",
+      "rationale": "Object-local comparisons cannot rescan the domain to compare each mana value against another population size.",
+      "definition": {
+        "version": "mana-qualification-v1",
+        "cost": "{T}",
+        "choices": {},
+        "policies": {},
+        "outputs": [
+          {
+            "id": "special",
+            "kind": "C",
+            "quantity": {
+              "op": "objects",
+              "where": [{"field": "zone", "is": "battlefield"}, {"field": "controller", "is": "you"}],
+              "having": {
+                "op": "compare",
+                "left": {"op": "mana_value"},
+                "test": "gt",
+                "right": {"op": "objects", "where": [{"field": "zone", "is": "hand"}, {"field": "owner", "is": "you"}]}
+              }
+            }
+          }
+        ]
+      },
+      "state": {
+        "objects": [
+          {"id": "deck", "zone": "battlefield", "controller": "you", "mana_value": 2},
+          {
+            "id": "silk",
+            "zone": "hand",
+            "owner": "you",
+            "mana_cost": ["{B}", "{B/G}", "{B/G/P}", "{G}", "{2/G}", "{B/P}", "{G/U}", "{S}", "{C}", "{9}", "{Y}"]
+          }
+        ]
+      },
+      "bindings": {},
+      "variables": {},
+      "premises": null,
+      "expected": {"error": "ValueError"}
+    },
+    {
+      "id": "positional",
+      "rationale": "Weighting each blue occurrence by its one-based position requires an order-sensitive contribution policy.",
+      "definition": {
+        "version": "mana-qualification-v1",
+        "cost": "{T}",
+        "choices": {},
+        "policies": {
+          "azure": {
+            "version": "contribution-v1",
+            "families": [],
+            "exclude": [],
+            "colors": ["U"],
+            "match": "any",
+            "measure": "position"
+          }
+        },
+        "outputs": [
+          {
+            "id": "weight",
+            "kind": "U",
+            "quantity": {
+              "op": "symbols",
+              "where": [{"field": "zone", "is": "library"}, {"field": "owner", "is": "you"}],
+              "policy": "azure"
+            }
+          }
+        ]
+      },
+      "state": {
+        "objects": [
+          {
+            "id": "silk",
+            "zone": "library",
+            "owner": "you",
+            "colors": ["G"],
+            "mana_cost": ["{U}", "{2/U}", "{U/P}", "{U/B}", "{U/R/P}", "{U}", "{3}", "{S}"]
+          }
+        ]
+      },
+      "bindings": {},
+      "variables": {},
+      "premises": null,
+      "expected": {"error": "ValueError"}
+    }
+  ]
+}
