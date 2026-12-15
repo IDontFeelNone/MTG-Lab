@@ -237,3 +237,36 @@ def report():
                 scope='BASELINE_ONLY', global_cr_denominator=None,
                 global_status=_HOLD, new_source_units=0, real_execution_authorized=False,
                 verification='tests/test_mechanical_coverage.py', dimensions=dimensions)
+
+
+def comparison():
+    """Measure the same questions under explicit successor syntax, without rewriting fixtures."""
+    from . import population, reports
+
+    baseline = report()
+    panel = _read(*_QUALIFY)
+    old = baseline['dimensions']['independent_interactions']
+    records = {}
+    for group in panel['compositions']:
+        rows = []
+        for case in group['cases']:
+            result = population.evaluate(dict(group['definition'], version=population.VERSION),
+                                         case['state'], case['bindings'], case['variables'])
+            observed = dict(status=result['status'], alternatives=[
+                dict(bindings=row['bindings'], amounts=[c['quantity'] for c in row['components']],
+                     totals=row['totals'], resolved=row['resolved']) for row in result['alternatives']])
+            _require(observed == case['expected'])
+            rows.append(case['id'])
+        records[group['id']] = dict(original_expectations=rows)
+    for case in panel['unsupported']:
+        result = population.evaluate(dict(case['definition'], version=population.VERSION),
+                                     case['state'], case['bindings'], case['variables'])
+        _require(result['status'] == 'EVALUATED' and len(result['alternatives']) == 1)
+        records[case['id']] = dict(projections=result['extensions'],
+                                   quantities=result['alternatives'][0]['totals'])
+    _require(records.keys() == old['members'].keys())
+    return dict(baseline=baseline, implementation_id=reports.implementation_identity(),
+                successor_representation=population.VERSION, computational_panel=records,
+                verification='test_mechanical_population.MechanicalPopulation.test_frozen_questions',
+                scope='Explicit synthetic computation. New answers need independent checks. '
+                      'No change to source, semantic or gameplay authority.')

@@ -94,15 +94,7 @@ def _maximize(residual, source, sink):
             residual[v][u] += amount
 
 
-def allocate(lots, demands):
-    """Find one complete witness, or report unfilled jobs of one maximum flow.
-
-    A shortage describes this matching, not necessarily the only possible
-    deficit. A quantity overflow in the representative plan raises a bounded
-    refusal, making no claim about other plans. Input objects are never mutated.
-    """
-    batches = _validate(lots, demands)
-    lots = sorted(lots, key=lambda lot: lot['id'])
+def _flow(lots, demands):
     jobs = [(i, action['id'], symbol, action['cost'][symbol])
             for i, action in enumerate(demands)
             for symbol in REQUIREMENTS if action['cost'].get(symbol)]
@@ -125,6 +117,33 @@ def allocate(lots, demands):
     _maximize(residual, source, sink)
     failed = [dict(action=action, requirement=symbol, missing=residual[source][j])
               for j, (_, action, symbol, _) in enumerate(jobs) if residual[source][j]]
+    return jobs, residual, sink, failed
+
+
+def _check_subtotals(lots, demands):
+    """Enforce known per-kind minima after each prefix, including partial outputs.
+
+    Matching only this kind to earlier and current costs grants the largest
+    possible deduction. Unrelated spending or more production cannot reduce
+    the remainder below this bound. These rows never establish availability.
+    """
+    for kind in KINDS:
+        batch = [row for row in lots if row['kind'] == kind]
+        if sum(row['amount'] for row in batch) > MAX_QUANTITY:
+            jobs, residual, sink, _ = _flow(batch, demands)
+            _quantity(sum(residual[i][sink] for i in range(len(jobs), sink - 1)))
+
+
+def allocate(lots, demands):
+    """Find one complete witness, or report unfilled jobs of one maximum flow.
+
+    A shortage describes this matching, not necessarily the only possible
+    deficit. A quantity overflow in the representative plan raises a bounded
+    refusal, making no claim about other plans. Input objects are never mutated.
+    """
+    batches = _validate(lots, demands)
+    lots = sorted(lots, key=lambda lot: lot['id'])
+    jobs, residual, sink, failed = _flow(lots, demands)
     if failed:
         return dict(feasible=False, assignments=[], remaining={}, failed=failed)
 
