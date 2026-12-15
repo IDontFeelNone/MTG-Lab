@@ -7,7 +7,7 @@ is one vertex, regardless of quantity. No payment or action is performed.
 from collections import deque
 import re
 
-from ..state_mana.model import KINDS, MAX_QUANTITY, require
+from ..state_mana.model import Invalid, KINDS, MAX_QUANTITY, require
 
 MAX_LOTS = 72
 MAX_DEMANDS = 10
@@ -94,12 +94,14 @@ def _maximize(residual, source, sink):
             residual[v][u] += amount
 
 
-def _flow(lots, demands):
+def _flow(lots, demands, *, caps=None):
     jobs = [(i, action['id'], symbol, action['cost'][symbol])
             for i, action in enumerate(demands)
             for symbol in REQUIREMENTS if action['cost'].get(symbol)]
     source = len(jobs) + len(lots)
-    sink = source + 1
+    # Optional kind caps share generic slots across the mandatory excesses.
+    channels = {} if caps is None else {k: source + 1 + i for i, k in enumerate(caps)}
+    sink = source + 1 + len(channels)
     residual = [{} for _ in range(sink + 1)]
 
     def edge(u, v, amount):
@@ -113,25 +115,127 @@ def _flow(lots, demands):
                     and (not lot['uses'] or action in lot['uses'])):
                 edge(j, k, amount)
     for k, lot in enumerate(lots, start=len(jobs)):
-        edge(k, sink, lot['amount'])
+        edge(k, sink if caps is None else channels[lot['kind']], lot['amount'])
+    for kind, channel in channels.items():
+        edge(channel, sink, caps[kind])
     _maximize(residual, source, sink)
     failed = [dict(action=action, requirement=symbol, missing=residual[source][j])
               for j, (_, action, symbol, _) in enumerate(jobs) if residual[source][j]]
     return jobs, residual, sink, failed
 
 
-def _check_subtotals(lots, demands):
-    """Enforce known per-kind minima after each prefix, including partial outputs.
+def _deadline_flow(costs, obligations, limits):
+    """Route each rise in required deductions to a payment no later than its deadline."""
+    n = len(costs)
+    source = len(limits) + n
+    sink = source + 1
+    residual = [{} for _ in range(sink + 1)]
 
-    Matching only this kind to earlier and current costs grants the largest
-    possible deduction. Unrelated spending or more production cannot reduce
-    the remainder below this bound. These rows never establish availability.
+    def edge(u, v, amount):
+        residual[u][v] = amount
+        residual[v][u] = 0
+
+    for i, cost in enumerate(costs):
+        edge(len(limits) + i, sink, cost)
+    for j, amount in enumerate(obligations):
+        edge(source, j, amount)
+        edge(j, len(limits) + j % n, limits[j])
+        if j % n:
+            edge(j, j - 1, MAX_QUANTITY)
+    _maximize(residual, source, sink)
+    if not any(residual[source].values()):
+        return [residual[len(limits) + j % n][j] for j in range(len(limits))]
+    return None
+
+
+def _check_subtotals(lots, demands):
+    """Require one consistent history of deductions for all known excesses.
+
+    Keep only the earliest necessary withdrawals of each kind. Source costs
+    are upper bounds on deductions, never evidence of an actual payment.
     """
-    for kind in KINDS:
-        batch = [row for row in lots if row['kind'] == kind]
-        if sum(row['amount'] for row in batch) > MAX_QUANTITY:
-            jobs, residual, sink, _ = _flow(batch, demands)
-            _quantity(sum(residual[i][sink] for i in range(len(jobs), sink - 1)))
+    n = len(demands)
+    _valid(1 <= n <= 6 and all(d['cost'].keys() <= {'generic'} for d in demands))
+    costs = [d['cost'].get('generic', 0) for d in demands]
+    caps = {k: max(0, sum(row['amount'] for row in lots if row['kind'] == k) - MAX_QUANTITY)
+            for k in KINDS}
+    if not any(caps.values()):
+        return
+    # Match only withdrawals needed to absorb the final excess. Saturating
+    # these shared caps is necessary even if other costs cannot be paid.
+    jobs, residual, sink, _ = _flow(lots, demands, caps=caps)
+    require(sum(residual[sink].values()) == sum(caps.values()), 'QUANTITY_LIMIT')
+    # This witness may defer a necessary deduction too long. Try another
+    # distribution only if an earlier prefix would actually overflow.
+    for i in range(n - 1):
+        balances = dict.fromkeys(KINDS, 0)
+        for k, lot in enumerate(lots, start=len(jobs)):
+            if lot['after'] <= i:
+                balances[lot['kind']] += lot['amount'] - sum(
+                    residual[k].get(j, 0) for j, job in enumerate(jobs) if job[0] <= i)
+        if max(balances.values()) > MAX_QUANTITY:
+            break
+    else:
+        return
+
+    limits, cuts, obligations = [], [], []
+    for kind, excess in caps.items():
+        if not excess:
+            continue
+        batch = [lot for lot in lots if lot['kind'] == kind and lot['amount']]
+        start = len(limits)
+        previous = 0
+        for i, cost in enumerate(costs):
+            released = sum(lot['amount'] for lot in batch if lot['after'] <= i)
+            minimum = max(0, released - MAX_QUANTITY)
+            obligations.append(minimum - previous)
+            previous = minimum
+            limits.append(min(cost, excess))
+
+        # Capacitated Hall condition. For each subset of payment stages
+        # count a lot once if any stage can use it. At most 63 cuts per
+        # kind suffice to certify that the cell amounts admit a lot matching.
+        routes = [(lot['amount'], sum(1 << i for i, d in enumerate(demands)
+                   if lot['after'] < i and (not lot['uses'] or d['id'] in lot['uses'])))
+                  for lot in batch]
+        for mask in range(1, 1 << n):
+            indices = [start + i for i in range(n) if mask & (1 << i)]
+            capacity = sum(amount for amount, route in routes if route & mask)
+            if len(indices) == 1:
+                limits[indices[0]] = min(limits[indices[0]], capacity)
+            elif capacity < min(excess, sum(limits[i] for i in indices)):
+                cuts.append((indices, capacity))
+
+    # A saturated flow respects every deadline and stage budget. If it
+    # violates a lot cut, cover all possible repairs with tighter bounds.
+    # Search exhaustion is a work refusal, never evidence of overflow.
+    pending = [limits]
+    seen = set()
+    while pending:
+        bounds = pending.pop()
+        if tuple(bounds) in seen:
+            continue
+        seen.add(tuple(bounds))
+        require(len(seen) <= 1024, 'ALLOCATION_LIMIT')
+        cells = _deadline_flow(costs, obligations, bounds)
+        if cells is None:
+            continue
+        for indices, capacity in cuts:
+            gap = sum(cells[i] for i in indices) - capacity
+            if gap > 0:
+                # Some positive cell must shrink by at least the average
+                # shortfall. Branch on that bound, keeping action order fixed.
+                positive = [i for i in indices if cells[i]]
+                step = (gap + len(positive) - 1) // len(positive)
+                for i in positive:
+                    if cells[i] >= step:
+                        child = bounds.copy()
+                        child[i] = cells[i] - step
+                        pending.append(child)
+                break
+        else:
+            return
+    raise Invalid('QUANTITY_LIMIT')
 
 
 def allocate(lots, demands):

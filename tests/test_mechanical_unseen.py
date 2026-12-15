@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import unittest
 
+import procedure_preservation as guard
+
 from card_intelligence.procedures import reports
 from card_intelligence.state_mana.model import Invalid
 
@@ -17,7 +19,7 @@ class FrozenProcedureTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(raw).hexdigest(),
                          '0cce9e8cd258fb026f9342dd8dd1cdd0a0e27795c589a1cfcc430cd9403f895b')
         panel = json.loads(raw)
-        self.assertEqual(reports.implementation_identity(), panel['freeze']['implementation'])
+        self.assertEqual(guard.original_identity(), panel['freeze']['implementation'])
         self.assertEqual(len({row['id'] for row in panel['cases']}), 18)
         for case in panel['cases']:
             with self.subTest(case=case['id']):

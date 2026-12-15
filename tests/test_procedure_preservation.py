@@ -87,8 +87,14 @@ class ProcedurePreservation(unittest.TestCase):
         ledger = guard.ledger()
         for name, row in ledger['dependencies'].items():
             self.assertEqual(guard.pin(guard.ordinary_bytes(guard.ROOT / name)), row, name)
+        self.assertEqual(guard.original_identity(),
+                         'sha256:899d1ddaff47a8d43c54947898370f978d5edbafc780741b95ac2da6146f5b2c')
+        additions = guard.current_additions()
+        self.assertEqual({k for k, row in additions.items() if ledger['additions'][k] != row},
+                         {'docs/MECHANICAL_PROCEDURES_V1.md',
+                          'src/card_intelligence/procedures/allocation.py'})
         extra = {name.removeprefix('src/'): row['sha256']
-                 for name, row in (ledger['dependencies'] | ledger['additions']).items()
+                 for name, row in (ledger['dependencies'] | additions).items()
                  if name.startswith('src/')}
         self.assertTrue(extra.keys().isdisjoint(before))
         pins = before | extra

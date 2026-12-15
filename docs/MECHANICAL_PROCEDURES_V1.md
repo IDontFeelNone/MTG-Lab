@@ -16,7 +16,8 @@ Start at the checkout root with the repository dependencies installed.
 export PYTHONPATH=src
 d=tests/fixtures/mechanical_procedures_v1
 python -m card_intelligence.procedures compare "$d/gather.json" "$d/transfer.json"
-python -m card_intelligence.procedures evaluate "$d/gather.json" > /tmp/gather-report.json
+report=$(mktemp)
+python -m card_intelligence.procedures evaluate "$d/gather.json" > "$report"
 python -m card_intelligence.procedures coverage
 ```
 
@@ -24,7 +25,7 @@ Keep the original request and independently record the reviewed report ID.
 For replay, assign that retained value to `REVIEWED_ID`. Run
 
 ```sh
-python -m card_intelligence.procedures replay "$d/gather.json" /tmp/gather-report.json --expected-id "$REVIEWED_ID"
+python -m card_intelligence.procedures replay "$d/gather.json" "$report" --expected-id "$REVIEWED_ID"
 ```
 
 `explain` takes one request. `compare` explains each request independently.
@@ -145,11 +146,12 @@ weight of a qualifying position is its index plus one.
 
 ## Reproduction
 
-Run at the commit in commit (SHA, tree, parent), or in the integrated checkout.
+Run from the integrated checkout root using the same Python environment.
 
 ```sh
 PYTHONPATH=src python -m unittest discover -s tests -p test_mechanical_population.py -v
-PYTHONPATH=src python /workspace/mech-proof/population/probe.py
+PYTHONPATH=src python tests/mechanical_population_probe.py
+PYTHONPATH=src:tests python -m unittest -v test_mechanical_deductions test_mechanical_unseen
 ```
 
 The 12 focused tests exercise the four prior unsupported examples (3, 5, 1 and 21
@@ -158,8 +160,8 @@ in fixture order), all 33 earlier composition cases and eight subtotal cases,
 bounded three-scope comparisons, exclusion, uncertainty and refusals. The probe
 compares 1,458 quantifier results to enumeration over complete assignments and
 checks that 868 mutated requests return an evaluation or the bounded Invalid error.
-No claim of exhaustive validation of other expressions. Results in focused.log and
-probe.log. The source and test checksums in source.sha256 are relative to the repository.
+These checks cover bounded examples. The deductions tests compare ordered
+histories with independent enumeration under partial information.
 
 Use `population.evaluate(definition, state, bindings, variables)` for
 a gross-only projection. `where` lists field predicates with one of
@@ -204,10 +206,20 @@ the first one reached can refuse an otherwise valid request.
 
 The inclusive 1,000,000 cap applies to each quantity, compatible aggregate,
 demand channel and live mana kind. Even with missing contributions a proven
-excess refuses. At each prefix a separate flow computes the maximum amount
-of a given kind that could already have been spent from its confirmed
-subtotal. Only compatible prior releases and declared spending routes
-participate. A representative assignment exceeding a bound also refuses
+excess refuses. At each prefix, the cumulative release of each kind above
+the cap gives its minimum required withdrawals. Each increase must fit a
+generic activation slot at or before that stage. All kinds share the slots.
+A lot can fund only permitted actions strictly after its release. For each
+kind and every subset of stages, the assigned withdrawals cannot exceed
+the total capacity of distinct lots usable by those stages. The solver
+refines a conflicting assignment within the fixed order, with at most 63
+subset checks per kind per candidate and 1,024 distinct flow candidates
+per prefix. Work exhaustion raises ALLOCATION_LIMIT. No consistent history
+raises QUANTITY_LIMIT. Passing this check only rules out a forced excess
+on the known amounts. It cannot establish funding. The later proposal
+cannot repair a previous excess. Each alternative is checked separately.
+
+A representative assignment exceeding a bound also refuses
 without deciding whether another assignment could avoid the excess.
 The solver searches neither alternative source orders nor legal game states.
 
@@ -227,6 +239,10 @@ Historical replay uses the predecessor checkout at
 Run `PYTHONPATH=src python -m card_intelligence.mana_qualification evaluate tests/fixtures/mana_qualification_v1/example.json`
 and use its matching replay command. New reports bind the 369 predecessor
 files, six additional existing dependencies and nine procedure modules.
+The original procedure runtime is reproducible at
+`bdeddf876cad764ce344096538061a39e2112499` with its own tests and reports.
+The correction replaces only the allocation module in the 384-file
+identity. Replay each report with its matching checkout.
 Test-only finite inverses check exact additions and restore historical
 document bytes. No historical definition opts in implicitly.
 
@@ -257,7 +273,12 @@ PYTHONPATH=src:tests python -c 'from fresh_discovery_policy import expand_log; i
 Both frame hashes, chunk order and the decoded size bound must verify.
 Compare the sorted decoded identities, outcomes and explicit skip reasons
 to independent discovery, the summary fingerprint and the trusted run's
-checkout. The frame alone grants no evidence reuse. Small, incompressible,
+checkout. This independent row audit requires the expected frame on a
+compacted run. The production release parser checks trusted checkout,
+summaries and publication evidence separately. It does not decode the
+frame and can still accept those intact receipts with a missing or altered
+chunk. Release acceptance alone cannot certify row integrity. The frame
+alone grants no evidence reuse. Small, incompressible,
 legacy and failed transcripts stay verbose. Nested execution and its
 digest, the publication receipt and the original production deadline
 remain unchanged. This change touches the discovery policy, so a merge
