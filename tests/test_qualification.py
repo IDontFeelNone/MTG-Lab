@@ -267,3 +267,25 @@ class Qualification(unittest.TestCase):
         req['premises']['approved'] = True
         with self.assertRaises(ValueError):
             reports.evaluate(req)
+
+    def test_execution_budgets(self):
+        # Each of 25 alternatives visits the same explicit population. The
+        # first question overflows the common work meter, the second the trace.
+        req = example()
+        choices = dict(first=list('WUBRG'), second=list('WUBRG'))
+        rows = [dict(id=str(i), owner='other', mana_cost=['{W}']*4) for i in range(64)]
+        req['state']['objects'] = rows
+        d = req['definition']
+        where = [{'field':'owner','not':'p'+str(i)} for i in range(6)]
+        where.append({'field':'owner','is':'you'})
+        d.update(choices=choices, policies={}, outputs=[
+            dict(id='c'+str(i), kind='$first' if i else '$second',
+                 quantity=dict(op='objects', where=where)) for i in range(4)])
+        with self.assertRaisesRegex(ValueError, 'WORK_LIMIT'):
+            reports.evaluate(req)
+        d['policies'] = dict(p=dict(version='contribution-v1', families=[], colors=['$second'],
+                                    match='any', exclude=[], measure='once'))
+        d['outputs'] = [dict(id='only', kind='$first',
+                             quantity=dict(op='symbols', where=[], policy='p'))]
+        with self.assertRaisesRegex(ValueError, 'TRACE_LIMIT'):
+            reports.evaluate(req)
