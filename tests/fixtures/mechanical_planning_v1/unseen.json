@@ -1,0 +1,3146 @@
+{
+  "freeze": {
+    "commit": "c532cc156497945134c2c32f2ac3694eb3ed3f4d",
+    "tree": "d2be899fe05590743cf459ccdb5757f7f999b4e5",
+    "implementation": "sha256:1b11f0dc47426a6471283ea8a425c4a6d0788e90a6b03366670196be6b06d816"
+  },
+  "cases": [
+    {
+      "id": "echo_chain",
+      "why": "Only open can start. Its two U split between the lens and second. The lens must fund gather as well as first. Bluff shares the lens tap and cannot pay gather. Exactly two tapped artifacts then supply two B.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "bell",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "lens",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "basin",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "one",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{C}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            },
+            {
+              "id": "two",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{B}",
+                "{B}",
+                "{U}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "first",
+            "kind": "cast",
+            "object": "one",
+            "speed": "priority"
+          },
+          {
+            "id": "second",
+            "kind": "cast",
+            "object": "two",
+            "speed": "priority"
+          }
+        ],
+        "sources": [
+          {
+            "id": "gather",
+            "object": "basin",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{1}, {T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "B",
+                  "quantity": {
+                    "op": "objects",
+                    "where": [
+                      {
+                        "field": "zone",
+                        "is": "battlefield"
+                      },
+                      {
+                        "field": "types",
+                        "is": "Artifact"
+                      },
+                      {
+                        "field": "tapped",
+                        "is": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [
+              "second"
+            ],
+            "timing": null,
+            "when": {
+              "op": "compare",
+              "left": {
+                "op": "objects",
+                "where": [
+                  {
+                    "field": "zone",
+                    "is": "battlefield"
+                  },
+                  {
+                    "field": "tapped",
+                    "is": true
+                  }
+                ]
+              },
+              "test": "eq",
+              "right": {
+                "op": "constant",
+                "value": 2
+              }
+            }
+          },
+          {
+            "id": "bluff",
+            "object": "lens",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{1}, {T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "C",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 6
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [
+              "first"
+            ],
+            "timing": null
+          },
+          {
+            "id": "open",
+            "object": "bell",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "U",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 2
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [
+              "split",
+              "bluff",
+              "second"
+            ],
+            "timing": null
+          },
+          {
+            "id": "split",
+            "object": "lens",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{1}, {T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "C",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 2
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [
+              "first",
+              "gather"
+            ],
+            "timing": null
+          }
+        ],
+        "pool": [],
+        "objective": {
+          "rank": [
+            "activations",
+            "spent"
+          ],
+          "mandatory": [],
+          "preserve": {},
+          "budget": 96
+        }
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "plans": 1,
+        "orders": [
+          [
+            "open",
+            "split",
+            "gather"
+          ]
+        ],
+        "best_count": 1,
+        "best_score": [
+          3,
+          6
+        ]
+      }
+    },
+    {
+      "id": "narrow_bridge",
+      "why": "Second needs both expendable G and C. Only forge can supply U. Its two charges therefore take ivory and rust, leaving ink for the generic part of first and the two reserves intact.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "rail",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "latch",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "paper",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{U}",
+                "{1}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "first",
+            "kind": "cast",
+            "object": "paper",
+            "speed": "priority"
+          },
+          {
+            "id": "second",
+            "kind": "activate",
+            "object": "latch",
+            "speed": "priority",
+            "cost": [
+              "{C}",
+              "{G}"
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "spill",
+            "object": "rail",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "C",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 5
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          },
+          {
+            "id": "forge",
+            "object": "rail",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{2}, {T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "U",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [
+              "first"
+            ],
+            "timing": null
+          }
+        ],
+        "pool": [
+          {
+            "id": "green",
+            "kind": "G",
+            "amount": 2,
+            "uses": [
+              "forge",
+              "second"
+            ]
+          },
+          {
+            "id": "clear",
+            "kind": "C",
+            "amount": 2,
+            "uses": []
+          },
+          {
+            "id": "ivory",
+            "kind": "W",
+            "amount": 1,
+            "uses": [
+              "first",
+              "forge"
+            ]
+          },
+          {
+            "id": "rust",
+            "kind": "R",
+            "amount": 1,
+            "uses": [
+              "forge"
+            ]
+          },
+          {
+            "id": "ink",
+            "kind": "B",
+            "amount": 1,
+            "uses": [
+              "first"
+            ]
+          }
+        ],
+        "objective": {
+          "rank": [
+            "spent",
+            "max_remaining"
+          ],
+          "mandatory": [],
+          "preserve": {
+            "green": 1,
+            "clear": 1
+          },
+          "budget": 96
+        }
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "plans": 1,
+        "orders": [
+          [
+            "forge"
+          ]
+        ],
+        "best_score": [
+          6,
+          -2
+        ],
+        "best_count": 1
+      }
+    },
+    {
+      "id": "stranded_ink",
+      "why": "Only the route of ink changed. Second needs exactly G and C, so ink has no outlet. First and forge compete for the same ivory unit.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "rail",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "latch",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "paper",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{U}",
+                "{1}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "first",
+            "kind": "cast",
+            "object": "paper",
+            "speed": "priority"
+          },
+          {
+            "id": "second",
+            "kind": "activate",
+            "object": "latch",
+            "speed": "priority",
+            "cost": [
+              "{C}",
+              "{G}"
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "spill",
+            "object": "rail",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "C",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 5
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          },
+          {
+            "id": "forge",
+            "object": "rail",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{2}, {T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "U",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [
+              "first"
+            ],
+            "timing": null
+          }
+        ],
+        "pool": [
+          {
+            "id": "green",
+            "kind": "G",
+            "amount": 2,
+            "uses": [
+              "forge",
+              "second"
+            ]
+          },
+          {
+            "id": "clear",
+            "kind": "C",
+            "amount": 2,
+            "uses": []
+          },
+          {
+            "id": "ivory",
+            "kind": "W",
+            "amount": 1,
+            "uses": [
+              "first",
+              "forge"
+            ]
+          },
+          {
+            "id": "rust",
+            "kind": "R",
+            "amount": 1,
+            "uses": [
+              "forge"
+            ]
+          },
+          {
+            "id": "ink",
+            "kind": "B",
+            "amount": 1,
+            "uses": [
+              "second"
+            ]
+          }
+        ],
+        "objective": {
+          "rank": [
+            "spent",
+            "max_remaining"
+          ],
+          "mandatory": [],
+          "preserve": {
+            "green": 1,
+            "clear": 1
+          },
+          "budget": 96
+        }
+      },
+      "expected": {
+        "status": "INFEASIBLE",
+        "complete": true,
+        "plans": 0
+      }
+    },
+    {
+      "id": "reserve_first",
+      "why": "Each pair of actions on one object is mutually exclusive. Swift can stand alone or accompany either feeder in either order. Surplus requires a feeder first. Its five leftover units beat the two stranded by feeding alongside swift.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "hub",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "feeder",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "leaf",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{G}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "grow",
+            "kind": "cast",
+            "object": "leaf",
+            "speed": "priority"
+          }
+        ],
+        "sources": [
+          {
+            "id": "swift",
+            "object": "hub",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "G",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          },
+          {
+            "id": "surplus",
+            "object": "hub",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{2}, {T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "G",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 5
+                  }
+                },
+                {
+                  "id": "part2",
+                  "kind": "C",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          },
+          {
+            "id": "cold",
+            "object": "feeder",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "U",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 2
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [
+              "surplus"
+            ],
+            "timing": null
+          },
+          {
+            "id": "warm",
+            "object": "feeder",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "R",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 2
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [
+              "surplus"
+            ],
+            "timing": null
+          }
+        ],
+        "pool": [],
+        "objective": {
+          "rank": [
+            "max_remaining",
+            "activations",
+            "spent"
+          ],
+          "mandatory": [],
+          "preserve": {},
+          "budget": 96
+        }
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "plans": 7,
+        "orders": [
+          [
+            "cold",
+            "surplus"
+          ],
+          [
+            "cold",
+            "swift"
+          ],
+          [
+            "swift"
+          ],
+          [
+            "swift",
+            "cold"
+          ],
+          [
+            "swift",
+            "warm"
+          ],
+          [
+            "warm",
+            "surplus"
+          ],
+          [
+            "warm",
+            "swift"
+          ]
+        ],
+        "best_orders": [
+          [
+            "cold",
+            "surplus"
+          ],
+          [
+            "warm",
+            "surplus"
+          ]
+        ],
+        "best_count": 2,
+        "best_score": [
+          -5,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "effort_first",
+      "why": "Same seven witnesses. Minimizing activations first now uniquely selects swift alone, spending one and retaining zero.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "hub",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "feeder",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "leaf",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{G}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "grow",
+            "kind": "cast",
+            "object": "leaf",
+            "speed": "priority"
+          }
+        ],
+        "sources": [
+          {
+            "id": "swift",
+            "object": "hub",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "G",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          },
+          {
+            "id": "surplus",
+            "object": "hub",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{2}, {T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "G",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 5
+                  }
+                },
+                {
+                  "id": "part2",
+                  "kind": "C",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          },
+          {
+            "id": "cold",
+            "object": "feeder",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "U",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 2
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [
+              "surplus"
+            ],
+            "timing": null
+          },
+          {
+            "id": "warm",
+            "object": "feeder",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "R",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 2
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [
+              "surplus"
+            ],
+            "timing": null
+          }
+        ],
+        "pool": [],
+        "objective": {
+          "rank": [
+            "activations",
+            "spent",
+            "max_remaining"
+          ],
+          "mandatory": [],
+          "preserve": {},
+          "budget": 96
+        }
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "plans": 7,
+        "orders": [
+          [
+            "cold",
+            "surplus"
+          ],
+          [
+            "cold",
+            "swift"
+          ],
+          [
+            "swift"
+          ],
+          [
+            "swift",
+            "cold"
+          ],
+          [
+            "swift",
+            "warm"
+          ],
+          [
+            "warm",
+            "surplus"
+          ],
+          [
+            "warm",
+            "swift"
+          ]
+        ],
+        "best_orders": [
+          [
+            "swift"
+          ]
+        ],
+        "best_count": 1,
+        "best_score": [
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "inactive_dissent",
+      "why": "Only base supplies C. The competing spare cannot use the same rim tap. Left and base share only R, leaving the independent right slot to supply U alongside B. Right must follow both.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "arm",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "leg",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "rim",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "badge",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{R}",
+                "{R}",
+                "{U}",
+                "{B}",
+                "{C}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "pin",
+            "kind": "cast",
+            "object": "badge",
+            "speed": "priority"
+          }
+        ],
+        "sources": [
+          {
+            "id": "left",
+            "object": "arm",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {
+                "tint": [
+                  "U",
+                  "R"
+                ]
+              },
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "$tint",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          },
+          {
+            "id": "right",
+            "object": "leg",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {
+                "tint": [
+                  "U",
+                  "R"
+                ]
+              },
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "$tint",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                },
+                {
+                  "id": "part2",
+                  "kind": "B",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          },
+          {
+            "id": "base",
+            "object": "rim",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {
+                "tint": [
+                  "R",
+                  "G"
+                ]
+              },
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "$tint",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                },
+                {
+                  "id": "part2",
+                  "kind": "C",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          },
+          {
+            "id": "spare",
+            "object": "rim",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {
+                "tint": [
+                  "U"
+                ]
+              },
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "$tint",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          }
+        ],
+        "pool": [],
+        "objective": {
+          "rank": [
+            "activations",
+            "spent"
+          ],
+          "mandatory": [],
+          "preserve": {},
+          "budget": 96,
+          "shared": [
+            [
+              "left:tint",
+              "base:tint",
+              "spare:tint"
+            ]
+          ],
+          "requires": {
+            "right": [
+              "left",
+              "base"
+            ]
+          }
+        }
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "plans": 2,
+        "orders": [
+          [
+            "base",
+            "left",
+            "right"
+          ],
+          [
+            "left",
+            "base",
+            "right"
+          ]
+        ],
+        "bindings": [
+          {
+            "left:tint": "R",
+            "base:tint": "R",
+            "right:tint": "U"
+          }
+        ],
+        "best_count": 2,
+        "best_score": [
+          3,
+          5
+        ]
+      }
+    },
+    {
+      "id": "split_pigment",
+      "why": "Both sources are necessary. Each of the two orders admits both ways of separating R from U across local slots. Empty ranking ties all four.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "north",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "south",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "flag",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{R}",
+                "{U}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "raiseFlag",
+            "kind": "cast",
+            "object": "flag",
+            "speed": "priority"
+          }
+        ],
+        "sources": [
+          {
+            "id": "dye",
+            "object": "north",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {
+                "tint": [
+                  "R",
+                  "U"
+                ]
+              },
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "$tint",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          },
+          {
+            "id": "wash",
+            "object": "south",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {
+                "tint": [
+                  "U",
+                  "R"
+                ]
+              },
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "$tint",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          }
+        ],
+        "pool": [],
+        "objective": {
+          "rank": [],
+          "mandatory": [],
+          "preserve": {},
+          "budget": 96
+        }
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "plans": 4,
+        "orders": [
+          [
+            "dye",
+            "wash"
+          ],
+          [
+            "wash",
+            "dye"
+          ]
+        ],
+        "bindings": [
+          {
+            "dye:tint": "R",
+            "wash:tint": "U"
+          },
+          {
+            "dye:tint": "U",
+            "wash:tint": "R"
+          }
+        ],
+        "best_count": 4
+      }
+    },
+    {
+      "id": "twin_numerals",
+      "why": "After fixing W and paying C, only W W R remain. Exactly one numeric hybrid must be generic. Either occurrence can take that role.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "stripe",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{R/W}",
+                "{2/R}",
+                "{2/R}",
+                "{C}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "mark",
+            "kind": "cast",
+            "object": "stripe",
+            "speed": "priority",
+            "modes": {
+              "0": "W"
+            }
+          }
+        ],
+        "sources": [],
+        "pool": [
+          {
+            "id": "cream",
+            "kind": "W",
+            "amount": 3,
+            "uses": []
+          },
+          {
+            "id": "ruby",
+            "kind": "R",
+            "amount": 1,
+            "uses": []
+          },
+          {
+            "id": "glass",
+            "kind": "C",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "objective": {
+          "rank": [
+            "spent",
+            "max_remaining"
+          ],
+          "mandatory": [],
+          "preserve": {},
+          "budget": 96
+        }
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "plans": 2,
+        "modes": [
+          {
+            "mark:0": "W",
+            "mark:1": "generic",
+            "mark:2": "R"
+          },
+          {
+            "mark:0": "W",
+            "mark:1": "R",
+            "mark:2": "generic"
+          }
+        ],
+        "best_count": 2,
+        "best_score": [
+          5,
+          0
+        ]
+      }
+    },
+    {
+      "id": "departing_map",
+      "why": "Trace needs the empty stack and both hand objects, costing two. Cut must still see the map in hand. Fold therefore comes last.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "map",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{G}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            },
+            {
+              "id": "key",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{R}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            },
+            {
+              "id": "desk",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "fold",
+            "kind": "cast",
+            "object": "map",
+            "speed": "priority"
+          },
+          {
+            "id": "cut",
+            "kind": "cast",
+            "object": "key",
+            "speed": "priority",
+            "targets": [
+              {
+                "object": "map",
+                "zone": "hand",
+                "where": [
+                  {
+                    "field": "owner",
+                    "is": "pilot"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "trace",
+            "kind": "activate",
+            "object": "desk",
+            "speed": "main",
+            "cost": [],
+            "condition": {
+              "op": "compare",
+              "left": {
+                "op": "objects",
+                "where": [
+                  {
+                    "field": "zone",
+                    "is": "hand"
+                  },
+                  {
+                    "field": "owner",
+                    "is": "pilot"
+                  }
+                ]
+              },
+              "test": "eq",
+              "right": {
+                "op": "constant",
+                "value": 2
+              }
+            },
+            "surcharge": {
+              "op": "objects",
+              "where": [
+                {
+                  "field": "zone",
+                  "is": "hand"
+                },
+                {
+                  "field": "owner",
+                  "is": "pilot"
+                }
+              ]
+            }
+          }
+        ],
+        "sources": [],
+        "pool": [
+          {
+            "id": "leaf",
+            "kind": "G",
+            "amount": 1,
+            "uses": []
+          },
+          {
+            "id": "coal",
+            "kind": "R",
+            "amount": 1,
+            "uses": []
+          },
+          {
+            "id": "chalk",
+            "kind": "C",
+            "amount": 2,
+            "uses": []
+          }
+        ],
+        "objective": {
+          "rank": [
+            "activations",
+            "spent"
+          ],
+          "mandatory": [],
+          "preserve": {},
+          "budget": 96,
+          "goal_order": "any"
+        }
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "plans": 1,
+        "goal_orders": [
+          [
+            "trace",
+            "cut",
+            "fold"
+          ]
+        ],
+        "best_count": 1,
+        "best_score": [
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "id": "shrinking_pairs",
+      "why": "Prime removes f from the untapped choices. Record before turn has three unordered pairs from g h i. After turn only h i survive. The separate fixed target k stays tapped.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "f",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "g",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "h",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "i",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "k",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": true,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "slip",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{W}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "turn",
+            "kind": "activate",
+            "object": "g",
+            "speed": "priority",
+            "cost": []
+          },
+          {
+            "id": "record",
+            "kind": "cast",
+            "object": "slip",
+            "speed": "priority",
+            "targets": [
+              {
+                "object": "k",
+                "zone": "battlefield",
+                "where": [
+                  {
+                    "field": "tapped",
+                    "is": true
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "prime",
+            "object": "f",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          }
+        ],
+        "pool": [],
+        "objective": {
+          "rank": [
+            "activations",
+            "spent"
+          ],
+          "mandatory": [
+            "prime"
+          ],
+          "preserve": {},
+          "budget": 96,
+          "goal_order": "any",
+          "select": {
+            "record": {
+              "count": 2,
+              "candidates": [
+                "i",
+                "g",
+                "f",
+                "h"
+              ],
+              "zone": "battlefield",
+              "where": [
+                {
+                  "field": "tapped",
+                  "is": false
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "plans": 4,
+        "goal_orders": [
+          [
+            "record",
+            "turn"
+          ],
+          [
+            "turn",
+            "record"
+          ]
+        ],
+        "selected": [
+          {
+            "record": [
+              "g",
+              "h"
+            ]
+          },
+          {
+            "record": [
+              "g",
+              "i"
+            ]
+          },
+          {
+            "record": [
+              "h",
+              "i"
+            ]
+          }
+        ],
+        "best_count": 4,
+        "best_score": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "vanishing_toll",
+      "why": "Enter first would spend the only C as its surcharge. Retiring the sorcery first removes it from the subsequent count and leaves the G for enter.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "ticket",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{G}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            },
+            {
+              "id": "tax",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{C}"
+              ],
+              "types": [
+                "Sorcery"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "enter",
+            "kind": "cast",
+            "object": "ticket",
+            "speed": "priority",
+            "surcharge": {
+              "op": "objects",
+              "where": [
+                {
+                  "field": "zone",
+                  "is": "hand"
+                },
+                {
+                  "field": "types",
+                  "is": "Sorcery"
+                }
+              ]
+            }
+          },
+          {
+            "id": "retire",
+            "kind": "cast",
+            "object": "tax",
+            "speed": "priority"
+          }
+        ],
+        "sources": [],
+        "pool": [
+          {
+            "id": "glass",
+            "kind": "C",
+            "amount": 1,
+            "uses": []
+          },
+          {
+            "id": "mint",
+            "kind": "G",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "objective": {
+          "rank": [
+            "activations",
+            "spent"
+          ],
+          "mandatory": [],
+          "preserve": {},
+          "budget": 96,
+          "goal_order": "any"
+        }
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "plans": 1,
+        "goal_orders": [
+          [
+            "retire",
+            "enter"
+          ]
+        ],
+        "best_count": 1,
+        "best_score": [
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "id": "third_mark",
+      "why": "Start pays refract and taps the coil. Its third symbol is a qualifying hybrid worth three. Only U satisfies the ordinary U demand. Two independent start colors times two numeric modes yield four plans. Paying U for the hybrid saves one unit.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "coil",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ],
+              "mana_cost": [
+                "{2}",
+                "{W}",
+                "{U/R}"
+              ]
+            },
+            {
+              "id": "prism",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ],
+              "mana_cost": []
+            },
+            {
+              "id": "ray",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{U}",
+                "{2/U}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "bend",
+            "kind": "cast",
+            "object": "ray",
+            "speed": "priority"
+          }
+        ],
+        "sources": [
+          {
+            "id": "refract",
+            "object": "prism",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{1}, {T}",
+              "choices": {
+                "tint": [
+                  "R",
+                  "U"
+                ]
+              },
+              "policies": {
+                "index": {
+                  "version": "contribution-v1",
+                  "families": [
+                    "hybrid"
+                  ],
+                  "exclude": [],
+                  "colors": [
+                    "$tint"
+                  ],
+                  "match": "any",
+                  "measure": "position"
+                }
+              },
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "$tint",
+                  "quantity": {
+                    "op": "symbols",
+                    "where": [
+                      {
+                        "field": "zone",
+                        "is": "battlefield"
+                      },
+                      {
+                        "field": "tapped",
+                        "is": true
+                      }
+                    ],
+                    "policy": "index"
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          },
+          {
+            "id": "start",
+            "object": "coil",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {
+                "tint": [
+                  "G",
+                  "R"
+                ]
+              },
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "$tint",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [
+              "refract"
+            ],
+            "timing": null
+          }
+        ],
+        "pool": [],
+        "objective": {
+          "rank": [
+            "max_remaining",
+            "spent"
+          ],
+          "mandatory": [],
+          "preserve": {},
+          "budget": 96
+        }
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "plans": 4,
+        "orders": [
+          [
+            "start",
+            "refract"
+          ]
+        ],
+        "bindings": [
+          {
+            "start:tint": "R",
+            "refract:tint": "U"
+          },
+          {
+            "start:tint": "G",
+            "refract:tint": "U"
+          }
+        ],
+        "modes": [
+          {
+            "bend:1": "U"
+          },
+          {
+            "bend:1": "generic"
+          }
+        ],
+        "best_score": [
+          -1,
+          3
+        ],
+        "best_count": 2
+      }
+    },
+    {
+      "id": "veiled_tap",
+      "why": "Plate is untapped when measured. The missing tapped fact for shadow decides whether counting produces the needed G. The sealed unit is unavailable.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "plate",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "shadow",
+              "zone": "battlefield",
+              "controller": "pilot",
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "page",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{G}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "write",
+            "kind": "cast",
+            "object": "page",
+            "speed": "priority"
+          }
+        ],
+        "sources": [
+          {
+            "id": "counting",
+            "object": "plate",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "G",
+                  "quantity": {
+                    "op": "objects",
+                    "where": [
+                      {
+                        "field": "zone",
+                        "is": "battlefield"
+                      },
+                      {
+                        "field": "tapped",
+                        "is": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          }
+        ],
+        "pool": [
+          {
+            "id": "sealed",
+            "kind": "C",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "objective": {
+          "rank": [
+            "activations",
+            "spent"
+          ],
+          "mandatory": [
+            "counting"
+          ],
+          "preserve": {
+            "sealed": 1
+          },
+          "budget": 96
+        }
+      },
+      "expected": {
+        "status": "UNRESOLVED",
+        "complete": false,
+        "plans": 0
+      }
+    },
+    {
+      "id": "irrelevant_gap",
+      "why": "Adding explicit C proves failure despite the same unknown G output. Even a million G cannot supply the protected C.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "plate",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "shadow",
+              "zone": "battlefield",
+              "controller": "pilot",
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "page",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{G}",
+                "{C}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "write",
+            "kind": "cast",
+            "object": "page",
+            "speed": "priority"
+          }
+        ],
+        "sources": [
+          {
+            "id": "counting",
+            "object": "plate",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "G",
+                  "quantity": {
+                    "op": "objects",
+                    "where": [
+                      {
+                        "field": "zone",
+                        "is": "battlefield"
+                      },
+                      {
+                        "field": "tapped",
+                        "is": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          }
+        ],
+        "pool": [
+          {
+            "id": "sealed",
+            "kind": "C",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "objective": {
+          "rank": [
+            "activations",
+            "spent"
+          ],
+          "mandatory": [
+            "counting"
+          ],
+          "preserve": {
+            "sealed": 1
+          },
+          "budget": 96
+        }
+      },
+      "expected": {
+        "status": "INFEASIBLE",
+        "complete": true,
+        "plans": 0
+      }
+    },
+    {
+      "id": "unclassified_snow",
+      "why": "Three available U do not establish snow qualification. The procedure has no rule for paying the snow symbol.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "frost",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{S}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "chill",
+            "kind": "cast",
+            "object": "frost",
+            "speed": "priority"
+          }
+        ],
+        "sources": [],
+        "pool": [
+          {
+            "id": "fog",
+            "kind": "U",
+            "amount": 3,
+            "uses": []
+          }
+        ],
+        "objective": {
+          "rank": [
+            "activations",
+            "spent"
+          ],
+          "mandatory": [],
+          "preserve": {},
+          "budget": 96
+        }
+      },
+      "expected": {
+        "status": "UNSUPPORTED",
+        "complete": false,
+        "plans": 0
+      }
+    },
+    {
+      "id": "beyond_horizon",
+      "why": "The first candidate has no source and no initial mana. The budget ends before bloom can be tried, so shortage on this prefix is inconclusive.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "sprout",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "twig",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{G}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "root",
+            "kind": "cast",
+            "object": "twig",
+            "speed": "priority"
+          }
+        ],
+        "sources": [
+          {
+            "id": "bloom",
+            "object": "sprout",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "G",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 2
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          }
+        ],
+        "pool": [],
+        "objective": {
+          "rank": [
+            "max_remaining"
+          ],
+          "mandatory": [],
+          "preserve": {},
+          "budget": 1
+        }
+      },
+      "expected": {
+        "status": "INCOMPLETE",
+        "complete": false,
+        "plans": 0
+      }
+    },
+    {
+      "id": "early_witness",
+      "why": "With one initial G the empty source sequence succeeds. The same budget cannot inspect bloom, which could improve the remaining total. No optimum follows.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "sprout",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "twig",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{G}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "root",
+            "kind": "cast",
+            "object": "twig",
+            "speed": "priority"
+          }
+        ],
+        "sources": [
+          {
+            "id": "bloom",
+            "object": "sprout",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "G",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 2
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          }
+        ],
+        "pool": [
+          {
+            "id": "seed",
+            "kind": "G",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "objective": {
+          "rank": [
+            "max_remaining"
+          ],
+          "mandatory": [],
+          "preserve": {},
+          "budget": 1
+        }
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": false,
+        "plans": 1,
+        "orders": [
+          []
+        ]
+      }
+    },
+    {
+      "id": "late_relief",
+      "why": "Paying the only activation charge leaves 999998 R. Simultaneously releasing three R crosses the limit by one. Draining one later cannot repair that intermediate excess.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "boiler",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "vent",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{R}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "drain",
+            "kind": "cast",
+            "object": "vent",
+            "speed": "priority"
+          }
+        ],
+        "sources": [
+          {
+            "id": "heat",
+            "object": "boiler",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{1}, {T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "R",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 3
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          }
+        ],
+        "pool": [
+          {
+            "id": "steam",
+            "kind": "R",
+            "amount": 999999,
+            "uses": []
+          }
+        ],
+        "objective": {
+          "rank": [
+            "activations",
+            "spent"
+          ],
+          "mandatory": [
+            "heat"
+          ],
+          "preserve": {
+            "steam": 999998
+          },
+          "budget": 96
+        }
+      },
+      "expected": {
+        "status": "REFUSED",
+        "complete": false,
+        "plans": 0
+      }
+    },
+    {
+      "id": "one_slot_two_caps",
+      "why": "Both W and G start at their caps and each gains one. The single generic charge cannot withdraw both kinds before release. The later two-color cost arrives too late.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "pump",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ]
+            },
+            {
+              "id": "outlet",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{W}",
+                "{G}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "release",
+            "kind": "cast",
+            "object": "outlet",
+            "speed": "priority"
+          }
+        ],
+        "sources": [
+          {
+            "id": "double",
+            "object": "pump",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{1}, {T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                },
+                {
+                  "id": "part2",
+                  "kind": "G",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          }
+        ],
+        "pool": [
+          {
+            "id": "foam",
+            "kind": "W",
+            "amount": 1000000,
+            "uses": []
+          },
+          {
+            "id": "moss",
+            "kind": "G",
+            "amount": 1000000,
+            "uses": []
+          }
+        ],
+        "objective": {
+          "rank": [
+            "activations",
+            "spent"
+          ],
+          "mandatory": [
+            "double"
+          ],
+          "preserve": {},
+          "budget": 96
+        }
+      },
+      "expected": {
+        "status": "REFUSED",
+        "complete": false,
+        "plans": 0
+      }
+    },
+    {
+      "id": "third_support",
+      "why": "Two prior supports pay the charge but share just one color. Only all three tapped supports yield three colors each seen twice. East must precede west, so three orders work. Each leaves one restricted unit.",
+      "request": {
+        "version": "mechanical-planning-v1",
+        "actor": "pilot",
+        "window": {
+          "priority": "YES",
+          "main": "YES",
+          "active": "YES",
+          "empty_stack": "YES"
+        },
+        "variables": {},
+        "state": {
+          "objects": [
+            {
+              "id": "east",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ],
+              "colors": [
+                "U",
+                "R"
+              ]
+            },
+            {
+              "id": "west",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ],
+              "colors": [
+                "U",
+                "G"
+              ]
+            },
+            {
+              "id": "south",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ],
+              "colors": [
+                "R",
+                "G"
+              ]
+            },
+            {
+              "id": "pivot",
+              "controller": "pilot",
+              "zone": "battlefield",
+              "tapped": false,
+              "types": [
+                "Artifact"
+              ],
+              "colors": []
+            },
+            {
+              "id": "disk",
+              "owner": "pilot",
+              "zone": "hand",
+              "mana_cost": [
+                "{C}",
+                "{C}",
+                "{C}"
+              ],
+              "types": [
+                "Instant"
+              ]
+            }
+          ]
+        },
+        "goals": [
+          {
+            "id": "seal",
+            "kind": "cast",
+            "object": "disk",
+            "speed": "priority"
+          }
+        ],
+        "sources": [
+          {
+            "id": "pivoting",
+            "object": "pivot",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{2}, {T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "C",
+                  "quantity": {
+                    "op": "groups",
+                    "field": "colors",
+                    "where": [
+                      {
+                        "field": "zone",
+                        "is": "battlefield"
+                      },
+                      {
+                        "field": "tapped",
+                        "is": true
+                      }
+                    ],
+                    "at_least": 2
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [],
+            "timing": null
+          },
+          {
+            "id": "eastward",
+            "object": "east",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "R",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [
+              "pivoting"
+            ],
+            "timing": null
+          },
+          {
+            "id": "westward",
+            "object": "west",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "G",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [
+              "pivoting"
+            ],
+            "timing": null
+          },
+          {
+            "id": "southward",
+            "object": "south",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "part1",
+                  "kind": "U",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "bindings": {},
+            "uses": [
+              "pivoting"
+            ],
+            "timing": null
+          }
+        ],
+        "pool": [],
+        "objective": {
+          "rank": [
+            "spent",
+            "max_remaining"
+          ],
+          "mandatory": [],
+          "preserve": {},
+          "budget": 96,
+          "requires": {
+            "westward": [
+              "eastward"
+            ]
+          }
+        }
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "plans": 3,
+        "orders": [
+          [
+            "eastward",
+            "southward",
+            "westward",
+            "pivoting"
+          ],
+          [
+            "eastward",
+            "westward",
+            "southward",
+            "pivoting"
+          ],
+          [
+            "southward",
+            "eastward",
+            "westward",
+            "pivoting"
+          ]
+        ],
+        "best_count": 3,
+        "best_score": [
+          5,
+          -1
+        ]
+      }
+    }
+  ]
+}

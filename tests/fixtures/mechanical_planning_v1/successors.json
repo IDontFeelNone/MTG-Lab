@@ -1,0 +1,88 @@
+{
+  "additions": {
+    "docs/MECHANICAL_PLANNING_V1.md": {
+      "bytes": 12010,
+      "sha256": "6397de9e62320ce990c6d7d6bd8f586408391c67ce27164ef04393acea3e00e6"
+    },
+    "src/card_intelligence/planning/__init__.py": {
+      "bytes": 75,
+      "sha256": "112ef678ee1e8ef32b0c08be14b1ade10b12faa5f34ff87ebc79981933ae9f31"
+    },
+    "src/card_intelligence/planning/__main__.py": {
+      "bytes": 3766,
+      "sha256": "c1beb247f63ada6b28b5f82d378c0e907daeb8d273cb779d21b6559fb9467cae"
+    },
+    "src/card_intelligence/planning/counterfactual.py": {
+      "bytes": 3010,
+      "sha256": "07cd640349a1b06287b112d179373e0c545d409ef069bdbedff2e9ea1be58305"
+    },
+    "src/card_intelligence/planning/domain.py": {
+      "bytes": 9971,
+      "sha256": "a85d9113d18678b17627e384fcc2f986f7f1623ec8575de7cf7263d10fb476ff"
+    },
+    "src/card_intelligence/planning/fictional.py": {
+      "bytes": 1995,
+      "sha256": "5aa21d9bf228306cc6c26d9e6cac70406e6bbfed85b7443a901e17ca48f31aec"
+    },
+    "src/card_intelligence/planning/funding.py": {
+      "bytes": 4142,
+      "sha256": "4a499705f7f20c39542170ba371b77968d47b87ab8fe119874f61edce8bb66a8"
+    },
+    "src/card_intelligence/planning/projection.py": {
+      "bytes": 8151,
+      "sha256": "a2a87265bbbe02cf6c72961528f8d71a23e89b0844b2ed0ea7a7fddf7308ab42"
+    },
+    "src/card_intelligence/planning/reports.py": {
+      "bytes": 6620,
+      "sha256": "f5ed272633b60e7c2c01eaf6c0488df932b890d5b7da9b3013b34e708133d8c5"
+    },
+    "src/card_intelligence/planning/search.py": {
+      "bytes": 4967,
+      "sha256": "b00de2e74e27bff7f5c6859bdb83fcf21b66c3acde51c46681aee3528a55e7a6"
+    }
+  },
+  "base": "ac6b25446fb4cc1a3877b23b93b90dfc50669846",
+  "documents": {
+    "PROJECT_INVENTORY.md": {
+      "new": {
+        "bytes": 129687,
+        "sha256": "59d9c127c0de0d3ea590ce1f18e4a2a0d2d4a2a01e28762faec3612acb5acc3a"
+      },
+      "old": {
+        "bytes": 129275,
+        "sha256": "ce1da3a1485585b55358a296c531151fb5005d09ef8cbbe07a8d8be636b1ee27"
+      }
+    },
+    "docs/HANDOFF.md": {
+      "new": {
+        "bytes": 3459,
+        "sha256": "0174386befdd6f6ee5b016eb45e6faefa6fdd6bcf12169f4bfa524ba556c1146"
+      },
+      "old": {
+        "bytes": 3110,
+        "sha256": "5cf690338fd80880afc0ab867dfdb847eac3fdb70a5345c24d72a0f347d3866c"
+      }
+    },
+    "docs/PROJECT_STATUS.md": {
+      "new": {
+        "bytes": 147772,
+        "sha256": "cf92511743914c479c6a7f809abf2434ca1ec0984e7359ed6a3c45e6ad202426"
+      },
+      "old": {
+        "bytes": 147416,
+        "sha256": "6475b5e14c4017c89e01fde1c59af0393ea06805e39a761becee5242b7103841"
+      }
+    },
+    "docs/ROADMAP.md": {
+      "new": {
+        "bytes": 77900,
+        "sha256": "32ddc750ae2ec12bc1924f09abbdafe1ae4c1d198b3d8eca52ac2ec5e774d377"
+      },
+      "old": {
+        "bytes": 77548,
+        "sha256": "14e74bb129f023f092e51282dbf1b89ad3887d3ab06819ad9d98631e87762ed0"
+      }
+    }
+  },
+  "tree": "cfc04e22172f75b869f0265d76ce2b2603ac093c"
+}

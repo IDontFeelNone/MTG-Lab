@@ -40,7 +40,7 @@ class ProcedurePreservation(unittest.TestCase):
     def test_documents(self):
         for name, row in guard.ledger()['documents'].items():
             with self.subTest(name=name):
-                raw = guard.ordinary_bytes(guard.ROOT / name)
+                raw = guard.planning.preceding(name, guard.ordinary_bytes(guard.ROOT / name))
                 self.assertEqual(guard.pin(raw), row['new'])
                 old = guard.preceding(name, raw)
                 self.assertEqual(guard.pin(old), row['old'])

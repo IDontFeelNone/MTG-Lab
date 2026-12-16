@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import planning_preservation as planning
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / 'tests/fixtures/mechanical_procedures_v1/successors.json'
@@ -54,6 +55,7 @@ def _verified(raw):
 
 def preceding(name, raw):
     """Reverse only exact new document bytes. Older guards check all other inputs."""
+    raw = planning.preceding(name, raw)
     if type(name) is str and name in PREFIX | SUFFIX and type(raw) is bytes:
         row = ledger()['documents'][name]
         if pin(raw) == row['new']:
@@ -66,6 +68,8 @@ def preceding(name, raw):
 
 
 def is_addition(path, root=ROOT):
+    if planning.is_addition(path, root):
+        return True
     name = path.relative_to(root).as_posix()
     if name not in ADDITIONS:
         return False

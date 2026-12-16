@@ -1,3 +1,10 @@
+# Composable Mechanical Planning and Action Discovery V1
+
+[Bounded discovery](MECHANICAL_PLANNING_V1.md) adds joint hypothetical
+objectives and verified witnesses. Use recurring obstacles and independently
+checked coverage to prioritize reusable improvements under separate review.
+Preserve continuous learning, Meta-Intelligence and Owner authority.
+
 # Comprehensive Rules Intelligence and Composable Mechanical Evaluation V1
 
 Measure progress toward comprehensive rules mastery by the mechanical
