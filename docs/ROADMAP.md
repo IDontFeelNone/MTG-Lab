@@ -1,3 +1,10 @@
+# Composable Mechanical State Transitions and Interaction Intelligence V1
+
+[Interaction planning](MECHANICAL_TRANSITIONS_V1.md) supplies bounded
+hypothetical histories. Measure future improvements against independent
+payment and queue controls. Keep repeated-state evidence distinct from
+proof of an infinite interaction and separate computation from authority.
+
 # Composable Mechanical Planning and Action Discovery V1
 
 [Bounded discovery](MECHANICAL_PLANNING_V1.md) adds joint hypothetical
