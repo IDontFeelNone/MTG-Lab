@@ -1,0 +1,128 @@
+{
+  "additions": {
+    "docs/MECHANICAL_COVERAGE_V1.md": {
+      "bytes": 14966,
+      "sha256": "9ca8f45109043d0f6eb0e5fea27bbfb8e029061dc702b363824442259c6cbcdb"
+    },
+    "docs/MECHANICAL_PROCEDURES_V1.md": {
+      "bytes": 15966,
+      "sha256": "7003125ea69aece26c196bb36b55d1e1fef792447fd737961e635f1c46e6bc91"
+    },
+    "src/card_intelligence/procedures/__init__.py": {
+      "bytes": 82,
+      "sha256": "e59e62a315e83d1c755fe0522e0fe2def4ad166d62251f3bb45ac5e098deab4b"
+    },
+    "src/card_intelligence/procedures/__main__.py": {
+      "bytes": 3278,
+      "sha256": "81df4901680a132f1fdcc73137eb4d9caf28c899f892197ba87e35e693fc2ad9"
+    },
+    "src/card_intelligence/procedures/allocation.py": {
+      "bytes": 6482,
+      "sha256": "3a38d22541a578de9255dd06dcb613b34977714edf32893db00525288e0c93d7"
+    },
+    "src/card_intelligence/procedures/costs.py": {
+      "bytes": 5306,
+      "sha256": "3ae8b5167edc4d47852288f06bb56a66cd985ab0276519d1cd063b2af33859a8"
+    },
+    "src/card_intelligence/procedures/coverage.py": {
+      "bytes": 14389,
+      "sha256": "0260201bb88977a305007709d36b0d351800258437f5452ce5fc5082f0809513"
+    },
+    "src/card_intelligence/procedures/fictional.py": {
+      "bytes": 7125,
+      "sha256": "f16390e274c455cf37f27259b1153ff7eac37817262447038eab6aaaec366dba"
+    },
+    "src/card_intelligence/procedures/population.py": {
+      "bytes": 18502,
+      "sha256": "0a1444dd4281390a2ae58347fc4be282152e3f0fe4cb0b4e1a2d0b02262c4ad1"
+    },
+    "src/card_intelligence/procedures/reports.py": {
+      "bytes": 4006,
+      "sha256": "a5dfaf55ed4ebd4e27fe5ecce95e631bf182f3a8f258c16b72ee2c53cc8adc43"
+    },
+    "src/card_intelligence/procedures/sequence.py": {
+      "bytes": 11659,
+      "sha256": "5e43ad58adef6a8934bf0ba532243338c481b74303a686e7010a2518156186fe"
+    }
+  },
+  "base": "981bd44b3f84e8d4bc27c6891e0c92dff45cede4",
+  "dependencies": {
+    "src/gameplay_rules/costs.py": {
+      "bytes": 5550,
+      "sha256": "27983af1b26f7acce67dcb7bbe79043919912d8d010487d2cc08c9e5e4f8cf24"
+    },
+    "src/gameplay_rules/engine.py": {
+      "bytes": 38257,
+      "sha256": "d74bdc317bc96b50e76b680f519651575288d6c088c74e2408b1f3ce3eaff9ee"
+    },
+    "src/gameplay_rules/session.py": {
+      "bytes": 15304,
+      "sha256": "111f5cf3c3c05c1428d3ffb72e40a38e14457ba3e361eec845d64e8985ecbd9f"
+    },
+    "src/probability/__init__.py": {
+      "bytes": 170,
+      "sha256": "fc77acf2a428b69fcd8bb38e4ba6cb900b6f269effa38a78c0bd618e435e0c6f"
+    },
+    "src/probability/draw_access.py": {
+      "bytes": 8949,
+      "sha256": "0835ae163b28aeaebe85cbc79e67d2766736a6501504296db905adf29742292c"
+    },
+    "src/probability/resource_assignment.py": {
+      "bytes": 12731,
+      "sha256": "075dde356bd6e273789e9f64a1da264a9d7c74b222bd9c0343378c4a7f6b4eb6"
+    }
+  },
+  "documents": {
+    "PROJECT_INVENTORY.md": {
+      "new": {
+        "bytes": 129275,
+        "sha256": "ce1da3a1485585b55358a296c531151fb5005d09ef8cbbe07a8d8be636b1ee27"
+      },
+      "old": {
+        "bytes": 128787,
+        "sha256": "ff1d9819384551a1f44a9e95cf37d86943ca6b69c33bd145a8850056cf886942"
+      }
+    },
+    "docs/HANDOFF.md": {
+      "new": {
+        "bytes": 3110,
+        "sha256": "5cf690338fd80880afc0ab867dfdb847eac3fdb70a5345c24d72a0f347d3866c"
+      },
+      "old": {
+        "bytes": 2753,
+        "sha256": "685d4aef1288d73557f0b4291991bf8243e7d90cfc8242b1c4bc4fe835c26a5c"
+      }
+    },
+    "docs/MECHANICAL_CARD_INTELLIGENCE.md": {
+      "new": {
+        "bytes": 14846,
+        "sha256": "29aec20ca8c1a831f39313a4e2e0ddd053236a2714f2e6743c951cbe8dfcfed5"
+      },
+      "old": {
+        "bytes": 14184,
+        "sha256": "72613d5aa4a07a7651efef829fc9d5876697595e00504037ff47abdb29528527"
+      }
+    },
+    "docs/PROJECT_STATUS.md": {
+      "new": {
+        "bytes": 147416,
+        "sha256": "6475b5e14c4017c89e01fde1c59af0393ea06805e39a761becee5242b7103841"
+      },
+      "old": {
+        "bytes": 146988,
+        "sha256": "344f38f07aa74d796b959965c34c57a43f9ebe1341c57157f9dfd968c096c566"
+      }
+    },
+    "docs/ROADMAP.md": {
+      "new": {
+        "bytes": 77548,
+        "sha256": "14e74bb129f023f092e51282dbf1b89ad3887d3ab06819ad9d98631e87762ed0"
+      },
+      "old": {
+        "bytes": 76998,
+        "sha256": "c4ab081daf76b8e1cc01ad0407035fe6b662465200d411c467e0e6d5cc191971"
+      }
+    }
+  },
+  "tree": "2cfc959fd6858651fd603b6a54b219d97a9fe45c"
+}

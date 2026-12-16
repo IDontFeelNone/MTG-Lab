@@ -4,8 +4,10 @@ Only the full, clean Git checkout is eligible for private worker replicas.
 The isolated writer runs its existing serial discovery in the actual expanded
 tree, never in a clone of the original commit.
 """
+import base64
 import ctypes
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -18,6 +20,7 @@ import sys
 import tempfile
 import time
 import unittest
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = 'fresh-module-discovery-v1'
@@ -203,6 +206,94 @@ def worker(fd, width, index, nonce, required):
     return 0
 
 
+# Only ordinary single-line successes are eligible. Keep skips, reasons,
+# failures, interleaved diagnostics, timings and both summaries in plain text.
+# Frame the complete verified transcript, including its discovery bindings.
+MARKER = b'outer-ok-v1 '
+PASSES = re.compile(rb'(?:^test_\w+ \(test_\w+(?:\.\w+)+\) \.\.\. ok\r?\n){1,32}', re.M)
+MAX_PAYLOAD = 3072
+MAX_VERBOSE = 16 * 1024 * 1024  # bound offline decompression only
+
+
+def compact_log(raw):
+    """Lossless display encoding. Never used to decide whether a test passed."""
+    if len(raw) < 16384 or len(raw) > MAX_VERBOSE:
+        return raw
+    if MARKER in raw:
+        raise ValueError('reserved outer log marker')
+    chunks = 0
+
+    def pack(match):
+        nonlocal chunks
+        rows = match[0]
+        payload = base64.b64encode(zlib.compress(rows, 9))
+        if len(payload) > MAX_PAYLOAD or len(payload) + 32 >= len(rows):
+            return rows
+        chunks += 1
+        return MARKER + b'%d %s\n' % (chunks, payload)
+
+    body = PASSES.sub(pack, raw)
+    header = b'%d %s %s\n' % (chunks, hashlib.sha256(raw).hexdigest().encode(),
+                              hashlib.sha256(body).hexdigest().encode())
+    framed = MARKER + b'begin ' + header + body + MARKER + b'end\n'
+    if not chunks or len(framed) >= len(raw):
+        return raw
+    if expand_log(framed) != raw:
+        raise ValueError('outer log round trip failed')
+    return framed
+
+
+def expand_log(log):
+    """Restore one compact local or hosted transcript for offline inspection.
+
+    Check framing, transport bytes and exact restored bytes. These checksums
+    are not signatures. Independently compare the original discovery summary,
+    inventory and checkout with the expected run before accepting evidence.
+    """
+    if re.search(rb'^\d{4}-\S+Z ' + MARKER + rb'begin ', log, re.M):
+        log = re.sub(rb'^\d{4}-\S+Z ', b'', log, flags=re.M)
+    before, begin, rest = log.partition(MARKER + b'begin ')
+    header, _, rest = rest.partition(b'\n')
+    body, end, after = rest.partition(MARKER + b'end\n')
+    if (not begin or not end or MARKER in before or MARKER in after
+            or (before and not before.endswith(b'\n'))
+            or not re.fullmatch(rb'[1-9]\d{0,6} [a-f0-9]{64} [a-f0-9]{64}', header)):
+        raise ValueError('invalid or incomplete outer log frame')
+    count, original, encoded = header.split()
+    if len(body) > MAX_VERBOSE or hashlib.sha256(body).hexdigest().encode() != encoded:
+        raise ValueError('damaged outer log')
+    raw = bytearray()
+    chunks = 0
+    for line in io.BytesIO(body):
+        if line.startswith(MARKER):
+            chunks += 1
+            prefix = MARKER + b'%d ' % chunks
+            payload = line[len(prefix):-1]
+            if not line.startswith(prefix) or not line.endswith(b'\n') or len(payload) > MAX_PAYLOAD:
+                raise ValueError('invalid outer log chunk')
+            decoder = zlib.decompressobj()
+            try:
+                compressed = base64.b64decode(payload, validate=True)
+                if base64.b64encode(compressed) != payload:
+                    raise ValueError('noncanonical outer log encoding')
+                line = decoder.decompress(compressed, MAX_VERBOSE - len(raw) + 1)
+            except zlib.error as error:
+                raise ValueError('invalid outer log compression') from error
+            if not decoder.eof or decoder.unused_data or not PASSES.fullmatch(line):
+                raise ValueError('invalid outer log content')
+        raw.extend(line)
+        if len(raw) > MAX_VERBOSE:
+            raise ValueError('outer log too large')
+    if chunks != int(count) or hashlib.sha256(raw).hexdigest().encode() != original:
+        raise ValueError('inconsistent outer log')
+    return before + raw + after
+
+
+def emit(raw):
+    sys.stdout.buffer.write(raw)
+    sys.stdout.buffer.flush()
+
+
 def verbose_skips(log):
     return len(re.findall(rb'^.* \.\.\. skipped [^\r\n]+$', log, re.M))
 
@@ -334,8 +425,6 @@ def serial():
                 proc.wait()
         log.seek(0)
         raw = log.read()
-        sys.stdout.buffer.write(raw)
-        sys.stdout.buffer.flush()
         completion.seek(0)
         try:
             token, digest, skipped, count, expected = json.loads(completion.read(513))
@@ -347,11 +436,13 @@ def serial():
                     or summaries != [str(count).encode()]):
                 raise ValueError('serial execution mismatch')
         except (ValueError, TypeError):
+            emit(raw)
             print('Unresolved serial discovery, exit', proc.returncode, file=sys.stderr)
             return 1
-        print(json.dumps(dict(policy=POLICY, mode='serial', ids=digest, discovered=count,
-                              executed=count-skipped, skipped=skipped, expected_failures=expected,
-                              reused=0, failures=0, errors=0, unresolved=0)))
+        summary = dict(policy=POLICY, mode='serial', ids=digest, discovered=count,
+                       executed=count-skipped, skipped=skipped, expected_failures=expected,
+                       reused=0, failures=0, errors=0, unresolved=0)
+        emit(compact_log(raw + json.dumps(summary).encode() + b'\n'))
         return 0
 
 
@@ -367,6 +458,7 @@ def execute(shards, roots, identity, started, cases):
     import resource
     children = {}
     streams = []
+    logs = []
     nonce = secrets.token_hex(32)
     ids = [case.id() for case in cases]
     assignments = [[case.id() for case in group] for group in shards]
@@ -400,8 +492,7 @@ def execute(shards, roots, identity, started, cases):
         for proc, (rd, log), group, required in zip(children.values(), streams, assignments, plans, strict=True):
             log.seek(0)
             raw = log.read()
-            sys.stdout.buffer.write(raw)
-            sys.stdout.buffer.flush()
+            logs.append(raw)
             os.set_blocking(rd, False)
             try:
                 if proc.returncode:
@@ -417,21 +508,27 @@ def execute(shards, roots, identity, started, cases):
         if snapshot(ROOT) != identity or any(snapshot(path) != identity for path in roots):
             raise RuntimeError('validation input drift')
         usage = resource.getrusage(resource.RUSAGE_CHILDREN)
-        print(json.dumps(dict(policy=POLICY, head=identity[0], tree=identity[1], inputs=identity[2],
-                              ids=fingerprint(ids), workers=details, discovered=len(ids),
-                              executed=len(ids)-skipped, reused=0, skipped=skipped,
-                              failures=0, errors=0, unresolved=0,
-                              setup_seconds=round(launched-started, 3),
-                              check_seconds=round(time.monotonic()-checked, 3),
-                              child_cpu_seconds=round(usage.ru_utime+usage.ru_stime, 3),
-                              max_child_kib=usage.ru_maxrss)))
-        print('Ran %d tests in %.3fs\n' % (len(ids), time.monotonic()-started))
-        print('OK'+(' (skipped=%d)' % skipped if skipped else ''))
+        summary = dict(policy=POLICY, head=identity[0], tree=identity[1], inputs=identity[2],
+                       ids=fingerprint(ids), workers=details, discovered=len(ids),
+                       executed=len(ids)-skipped, reused=0, skipped=skipped,
+                       failures=0, errors=0, unresolved=0,
+                       setup_seconds=round(launched-started, 3),
+                       check_seconds=round(time.monotonic()-checked, 3),
+                       child_cpu_seconds=round(usage.ru_utime+usage.ru_stime, 3),
+                       max_child_kib=usage.ru_maxrss)
+        outcome = 'OK'+(' (skipped=%d)' % skipped if skipped else '')
+        footer = '%s\nRan %d tests in %.3fs\n\n%s\n' % (
+            json.dumps(summary), len(ids), time.monotonic()-started, outcome)
+        encoded = compact_log(b''.join(logs) + footer.encode())
+        logs.clear()
+        emit(encoded)
     finally:
         terminate(children)
         for rd, log in streams:
             os.close(rd)
             log.close()
+        for raw in logs:
+            emit(raw)
 
 
 def main():

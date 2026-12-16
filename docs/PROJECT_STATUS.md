@@ -1,3 +1,11 @@
+# Comprehensive Rules Intelligence and Composable Mechanical Evaluation V1
+
+Ready for independent review. [Declared procedures](MECHANICAL_PROCEDURES_V1.md)
+connect object relationships to conditional production, ordered costs and
+assignment. [Coverage evidence](MECHANICAL_COVERAGE_V1.md) records six
+separate measures. The full-corpus hold remains. Architecture v13 remains
+ACTIVE APPROVED and Decision 017 remains Accepted.
+
 # Composable Mana Qualification and Symbol Intelligence V1
 
 Implemented for independent review. Original hypothetical inputs can drive

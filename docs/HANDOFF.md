@@ -1,3 +1,10 @@
+# Comprehensive Rules Intelligence and Composable Mechanical Evaluation V1
+
+Start with [the reproducible comparison](MECHANICAL_PROCEDURES_V1.md).
+Check the held-out seal, predecessor replay and both fresh regressions.
+Decode the compact successes before comparing inventories. Preserve
+the source hold, independent PM review and separate Owner authority.
+
 # Composable Mana Qualification and Symbol Intelligence V1
 
 Review the original example, the separately sealed compositions and their

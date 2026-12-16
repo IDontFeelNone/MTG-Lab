@@ -43,7 +43,7 @@ class QualificationPreservation(unittest.TestCase):
     def test_documents(self):
         for name, row in guard.ledger()['documents'].items():
             with self.subTest(name=name):
-                raw = (guard.ROOT / name).read_bytes()
+                raw = guard.procedure.preceding(name, (guard.ROOT / name).read_bytes())
                 self.assertEqual(guard.pin(raw), row['new'])
                 old = guard.preceding(name, raw)
                 self.assertEqual(guard.pin(old), row['old'])

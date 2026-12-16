@@ -1,3 +1,12 @@
+# Comprehensive Rules Intelligence and Composable Mechanical Evaluation V1
+
+[Procedures](docs/MECHANICAL_PROCEDURES_V1.md) live in
+`src/card_intelligence/procedures`. The package owns population queries,
+cost alternatives, ordered allocation, hypothetical reports, the fictional
+adapter and [coverage](docs/MECHANICAL_COVERAGE_V1.md). Tests live in
+`tests/test_mechanical_*` and `tests/test_procedure_preservation.py`.
+The fresh discovery runner owns lossless outer result presentation.
+
 # Composable Mana Qualification and Symbol Intelligence V1
 
 The additive `src/card_intelligence/mana_qualification/` package owns symbol

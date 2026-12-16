@@ -1,3 +1,13 @@
+# Comprehensive Rules Intelligence and Composable Mechanical Evaluation V1
+
+Measure progress toward comprehensive rules mastery by the mechanical
+questions MTG Lab can answer, explain and independently reproduce.
+Keep [six denominators](MECHANICAL_COVERAGE_V1.md) separate. Group
+recurring evidence, computational and interaction gaps for authorized
+autonomous investigation and evidence-backed Meta-Intelligence
+recommendations. Assess practical benefit against cost and verify the
+gain. No recommendation can approve itself or expand permissions.
+
 # Composable Mana Qualification and Symbol Intelligence V1
 
 The qualification increment supports reviewed combinations of existing
