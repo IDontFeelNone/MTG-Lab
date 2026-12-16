@@ -1,3 +1,10 @@
+# Composable Mechanical Planning and Action Discovery V1
+
+[Planning](MECHANICAL_PLANNING_V1.md) discovers bounded source orders,
+choices, targets and joint payments. Only complete domains support optimality
+or impossibility. Architecture v13 remains ACTIVE APPROVED and Decision 017
+remains Accepted. The full-corpus HOLD and execution boundaries remain.
+
 # Comprehensive Rules Intelligence and Composable Mechanical Evaluation V1
 
 Ready for independent review. [Declared procedures](MECHANICAL_PROCEDURES_V1.md)

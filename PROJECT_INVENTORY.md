@@ -1,3 +1,11 @@
+# Composable Mechanical Planning and Action Discovery V1
+
+[Mechanical planning](docs/MECHANICAL_PLANNING_V1.md) lives in
+`src/card_intelligence/planning`. Domain and search enumerate decisions,
+projection and funding check them, fictional adapts the existing session,
+counterfactual compares edits and reports owns evidence and replay. See
+`tests/test_planning*.py` and `tests/fixtures/mechanical_planning_v1`.
+
 # Comprehensive Rules Intelligence and Composable Mechanical Evaluation V1
 
 [Procedures](docs/MECHANICAL_PROCEDURES_V1.md) live in

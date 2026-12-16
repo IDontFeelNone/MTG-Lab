@@ -1,3 +1,10 @@
+# Composable Mechanical Planning and Action Discovery V1
+
+Run the [planning examples](MECHANICAL_PLANNING_V1.md) from the checkout
+root. Check completion, withheld witnesses and payment details before
+comparing results. Retain the exact input, implementation and reviewed ID.
+Keep historical procedure reproduction and market operations unchanged.
+
 # Comprehensive Rules Intelligence and Composable Mechanical Evaluation V1
 
 Start with [the reproducible comparison](MECHANICAL_PROCEDURES_V1.md).
