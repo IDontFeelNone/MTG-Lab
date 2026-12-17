@@ -64,7 +64,18 @@ def target_check(d, s, key, targets):
     need(all(t['object'] in objects for t in items), 'TARGET_ON_STACK')
     sequence._targets(dict(id=key, targets=items), objects, checks)
     need(not any(r['status'] == 'NO' for r in checks), 'TARGET_INELIGIBLE')
-    if any(r['status'] == 'UNKNOWN' for r in checks):
+    # Procedure checks reduce both absent and unsupported facts to
+    # UNKNOWN. Recover only dependencies the selector actually needed.
+    pending = [r for r in checks if r['status'] == 'UNKNOWN']
+    for row in pending:
+        if row['field'] == 'target_filter':
+            gaps = row['evidence']['unresolved'].get(row['object'], {})
+            unsupported = 'UNSUPPORTED' in gaps.values()
+        else:
+            unsupported = row['actual'] == {'status': 'UNSUPPORTED'}
+        if unsupported:
+            raise Blocked('TARGET_FACTS', 'UNSUPPORTED')
+    if pending:
         raise Blocked('TARGET_FACTS', 'UNRESOLVED')
     return checks
 

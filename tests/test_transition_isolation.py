@@ -154,6 +154,25 @@ class AlternativeIsolation(unittest.TestCase):
         q['pool'][1]['kind'] = 'W'
         self.assertEqual(self.partial(q, 'WATCH_ZONE_MISSING')['decisions'][0]['modes'], {'0': 'W'})
 
+    def test_only_required_target_facts(self):
+        q = question()
+        q['listeners'] = []
+        candidate = q['state']['objects'][1]
+        candidate.update(zone={'status': 'UNSUPPORTED'}, tapped={'status': 'UNSUPPORTED'})
+        pick = dict(candidates=['mystery'], zone='battlefield', where=[])
+        q['actions'][0].update(cost=[], select=pick)
+        self.assertEqual(search.compute(q)['status'], 'UNSUPPORTED')
+        candidate['zone'] = 'battlefield'
+        self.assertEqual(search.compute(q)['status'], 'FEASIBLE')
+        pick['where'] = [{'field': 'tapped', 'is': True}]
+        for status in ('UNSUPPORTED', 'UNKNOWN', 'UNAVAILABLE', 'CONTRADICTORY'):
+            candidate['tapped'] = {'status': status}
+            self.assertEqual(search.compute(q)['status'],
+                             'UNSUPPORTED' if status == 'UNSUPPORTED' else 'UNRESOLVED')
+        candidate['tapped'] = {'status': 'UNSUPPORTED'}
+        candidate['zone'] = 'graveyard'
+        self.assertEqual(search.compute(q)['status'], 'INFEASIBLE')
+
     def test_targets_and_producer_bindings(self):
         q = question()
         q['listeners'] = []

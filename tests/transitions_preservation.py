@@ -61,7 +61,14 @@ def current_additions():
     for name, row in delta.items():
         if row['old'] != original[name]:
             raise AssertionError('original transition binding required')
-    return original | {name: row['new'] for name, row in delta.items()}
+    current = original | {name: row['new'] for name, row in delta.items()}
+    # Preserve the first isolation freeze as the exact input to the
+    # independent challenge's diagnostic correction.
+    state = 'src/card_intelligence/transitions/state.py'
+    if current[state] != {'bytes': 12465, 'sha256': '0366d382590d0a2463e5950c6825c44b970402c3f92cea7c4a4ca136b9f603ee'}:
+        raise AssertionError('original isolation binding required')
+    current[state] = {'bytes': 12988, 'sha256': '047b7dc57852fd8363b1813114d506e1ab14998186fccfecb9666717c7121317'}
+    return current
 
 
 def preceding(name, raw):
