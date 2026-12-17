@@ -92,7 +92,9 @@ def production(tx, a, run, claim):
         with run.guard():
             # Compute each permitted choice in isolation. A refused alternative
             # cannot invalidate a witness under a different binding.
-            result = population.evaluate(a['definition'], state.population(tx.s), bindings, d.variables)
+            snapshot = state.population(tx.s)
+            state.check_bounds(snapshot, a['definition'], bindings, d.variables)
+            result = population.evaluate(a['definition'], snapshot, bindings, d.variables)
             row, = result['alternatives']
             yield from release(tx, a, row, result, shared, charge, run, claim)
     need(matched, 'SHARED_CHOICE')
@@ -113,10 +115,9 @@ def release(tx, a, row, result, shared, charge, run, claim):
             branch.emit('produce', object=ref)
             # Actual, exclusive lot deductions precede all compatible additions.
             # Stage even established lower bounds before reporting uncertainty.
-            branch.check_release((c['kind'], _lower(c['trace'])) for c in row['components'])
-            for c in row['components']:
-                branch.release(f"{key}:{count}:{c['id']}", c['kind'], _lower(c['trace']),
-                               a.get('uses', []))
+            additions = [(f"{key}:{count}:{c['id']}", c['kind'], _lower(c['trace']))
+                         for c in row['components']]
+            branch.release(additions, a.get('uses', []))
             if key in d.timing:
                 current = report['input']['state']['current_mana_output']
                 positive = any(_lower(c['trace']) for c in row['components'])

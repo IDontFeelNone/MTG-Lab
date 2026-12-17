@@ -118,9 +118,23 @@ on change. A zone change emits move, plus the appropriate sacrifice or discard
 cost event. There are also life, spend (one event per lot used per payment),
 mana (one per positive component), activate, cast, produce and resolve
 events. Movement records both generations. Trace step, action, event ordinal
-and pending cause distinguish occurrences. Reconstruct intra-step snapshots
-by applying ordered events to the preceding state. Multiple mana components
-share a release boundary and combined ceiling. No action can interleave.
+and pending cause distinguish occurrences.
+
+### Observation and resolution order
+
+One payment deducts all used lots simultaneously. Each distinct lot emits
+one spend for its total, even if it paid several requirements. One producer
+releases its positive components simultaneously under the combined ceiling.
+Each component emits its own mana event. A multi-event boundary carries the
+same `simultaneous` value on its rows (the first event serial). Reconstruct
+a snapshot by applying the entire group together. A listener observes the
+same before or after state for all members. No action can interleave.
+
+These groups do not combine distinct payments, separate costs or separately
+written effects. For example, two successive mana effects are ordered.
+An inserted source's payment, release and the enclosing payment also
+remain distinct. Listener priority never moves a consequence ahead of
+an earlier boundary in fixed mode.
 
 Each listener has id, on (one event type) and effects. Optional action and
 object filter the causing label and affected entity, kind filters mana or
@@ -129,10 +143,23 @@ optional procedure `condition` is evaluated there. Observe before the change
 by default or set `observe` to after. Watchers bind the observed incarnation.
 Detection creates a distinct obligation per match. An optional listener
 (`optional:true`) can be declined independently. Commit pending listeners
-above the original entry in reverse of intended resolution order. The first
-detected resolves first under fixed order, by event then listener list.
-`order:choice` explores permutations. Unknown order with multiple accepted
-listeners leaves the branch unresolved. Terminal checkpoints enqueue no
+above the original entry in reverse of intended resolution order.
+
+* `order:fixed` (also the default) uses boundary chronology, then the
+  **declared listener list** within each boundary. This list supplies
+  hypothetical priority. For a single payment of R and U with an R tap
+  listener followed by a U untap listener, tap resolves first regardless
+  of lot names, pool position or written cost order. Reversing the two
+  declarations explicitly changes that priority.
+* Repeated matches of one listener share the same snapshot and consequence.
+  No supported effect can read a cause serial or lot name. Preserve each
+  match and cause separately, in trace order for equivalent copies.
+* `order:choice` explores permutations of all accepted obligations.
+  `order:unknown` leaves a subset with multiple accepted obligations
+  unresolved. Neither policy falls back to inventory order.
+
+This is a supplied hypothetical convention. It establishes no official
+simultaneity or trigger rule. Terminal checkpoints enqueue no
 further listeners. Effects can themselves generate more obligations.
 
 `passes:both` allows an explicit two-pass edge on a nonempty stack. It
@@ -170,6 +197,26 @@ usage counts, links, bindings, routes and payment balances. Only listener
 serials and cause ids are ignored for annotation. Resource changes are
 reported separately. States and payments are never merged or pruned on
 recurrence. An equivalent pending cycle suggests possible repetition only.
+
+Identifiers bind references, spending routes, reserves and evidence.
+Consistently relabel them together. Initial storage, witness serialization
+and traversal order give no event priority or score. Payment splits visit
+smaller spendable capacities first so the work of a full split tree is
+independent of labels. Equal-capacity traversal ties, action names and
+choice keys can still affect which prefixes fit a truncated search. A
+limited result never certifies optimality or impossibility. Size ceilings
+apply to actual serialized bytes, including the lengths of names.
+
+For transition queries, every reached exists or forall checks arithmetic,
+work and trace bounds over its eligible population before relying on
+the predecessor's first decisive witness. This avoids a lucky object name
+hiding an excessive row. A missing fact can still be irrelevant to a
+decisive result. Excluded rows and inactive branches stay inactive.
+The historical procedure runtime retains its own short evidence.
+
+To replay reports preceding this ordering correction, use a detached
+checkout of `9282abfb7d3fabeb50000b77437716a05977cf1f` and its original
+request and report identity. Recompute new reports under the new binding.
 Depth defines the question. No claim of infinity or unbounded impossibility.
 
 The optional root exclusion applies only to constant, untimed, listener-free

@@ -48,7 +48,7 @@ def _verified(raw):
     return data
 
 
-def current_additions():
+def isolation_additions():
     """Only the two revised modules may differ from the first PR 278 seal."""
     original = ledger()['additions']
     raw = ordinary_bytes(LEDGER.with_name('isolation.json'))
@@ -68,6 +68,25 @@ def current_additions():
     if current[state] != {'bytes': 12465, 'sha256': '0366d382590d0a2463e5950c6825c44b970402c3f92cea7c4a4ca136b9f603ee'}:
         raise AssertionError('original isolation binding required')
     current[state] = {'bytes': 12988, 'sha256': '047b7dc57852fd8363b1813114d506e1ab14998186fccfecb9666717c7121317'}
+    return current
+
+
+def current_additions():
+    """Bind the simultaneous event successor to the reviewed isolation freeze."""
+    current = isolation_additions()
+    raw = ordinary_bytes(LEDGER.with_name('order.json'))
+    if hashlib.sha256(raw).hexdigest() != 'a34a4340c5ed8234b611dc4b8dba571f4265f0bffd041037b35783b26964e25b':
+        raise AssertionError('exact ordering successor required')
+    delta = json.loads(raw)['changes']
+    if set(delta) != {'docs/MECHANICAL_TRANSITIONS_V1.md',
+                      'src/card_intelligence/transitions/engine.py',
+                      'src/card_intelligence/transitions/payment.py',
+                      'src/card_intelligence/transitions/state.py'}:
+        raise AssertionError('unexpected ordering scope')
+    for name, row in delta.items():
+        if row['old'] != current[name]:
+            raise AssertionError('reviewed isolation binding required')
+        current[name] = row['new']
     return current
 
 

@@ -94,6 +94,12 @@ class TransitionsPreservation(unittest.TestCase):
         raw = json.dumps(frozen, sort_keys=True, separators=(',', ':')).encode()
         self.assertEqual(hashlib.sha256(raw).hexdigest(),
                          'a73a301fffe536e6066928971fe72b2f5ca8d413506e3820bc2e34d6c76ff194')
+        isolation = {name.removeprefix('src/'): row['sha256']
+                     for name, row in guard.isolation_additions().items() if name.startswith('src/')}
+        frozen = dict(domain='mechanical-transitions-implementation-v1', content=dict(files=before | isolation))
+        raw = json.dumps(frozen, sort_keys=True, separators=(',', ':')).encode()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         '5817fb98d65bc4d0dce95f95cc76f8235967994ce83ab1e3f28405972a1a8891')
         extra = {name.removeprefix('src/'): row['sha256']
                  for name, row in guard.current_additions().items() if name.startswith('src/')}
         source = guard.ROOT / 'src'

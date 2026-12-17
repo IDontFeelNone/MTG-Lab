@@ -51,9 +51,13 @@ def options(lots, action, cost, preserve, tick):
         symbol, need = jobs[index]
         rows = [(label, kind, left[label] - floor) for label, kind, floor in ready
                 if symbol in (kind, 'generic') and left[label] > floor]
+        # Charge split work by capacity profile. Permuting labels of
+        # equally sized candidates cannot change the size of this tree.
+        rows.sort(key=lambda row: row[2])
         for split in _splits(rows, 0, need, sum(row[2] for row in rows), tick):
             balances, edges = left.copy(), assignments.copy()
-            for label, kind, amount in split:
+            # A witness still serializes one requirement in lot-id order.
+            for label, kind, amount in sorted(split):
                 balances[label] -= amount
                 edges.append(dict(action=action, lot=label, kind=kind,
                                   requirement=symbol, amount=amount))
