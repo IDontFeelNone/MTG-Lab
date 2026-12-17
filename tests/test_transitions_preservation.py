@@ -88,8 +88,14 @@ class TransitionsPreservation(unittest.TestCase):
         before = predecessor.dependency_inventory()
         self.assertEqual(len(before), 393)
         self.assertEqual(predecessor.implementation_identity(), PLANNING)
+        original = {name.removeprefix('src/'): row['sha256']
+                    for name, row in guard.ledger()['additions'].items() if name.startswith('src/')}
+        frozen = dict(domain='mechanical-transitions-implementation-v1', content=dict(files=before | original))
+        raw = json.dumps(frozen, sort_keys=True, separators=(',', ':')).encode()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         'a73a301fffe536e6066928971fe72b2f5ca8d413506e3820bc2e34d6c76ff194')
         extra = {name.removeprefix('src/'): row['sha256']
-                 for name, row in guard.ledger()['additions'].items() if name.startswith('src/')}
+                 for name, row in guard.current_additions().items() if name.startswith('src/')}
         source = guard.ROOT / 'src'
         package = source / 'card_intelligence/transitions'
         self.assertEqual(set(extra), {p.relative_to(source).as_posix() for p in package.rglob('*.py')})

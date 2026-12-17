@@ -1,0 +1,25 @@
+{
+  "changes": {
+    "src/card_intelligence/transitions/engine.py": {
+      "new": {
+        "bytes": 12691,
+        "sha256": "351ffe2f3e2abf0c7fd5d3f35f0bce93ba29ee40c4da4a189fe35d1d9258eafc"
+      },
+      "old": {
+        "bytes": 12129,
+        "sha256": "f2482d50520dc2a90d97c1cf17e3bc4bc9dcac3130f9b498edb61073825a9fd3"
+      }
+    },
+    "src/card_intelligence/transitions/state.py": {
+      "new": {
+        "bytes": 12465,
+        "sha256": "0366d382590d0a2463e5950c6825c44b970402c3f92cea7c4a4ca136b9f603ee"
+      },
+      "old": {
+        "bytes": 12163,
+        "sha256": "a419f9f5597a8ef5a81e06da2a7a60b051414e99e8cc695c830f19c86b57e5ec"
+      }
+    }
+  },
+  "predecessor": "b8071e61bace1c30729f3c2477ff29ecbf2250ae"
+}

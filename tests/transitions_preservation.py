@@ -48,6 +48,22 @@ def _verified(raw):
     return data
 
 
+def current_additions():
+    """Only the two revised modules may differ from the first PR 278 seal."""
+    original = ledger()['additions']
+    raw = ordinary_bytes(LEDGER.with_name('isolation.json'))
+    if hashlib.sha256(raw).hexdigest() != '1390856462aca1328d650d364ef4837dd9137fb295746875632f352829c24b20':
+        raise AssertionError('exact alternative isolation ledger required')
+    delta = json.loads(raw)['changes']
+    if set(delta) != {'src/card_intelligence/transitions/engine.py',
+                      'src/card_intelligence/transitions/state.py'}:
+        raise AssertionError('unexpected correction scope')
+    for name, row in delta.items():
+        if row['old'] != original[name]:
+            raise AssertionError('original transition binding required')
+    return original | {name: row['new'] for name, row in delta.items()}
+
+
 def preceding(name, raw):
     """Undo only the sealed prefix on the exact new document. Earlier guards check older inputs."""
     if type(name) is str and name in PREFIX and type(raw) is bytes:
@@ -64,6 +80,6 @@ def is_addition(path, root=ROOT):
     name = path.relative_to(root).as_posix()
     if name not in ADDITIONS:
         return False
-    if pin(ordinary_bytes(path)) != ledger()['additions'][name]:
+    if pin(ordinary_bytes(path)) != current_additions()[name]:
         raise AssertionError('exact transitions addition required')
     return True

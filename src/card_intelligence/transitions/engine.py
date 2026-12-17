@@ -167,7 +167,19 @@ def selected(tx, a, run, claim, obj, targets):
     tx.checks[key] = dict(targets=target_check(d, tx.s, key, targets), terms=locked)
     cast = a['kind'] == 'cast'
     tokens = obj.get('mana_cost') if cast else a.get('cost', [])
-    modes = costs.options(tokens, a.get('modes', {}), d.variables, locked['surcharge'])
+    # Derive the bounded occurrence choices independently of the dynamic
+    # price, just as in structural validation. A numeric hybrid mode can
+    # exceed the generic ceiling while its colored sibling remains payable.
+    choices = costs.options(tokens, a.get('modes', {}), {}, dict(value=0))
+    modes = []
+    for choice in choices:
+        if claim is not None and choice['modes'] != claim['modes']:
+            continue
+        with run.guard():
+            mode, = costs.options(tokens, choice['modes'], d.variables, locked['surcharge'])
+            modes.append(mode)
+    if not modes:
+        return
     refs = tx.capture(a)
     if cast:
         tx.change(ref, 'cast', origin='hand', to='stack')
@@ -185,8 +197,6 @@ def selected(tx, a, run, claim, obj, targets):
                 if a.get('pay_life'):
                     charged.life(-a['pay_life'], cost=True)
                 for mode in modes:
-                    if claim is not None and mode['modes'] != claim['modes']:
-                        continue
                     with run.guard():
                         if mode['unsupported']:
                             raise Blocked(mode['unsupported'][0], 'UNSUPPORTED')
@@ -251,12 +261,15 @@ def edges(d, s, step, run, claim=None):
                 generate = production if a['kind'] == 'produce' else action
                 variants = generate(Stage(d, s, step, key), a, run, claim)
             for tx, decision in variants:
-                for after, listeners in tx.branches():
-                    run.tick()
-                    if after is None:
-                        if claim is None:
-                            run.fail(listeners, 'UNRESOLVED' if listeners == 'ORDER_REQUIRED' else 'REFUSED')
-                        continue
-                    full = dict(decision, listeners=listeners)
-                    if claim is None or full == claim:
-                        yield full, after, tx
+                # A local refusal must not close the generator that owns
+                # the next candidate. Global search stops escape guard().
+                with run.guard():
+                    for after, outcome in tx.branches():
+                        run.tick()
+                        if after is None:
+                            if claim is None:
+                                run.fail(*outcome)
+                            continue
+                        full = dict(decision, listeners=outcome)
+                        if claim is None or full == claim:
+                            yield full, after, tx

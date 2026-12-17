@@ -92,7 +92,7 @@ class Stage:
         self.objects = {o['id']: o for o in self.s['objects']}
         self.events, self.pending = [], []
         self.checks = {}
-        self.listener_gap = None
+        self.listener_gaps = set()
 
     def fork(self):
         # Domain declarations are immutable during search. Each staged
@@ -123,7 +123,7 @@ class Stage:
                 try:
                     zone = known(obj.get('zone'), 'WATCH_ZONE')
                 except Blocked as error:
-                    self.listener_gap = (error.reason, error.status)
+                    self.listener_gaps.add((error.reason, error.status))
                     continue
                 if zone != 'battlefield':
                     continue
@@ -132,7 +132,7 @@ class Stage:
                     terms(self.d, view, listener)
                 except Blocked as error:
                     if error.status != 'INFEASIBLE':
-                        self.listener_gap = (error.reason, error.status)
+                        self.listener_gaps.add((error.reason, error.status))
                     continue
             m.require(len(self.pending) < 6, 'LISTENER_LIMIT')
             self.pending.append(dict(id=row['id'] + ':' + key, kind='listener', action=key,
@@ -258,8 +258,13 @@ class Stage:
                     self.change(ref, kind, **{k: v for k, v in op.items() if k == 'controller'})
 
     def branches(self):
-        if self.listener_gap:
-            raise Blocked(*self.listener_gap)
+        # A gap belongs to this staged payment or selection. Report every
+        # distinct cause without publishing the transaction or unwinding
+        # the caller's iterator over independent variants.
+        if self.listener_gaps:
+            for gap in sorted(self.listener_gaps):
+                yield None, gap
+            return
         s = self.s
         s['terminal'] = any(s[k] is not None and s[k] <= 0 for k in ('life', 'opponent_life'))
         groups = [([x, None] if self.d.listeners[x['action']].get('optional') else [x])
@@ -267,10 +272,10 @@ class Stage:
         for subset in product(*groups):
             active = [x for x in subset if x]
             if len(active) > 1 and self.d.order == 'unknown':
-                yield None, 'ORDER_REQUIRED'
+                yield None, ('ORDER_REQUIRED', 'UNRESOLVED')
                 continue
             if len(s['stack']) + len(active) > 12:
-                yield None, 'STACK_LIMIT'
+                yield None, ('STACK_LIMIT', 'REFUSED')
                 continue
             orders = permutations(active) if self.d.order == 'choice' else (active,)
             for order in orders:
