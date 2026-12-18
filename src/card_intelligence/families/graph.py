@@ -67,7 +67,8 @@ class Builder:
         self.memo = {}
         self.nodes = []
         self.mandatory = {}
-        self.bytes = self.hits = 0
+        self.minimum = {}
+        self.bytes = self.hits = self.key_bytes = 0
         self.cuts = []
 
     def charge(self, amount):
@@ -86,6 +87,9 @@ class Builder:
         self.charge(272)
         number = len(self.nodes)
         if self.optimize:
+            self.key_bytes += len(material)
+            if self.key_bytes > 16 * 1024 * 1024:
+                raise search.Stop('STATE_STORAGE_LIMIT')
             self.memo[material] = number
         hit = index == len(q.domains)
         node = dict(state_id=state.digest(normalized), depth=depth, stage=index, edges=[],
@@ -94,6 +98,9 @@ class Builder:
         if hit:
             node['best_score'] = score(q, s, depth)
             self.mandatory[number] = set(s['counts'])
+            left = {lot['id']: lot['amount'] for lot in s['pool']}
+            self.minimum[number] = {lot['id']: lot['amount'] - left[lot['id']]
+                                    for lot in q.origin['pool']}
         elif s['terminal']:
             run.fail('TERMINAL')
         elif depth == q.limit:
@@ -136,8 +143,11 @@ class Builder:
                 child = self.nodes[pos]
                 if i in self.mandatory:
                     self.mandatory[i].intersection_update(self.mandatory[pos])
+                    for lot, amount in self.minimum[pos].items():
+                        self.minimum[i][lot] = min(self.minimum[i][lot], amount)
                 else:
                     self.mandatory[i] = self.mandatory[pos].copy()
+                    self.minimum[i] = self.minimum[pos].copy()
                 if node['best_score'] is None or child['best_score'] < node['best_score']:
                     node['best_score'], best = child['best_score'], 0
                 if node['best_score'] == child['best_score']:
@@ -163,11 +173,12 @@ class Builder:
             status = next(k for k in ('REFUSED', 'UNSUPPORTED', 'UNRESOLVED') if k in run.gaps)
         return dict(status=status, complete=complete, stop=stop, input_id=self.q.id,
                     optimize=self.optimize, sorted_inventory=self.sort_lots,
-                    work=run.work, evaluated=run.evaluated, hits=self.hits,
+                    work=run.work, evaluated=run.evaluated, hits=self.hits, key_bytes=self.key_bytes,
                     gaps=dict(run.gaps), obstacles=dict(run.obstacles), cuts=self.cuts,
                     nodes=self.nodes, prefix=self.q.prefix, found=first['found'],
                     count=first['count'], best_score=first['best_score'],
                     best_count=first['best_count'],
+                    minimum_spent=self.minimum.get(0) if complete else None,
                     mandatory=sorted(self.mandatory[0]) if complete and first['found'] else None,
                     depths={str(k): v for k, v in hist[0].items()} if complete else None)
 

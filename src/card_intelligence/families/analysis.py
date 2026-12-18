@@ -1,4 +1,6 @@
 """Observations on reconstructed histories and bounded alternative futures."""
+from copy import copy
+
 from card_rules_pilot import contract
 from ..state_mana import model as m
 from ..transitions import schema, state
@@ -34,9 +36,9 @@ def observations(q, plan, history):
                                  if v != s['generations'][k])
             life = None if s['life'] is None else s['life'] - was['life']
             changes = list(delta.values()) + [life or 0]
-            stage = lambda n: sum(x <= n for x in plan['reached'])
-            same = (pending_shape(s) == pending_shape(was) and stage(i) == stage(j)
-                    and (i < len(q.prefix)) == (j < len(q.prefix)))
+            same = (pending_shape(s) == pending_shape(was)
+                    and not any(j < n <= i for n in plan['reached'])
+                    and j >= len(q.prefix))
             repeats.append(dict(earlier=j, now=i, label=repeat[0], delta=delta,
                                 life_delta=life, generations=generations,
                                 same_boundary=same, same_objects=s['objects'] == was['objects'],
@@ -61,7 +63,9 @@ def tails(seed, plan, targets, horizon, settled):
     times = {k: counts.get(k, 0) + 1 for k in targets}
     if max(times.values()) > schema.MAX_DEPTH:
         return dict(status='INFEASIBLE', complete=True, count=0, reason='USE_LIMIT')
-    q = domain.Question(seed.request)
+    # The seed was validated once inside this call. Its declarations are
+    # immutable during search. Only replace path-local fields on a new view.
+    q = copy(seed)
     spec = dict(times=times, settled=settled)
     q.start = plan['final']
     q.prefix = plan['decisions']
@@ -109,6 +113,17 @@ def compare(request, options, horizon, settled):
         rows.append(dict(path=plan['decisions'], plan_id=plan['id'], score=plan['score'],
                          retained=plan['final']['pool'], possible=possible, excluded=excluded,
                          separate=single, joint=joint))
+    # Only a complete panel can prove that no other checkpoint history
+    # sharing this initial segment preserves the opportunity.
+    if complete:
+        for row in rows:
+            lost_at = {}
+            for label in row['excluded']:
+                preserving = [other for other in rows if label in other['possible']]
+                if preserving:
+                    lost_at[label] = max(divergence(row['path'], other['path'])
+                                         for other in preserving)
+            row['lost_at'] = lost_at
     return dict(options=list(options), horizon=horizon, settled=settled, complete=complete,
                 prefixes=rows, prefix_count=graph0['count'], differences=differences,
                 prefix_stop=graph0['stop'], prefix_status=graph0['status'],
