@@ -5,16 +5,18 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 import release_evidence_preservation as guard
+import capacity_preservation as capacity
 from market.watchlist_store import implementation_identity,implementation_files
 
 class ReleasePreservation(unittest.TestCase):
     def test_current_closed_inventory_and_exact_historical_bytes(self):
         d=guard.ledger();self.assertEqual(len(implementation_files()),13)
         recurring = guard.checkout.recurring
-        self.assertEqual(implementation_identity(),recurring.ledger()['successor_implementation'])
+        self.assertEqual(implementation_identity(),capacity.ledger()['successor_implementation'])
+        self.assertEqual(capacity.native(),recurring.ledger()['successor_implementation'])
         self.assertEqual(recurring.native(),guard.checkout.ledger()['successor_implementation'])
         for name in recurring.NAMES:
-            raw = (guard.ROOT/name).read_bytes()
+            raw = capacity.preceding(name,(guard.ROOT/name).read_bytes())
             pins = recurring.ledger()['replacements'][name]
             self.assertEqual(guard.pin(raw),pins['new'])
             self.assertEqual(guard.pin(recurring.preceding(name,raw)),pins['old'])

@@ -21,15 +21,17 @@ REPOSITORY = 'example/project'
 
 
 def receipt():
-    return dict(actual_writer_card_count=654, simulated_platform_only=True,
+    from test_release_v3 import v3_receipt
+    return v3_receipt(dict(actual_writer_card_count=654, simulated_platform_only=True,
                 published_to='disposable_local_bare_remote', published_head=WRITER, readback_head=WRITER,
                 nested_discovery=dict(tests=3561, skipped=31, log_sha256='a'*64),
-                validation=dict(exit_status=0, tests=3561, log_sha256='a'*64))
+                validation=dict(exit_status=0, tests=3561, log_sha256='a'*64)))
 
 
 def log(value=None):
+    from test_release_v3 import v3_frame
     lines = ['[command]/usr/bin/git log -1 --format=%H', TESTED,
-             'Ran 3561 tests in 123.456s', 'OK (skipped=31)',
+             'Ran 3561 tests in 123.456s', 'OK (skipped=31)', *v3_frame(receipt()),
              json.dumps(value if value is not None else receipt(), sort_keys=True),
              'Ran 1 test in 234.567s', 'OK']
     return '\n'.join('2026-11-21T01:00:00.0000000Z '+line for line in lines)

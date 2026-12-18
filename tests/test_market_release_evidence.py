@@ -99,6 +99,8 @@ def install_reuse(f):
     head=commit('independent head',base);release=commit('independent merge',base,head)
     git(f.source,'reset','--hard',release);f.release=release
     g=Graph(commit=release,tree=f.tree,reuse=True)
+    from test_release_v3 import v3_rows
+    g.rows=v3_rows(g.rows)
     old=g.parents;g.parents=[base,head]
     pr=g.rows['/commits/'+release+'/pulls?per_page=100'][0];pr['base']['sha']=base;pr['head']['sha']=head
     g.rows['/actions/runs/20']['head_sha']=head

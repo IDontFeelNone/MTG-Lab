@@ -4,7 +4,9 @@ Only a single, two-parent main merge of an already successful PR tree qualifies.
 GitHub's job log supplies its actual checkout and existing writer receipt; no
 caller receipt, cache, branch-head success or current PR merge ref substitutes.
 """
+import base64
 import datetime as dt
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -14,8 +16,33 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 
 WORKFLOW = '.github/workflows/python-validation.yml'
+V3_POLICY = 'isolated-admission-validation-budget-v3'
+V3_FILES = (
+    WORKFLOW, 'scripts/ci_merge_tree.py', 'requirements.txt', 'src/release_validation.py',
+    'src/production_evidence/__init__.py', 'src/production_evidence/automatic_updates.py',
+    'src/production_evidence/admission_validation_v2.py',
+    'src/production_evidence/admission_validation_v3.py',
+    'src/production_evidence/adapter.py', 'src/production_evidence/repository.py',
+    'src/production_evidence/promotion_readiness.py',
+    'src/production_evidence/identifier_resolution.py', 'src/production_evidence/candidate_review.py',
+    'tests/publication_validation_regression.py', 'tests/fresh_discovery_policy.py',
+    'tests/expanded_inputs.py', 'tests/expanded_validation.py',
+    'tests/catalog_admission_helpers.py', 'tests/test_automatic_update_publication.py',
+    'tests/test_automatic_update_owner_workflow.py', 'tests/test_phase_120_automatic_updates.py',
+    'scripts/automatic_canonical_update.py', 'tests/historical_catalog.py',
+)
+
+
+def v3_identity(read):
+    """Bind named policy dependencies in addition to the complete tested Git tree."""
+    files = {name: hashlib.sha256(read(name)).hexdigest() for name in V3_FILES}
+    data = json.dumps(dict(policy=V3_POLICY, files=files), sort_keys=True, separators=(',', ':'))
+    return 'sha256:' + hashlib.sha256(data.encode()).hexdigest()
+
+
 DISCOVERY = 'Run python -m unittest discover -s tests -p "test_*.py" -v'
 PUBLICATION = 'Real publication validation against disposable writer expansion'
 MAX_BYTES = 4 * 1024 * 1024
@@ -126,10 +153,115 @@ class GitHub:
         return raw.decode('utf-8') if text else json.loads(raw)
 
 
-def high_risk(paths):
-    return any(name in AUTHORITY_DOCUMENTS or name.startswith(HIGH_RISK_PREFIXES)
+def high_risk(paths, *, policy=V3_POLICY):
+    return any((policy == V3_POLICY and name in V3_FILES)
+               or name in AUTHORITY_DOCUMENTS or name.startswith(HIGH_RISK_PREFIXES)
                or (name.startswith('src/schemas/') and Path(name).name in CANONICAL_SCHEMAS)
                or any(word in name.lower() for word in HIGH_RISK_WORDS) for name in paths)
+
+
+def v3_decode(raw):
+    """Recover the bounded expanded log from one timestamped GitHub or local frame."""
+    require(type(raw) is bytes and len(raw) <= MAX_BYTES, 'invalid job log')
+    lines = [re.sub(rb'^\d{4}-\S+Z ', b'', line) for line in raw.splitlines()]
+    frame = [line for line in lines if line.startswith(b'expanded-log-v3 ')]
+    require(len(frame) >= 3 and frame[-1] == b'expanded-log-v3 end', 'incomplete expanded log')
+    header = re.fullmatch(rb'expanded-log-v3 begin ([1-9]\d{0,4}) ([a-f0-9]{64})', frame[0])
+    require(header and int(header[1]) == len(frame)-2, 'expanded chunk count differs')
+    chunks = []
+    for index, row in enumerate(frame[1:-1], 1):
+        chunk = row.removeprefix(f'expanded-log-v3 {index} '.encode())
+        require(chunk != row and 0 < len(chunk) <= 3072
+                and (index == len(frame)-2 or len(chunk) == 3072), 'invalid expanded chunk')
+        chunks.append(chunk)
+    encoded = b''.join(chunks)
+    try:
+        payload = base64.b64decode(encoded, validate=True)
+        decoder = zlib.decompressobj()
+        data = decoder.decompress(payload, 8 * 1024 * 1024 + 1)
+    except (ValueError, zlib.error) as error:
+        raise Inconclusive('invalid expanded encoding') from error
+    require(base64.b64encode(payload) == encoded and decoder.eof and not decoder.unused_data
+            and not decoder.unconsumed_tail and 0 < len(data) <= 8 * 1024 * 1024
+            and hashlib.sha256(data).hexdigest().encode() == header[2], 'expanded digest differs')
+    return data
+
+
+def _v3_inventory(raw, workers):
+    """Reconstruct assigned IDs from verbose rows, retaining intervening diagnostics."""
+    marks = list(re.finditer(rb'^\{"expanded_worker":', raw, re.M))
+    require(len(marks) == len(workers), 'missing or duplicated expanded worker')
+    row = re.compile(rb'^(test_\w+) \((test_\w+(?:\.\w+)+)\)', re.M)
+    outcome = re.compile(rb'(?: \.\.\. |^)(ok|expected failure|skipped ([\x22\x27]).+\2)$', re.M)
+    seen = set()
+    start = 0
+    for mark, worker in zip(marks, workers):
+        block = raw[start:mark.start()]
+        start = mark.end()
+        found = list(row.finditer(block))
+        require(len(found) == worker['count'], 'expanded verbose inventory differs')
+        names = []
+        skipped = 0
+        for i, item in enumerate(found):
+            name = item[2].decode('ascii')
+            require(name.endswith('.'+item[1].decode('ascii')) and name not in seen,
+                    'duplicate or substituted expanded test')
+            seen.add(name)
+            names.append(name)
+            end = found[i+1].start() if i+1 < len(found) else len(block)
+            results = outcome.findall(block, item.end(), end)
+            require(len(results) == 1, 'missing or duplicate expanded outcome')
+            skipped += int(results[0][0].startswith(b'skipped '))
+        encoded = json.dumps(names, separators=(',', ':')).encode()
+        require(hashlib.sha256(encoded).hexdigest() == worker['assignment']
+                and skipped == worker['skipped'], 'expanded assignment differs')
+    require(not row.search(raw, start), 'unassigned expanded test')
+
+
+def v3_report(raw, policy):
+    """Check the retained nested execution record locally and on hosted readback."""
+    require(type(raw) is bytes and len(raw) <= 8 * 1024 * 1024, 'invalid expanded log')
+    summaries = re.findall(rb'^Ran (\d+) tests in (\d+(?:\.\d+)?)s$', raw, re.M)
+    records = [json.loads(line) for line in raw.splitlines() if line.startswith(b'{"expanded_v3":')]
+    require(len(summaries) == len(records) == 1, 'incomplete or ambiguous expanded discovery')
+    report = records[0]['expanded_v3']
+    count, suite = summaries[0]
+    tests = int(count)
+    skips = len(re.findall(rb'^.* \.\.\. skipped [^\r\n]+$', raw, re.M))
+    outcome = ('OK (skipped=%d)' % skips if skips else 'OK').encode()
+    workers = report['workers']
+    require(report['implementation'] == policy
+            and raw.endswith(b'\n\n' + outcome + b'\n')
+            and 0 <= skips <= tests and tests > 0 and 0 < float(suite) < 7200
+            and all(type(report[key]) is int and report[key] == expected for key, expected in
+                    dict(skipped=skips, discovered=tests, executed=tests-skips, errors=0,
+                         failures=0, reused=0, unresolved=0).items())
+            and type(workers) is list and 1 <= len(workers) <= 3
+            and all(type(w['count']) is int and w['count'] > 0
+                    and type(w['exit']) is int and w['exit'] == 0 for w in workers)
+            and sum(w['count'] for w in workers) == tests, 'expanded execution receipt differs')
+    # Each worker's own log record must agree with the coordinator record.
+    # Worker identity is positional in the ordered, complete assignment vector.
+    emitted = [json.loads(line)['expanded_worker'] for line in raw.splitlines()
+               if line.startswith(b'{"expanded_worker":')]
+    require(len(emitted) == len(workers), 'missing or duplicated expanded worker')
+    for i, (worker, original) in enumerate(zip(workers, emitted)):
+        require(type(worker['worker']) is int and worker['worker'] == i
+                and type(worker['skipped']) is int and 0 <= worker['skipped'] <= worker['count']
+                and worker.get('catalog', 'expanded') == 'expanded'
+                and type(worker['start']) is float and type(worker['end']) is float
+                and 0 <= worker['end'] - worker['start'] < 7200
+                and 'exit' not in original and dict(original, exit=0) == worker,
+                'incompatible expanded worker')
+    for field in ('assignment', 'binding'):
+        require(all(type(w[field]) is str and re.fullmatch('[0-9a-f]{64}', w[field]) for w in workers)
+                and len({w[field] for w in workers}) == len(workers),
+                'missing or duplicated expanded binding')
+    _v3_inventory(raw, workers)
+    elapsed = max(w['end'] for w in workers) - min(w['start'] for w in workers)
+    require(sum(w['skipped'] for w in workers) == skips and f'{elapsed:.3f}'.encode() == suite,
+            'expanded worker accounting differs')
+    return report, float(suite)
 
 
 def log_evidence(raw):
@@ -164,6 +296,20 @@ def log_evidence(raw):
             and type(nested['skipped']) is int and 0 <= nested['skipped'] <= count
             and type(nested['log_sha256']) is str and re.fullmatch(r'[0-9a-f]{64}', nested['log_sha256'])
             and nested['log_sha256'] == validation['log_sha256'], 'nested validation mismatch')
+    if receipt.get('validation_budget', {}).get('policy') == V3_POLICY:
+        data = v3_decode(raw.encode())
+        report, suite = v3_report(data, receipt['validation_budget']['implementation_id'])
+        require(hashlib.sha256(data).hexdigest() == nested['log_sha256']
+                and report['discovered'] == count and report['skipped'] == nested['skipped']
+                and suite == nested['suite_seconds'] and len(report['workers']) == nested['workers']
+                and all(report[k] == nested[k] for k in ('ids', 'inputs'))
+                and all(type(validation[k]) is type(nested[k]) and validation[k] == nested[k]
+                        for k in ('ids', 'inputs', 'workers', 'suite_seconds', 'elapsed_seconds')),
+                'expanded frame does not match the receipt')
+    else:
+        require(not any(x.startswith('expanded-log-v3 ') for x in lines)
+                and not {'suite_seconds','ids','inputs','workers'}.intersection(nested),
+                'unexpected expanded evidence in historical validation')
     return checkout, {'outer_tests': count, 'outer_summary': summaries[0], 'outer_outcome': outcomes[0],
                       'writer': receipt}
 
@@ -226,7 +372,36 @@ def verify_merge(api, repository, commit, tree, parents, *, bind_attempt=False):
 MAX_RELEASE_REQUESTS = 14  # ten API reads plus at most two redirects per job log
 
 
+def _validation_policy(observed, validation_id, policy):
+    receipt = observed['writer']
+    budget, nested = receipt['validation_budget'], receipt['nested_discovery']
+    elapsed = nested['elapsed_seconds']
+    require(type(elapsed) in (int,float) and 0 < elapsed < 7200
+            and observed['outer_tests'] >= 938
+            and budget['policy'] == policy
+            and budget['deadline_seconds'] == 7200 and budget['implementation_id'] == validation_id
+            and abs(budget['remaining_seconds'] - (7200-elapsed)) < .001,
+            'incompatible nested validation policy or implementation')
+    if policy == V3_POLICY:
+        require(type(nested['workers']) is int and 1 <= nested['workers'] <= 3
+                and type(nested['suite_seconds']) in (float,int) and 0 < nested['suite_seconds'] <= elapsed
+                and all(type(nested[k]) is str and re.fullmatch(r'[a-f0-9]{64}', nested[k])
+                        for k in ('ids', 'inputs')), 'incompatible expanded execution')
+
+
 def release_evidence(api, repository, commit, tree, parents, paths, run_id, *, validation_id):
+    """Historical V2 public evidence. The successor operating release never calls this."""
+    return _release_evidence(api, repository, commit, tree, parents, paths, run_id,
+                             validation_id, 'isolated-admission-validation-budget-v2')
+
+
+def release_evidence_v3(api, repository, commit, tree, parents, paths, run_id, *, validation_id):
+    """No policy negotiation or downgrade on a V3 checkout."""
+    return _release_evidence(api, repository, commit, tree, parents, paths, run_id,
+                             validation_id, V3_POLICY)
+
+
+def _release_evidence(api, repository, commit, tree, parents, paths, run_id, validation_id, policy):
     """Verify a trusted push and, when eligible, independently reproduce its chain.
 
     No success is inferred from skipped steps or from a logged reuse claim.
@@ -272,21 +447,13 @@ def release_evidence(api, repository, commit, tree, parents, paths, run_id, *, v
         evidence = dict(tested_commit=commit, tested_tree=tree, validation=observed)
     else:
         require(step(DISCOVERY) == step(PUBLICATION) == 'skipped', 'incompatible reuse steps')
-        require(len(parents) == 2 and not high_risk(paths), 'release is ineligible for reuse')
+        require(len(parents) == 2 and not high_risk(paths, policy=policy), 'release is ineligible for reuse')
         evidence = verify_merge(api, repository, commit, tree, parents, bind_attempt=True)
         legacy = {k:v for k,v in evidence.items() if k not in ('run_attempt','completed_at','merged_at')}
         require(scope.get('evidence') == legacy, 'claimed reuse differs from independently verified evidence')
         require(utc(evidence['merged_at']) <= utc(job['started_at']), 'release ran before merge')
     observed = evidence['validation']
-    receipt = observed['writer']
-    budget, nested = receipt['validation_budget'], receipt['nested_discovery']
-    elapsed = nested['elapsed_seconds']
-    require(type(elapsed) in (int,float) and 0 < elapsed < 7200
-            and observed['outer_tests'] >= 938
-            and budget['policy'] == 'isolated-admission-validation-budget-v2'
-            and budget['deadline_seconds'] == 7200 and budget['implementation_id'] == validation_id
-            and abs(budget['remaining_seconds'] - (7200-elapsed)) < .001,
-            'incompatible nested validation policy or implementation')
+    _validation_policy(observed, validation_id, policy)
     closing = api.get('/actions/runs/' + str(run_id))
     require(closing == run, 'release run changed during verification')
     return dict(release_commit=commit, release_tree=tree, run_id=run_id, run_attempt=attempt,
@@ -305,7 +472,10 @@ def decide(event_name, event, repository, commit, tree, parents, paths, api=None
     try:
         require(api is not None, 'Actions evidence unavailable')
         evidence = verify_merge(api, repository, sha(commit), sha(tree), [sha(p) for p in parents])
-    except (Inconclusive, KeyError, ValueError, TypeError, OSError, urllib.error.URLError) as error:
+        root = Path(__file__).resolve().parents[1]
+        validation_id = v3_identity(lambda name: (root/name).read_bytes())
+        _validation_policy(evidence['validation'], validation_id, V3_POLICY)
+    except (Inconclusive, KeyError, ValueError, TypeError, AttributeError, OSError, urllib.error.URLError) as error:
         # Never emit credentials, signed redirect URLs or raw provider error bodies.
         detail = str(error) if isinstance(error, Inconclusive) else type(error).__name__
         return dict(full, reason='prior validation evidence inconclusive: ' + detail)
