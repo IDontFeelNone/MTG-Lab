@@ -1,3 +1,7 @@
+# Composable Mechanical Continuation and Plan-Family Intelligence V1
+
+[Continuation questions](MECHANICAL_FAMILIES_V1.md) now expose branching opportunities, resource bottlenecks and finite recurring exits. Track gaps in bounded computation separately from rules evidence and execution authority.
+
 # Composable Mechanical State Transitions and Interaction Intelligence V1
 
 [Interaction planning](MECHANICAL_TRANSITIONS_V1.md) supplies bounded
