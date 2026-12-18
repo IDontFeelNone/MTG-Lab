@@ -68,9 +68,18 @@ def check_view(root, stamp, catalog, policy):
             and admission.implementation_identity() == policy, 'expanded inputs changed')
 
 
-def execute(fd, width, index, nonce, policy, catalog, expected):
+def transcript(diagnostics, outcomes):
+    # CLI calls may write a partial line to either standard stream. Keep
+    # unittest rows separate and bind both streams, including late writes.
+    return (os.pread(diagnostics, admission.MAX_LOG + 1, 0) + b'\n'
+            + os.pread(outcomes, admission.MAX_LOG + 1, 0))
+
+
+def execute(fd, outcomes, width, index, nonce, policy, catalog, expected):
     fd, width, index = int(fd), int(width), int(index)
     os.set_inheritable(fd, False)
+    stream = os.fdopen(int(outcomes), 'w', encoding='utf-8', buffering=1)
+    os.set_inheritable(stream.fileno(), False)
     sys.argv[:] = ['unittest', 'discover', '-s', 'tests', '-p', 'test_*.py', '-v']
     root = Path.cwd()
     stamp = inputs.stamp(root)
@@ -78,7 +87,7 @@ def execute(fd, width, index, nonce, policy, catalog, expected):
     ids, assignments, groups, suite = layout(width)
     required = plans(nonce, policy, catalog, ids, assignments)
     require(len(required) == width and required[index] == expected, 'worker binding differs')
-    result = outer.SerialResult(unittest.runner._WritelnDecorator(sys.stderr), True, 2)
+    result = outer.SerialResult(unittest.runner._WritelnDecorator(stream), True, 2)
     result.discovered = assignments[index]
     started = time.monotonic()
     result.startTestRun()
@@ -99,9 +108,11 @@ def execute(fd, width, index, nonce, policy, catalog, expected):
                if suite is None else dict(worker=index, assignment=outer.fingerprint(ids)))
     metrics.update(start=started, end=ended, seconds=ended-started, count=result.testsRun,
                    skipped=len(result.skipped), binding=expected)
-    print('\n' + json.dumps({'expanded_worker': metrics}, sort_keys=True), flush=True)
+    print(json.dumps({'expanded_worker': metrics}, sort_keys=True), file=stream, flush=True)
+    sys.stdout.flush()
     sys.stderr.flush()
-    data = read_log(1)
+    data = transcript(1, stream.fileno())
+    stream.close()
     receipt = [required[index], len(result.skipped), result.testsRun, hashlib.sha256(data).hexdigest()]
     os.write(fd, json.dumps(receipt).encode())
 
@@ -166,8 +177,9 @@ def collect(jobs, assignments, bindings):
 
 
 def account(index, names, binding, job):
-    proc, log, receipt = job
-    raw = read_log(log.fileno())
+    proc, log, receipt, outcomes = job
+    raw = transcript(log.fileno(), outcomes.fileno())
+    require(len(raw) <= admission.MAX_LOG, 'excessive worker log')
     receipt.seek(0)
     skipped = outer.verify(receipt.read(513), binding, len(names), raw, bound=True)
     record = json.loads(raw.splitlines()[-1])['expanded_worker']
@@ -211,23 +223,25 @@ def validate(fd, nonce, policy, catalog):
         try:
             for i, root in enumerate(roots):
                 log = stack.enter_context(tempfile.TemporaryFile())
+                outcomes = stack.enter_context(tempfile.TemporaryFile())
                 receipt = stack.enter_context(tempfile.TemporaryFile())
                 work = tmp / ('t%d' % i)
                 work.mkdir()
                 env = admission.environment(work / 'bytecode')
                 env['TMPDIR'] = str(work)
                 proc = subprocess.Popen(
-                    [sys.executable, '-P', '-c', BOOT, str(receipt.fileno()), str(width),
+                    [sys.executable, '-P', '-c', BOOT, str(receipt.fileno()), str(outcomes.fileno()), str(width),
                      str(i), nonce, policy, catalog, bindings[i]], cwd=root, env=env,
-                    stdin=subprocess.DEVNULL, stdout=log, stderr=log, pass_fds=(receipt.fileno(),))
-                jobs.append((proc, log, receipt))
+                    stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+                    pass_fds=(receipt.fileno(), outcomes.fileno()))
+                jobs.append((proc, log, receipt, outcomes))
             adopted = collect(jobs, assignments, bindings)
         except BaseException:
             drain()
             raise
         finally:
-            for _, log, _ in jobs:
-                sys.stdout.buffer.write(os.pread(log.fileno(), admission.MAX_LOG, 0))
+            for _, log, _, outcomes in jobs:
+                sys.stdout.buffer.write(transcript(log.fileno(), outcomes.fileno()))
             sys.stdout.flush()
         reports = [account(i, assignments[i], bindings[i], job) for i, job in enumerate(jobs)]
         for root, stamp in zip(roots, stamps):

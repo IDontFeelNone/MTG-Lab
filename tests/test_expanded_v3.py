@@ -88,6 +88,12 @@ class Execution(unittest.TestCase):
         self.assertEqual(serial['ids'], parallel['ids'])
         self.assertIn(parallel['workers'], range(1, 4))
 
+    def test_partial_cli_lines_cannot_obscure_test_outcomes(self):
+        self.run_probe("os.write(1, b'{}'); os.write(2, b'unterminated')", success=True)
+        raw = self.log.read_bytes()
+        self.assertIn(b'{}unterminated\n', raw)
+        self.assertIn(b'test_b (test_probe.Mini.test_b) ... ok\n', raw)
+
     def test_success_exit_without_receipt(self):
         for serial in (False, True):
             with self.subTest(serial=serial):

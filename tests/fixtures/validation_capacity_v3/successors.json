@@ -350,8 +350,8 @@
       "sha256": "c335334b9fbef899651606a91143be443499f730022f53392b65d815d69922a2"
     },
     "tests/expanded_validation.py": {
-      "bytes": 10141,
-      "sha256": "103bbd39b9c6d66e99512196b7b0f326cbf051431b1066560a07caa9ebcc8244"
+      "bytes": 10904,
+      "sha256": "c3c5b0069fdef847b14a94099c1487a94584f0dc374fffc54475851e83f2fa30"
     }
   }
 }
