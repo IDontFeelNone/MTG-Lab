@@ -1,0 +1,76 @@
+{
+  "additions": {
+    "docs/MECHANICAL_FAMILIES_V1.md": {
+      "bytes": 12095,
+      "sha256": "bdbb3faef016c930a638bcab9ea32b807f9b3ac02e6118adb8dce17d47ff3ecc"
+    },
+    "src/card_intelligence/families/__init__.py": {
+      "bytes": 71,
+      "sha256": "fd928b8adbf3739eb05a3f1976d7a52e1e76fb62111b1f195cd0424f325efb33"
+    },
+    "src/card_intelligence/families/__main__.py": {
+      "bytes": 3327,
+      "sha256": "9d495a1c957c8bc0e07736b88a5bddec741d4bf9c6d575f60775c59e2263c7dd"
+    },
+    "src/card_intelligence/families/analysis.py": {
+      "bytes": 7097,
+      "sha256": "794992b83bbcfb6ba24d70acee138367e2d911886a270c5132adc7fd9f5a8960"
+    },
+    "src/card_intelligence/families/domain.py": {
+      "bytes": 7791,
+      "sha256": "957f942ee1ed60f2da40b912016a3bf211fa559501a07137ced89f196f01eea2"
+    },
+    "src/card_intelligence/families/graph.py": {
+      "bytes": 10315,
+      "sha256": "271bd392eb1750c294d414990c2efa24ff8f21eb23f2ff3cdf8bd99e470ca8f3"
+    },
+    "src/card_intelligence/families/reports.py": {
+      "bytes": 6786,
+      "sha256": "a287b564b2bd62fb9e08e855b86ca41dbeb22928ad2afd997c07d1319465d195"
+    }
+  },
+  "base": "c803ae8fc4901cd9e719a7dce8225a76edf39b49",
+  "documents": {
+    "PROJECT_INVENTORY.md": {
+      "new": {
+        "bytes": 130353,
+        "sha256": "252039c100a8097d6e0cfa2d0d854090f35121781713f6175d86c228dc63fa37"
+      },
+      "old": {
+        "bytes": 130089,
+        "sha256": "6f1f356b36c614efddd64c835bd8351c4e65c3898b74fc880d6daa9860f2159d"
+      }
+    },
+    "docs/HANDOFF.md": {
+      "new": {
+        "bytes": 4065,
+        "sha256": "4d99a1f7008cac3b4c87bf674e29d6f0f5f21b5c3499d5faabe76a981b9e9a51"
+      },
+      "old": {
+        "bytes": 3812,
+        "sha256": "e973073a8ea6ed6ebb790de0814d371e3e053231a3224d60564acbe87396bc56"
+      }
+    },
+    "docs/PROJECT_STATUS.md": {
+      "new": {
+        "bytes": 148391,
+        "sha256": "12dec61dead74b3ac3b8c707901ce32d79aa980ec221ca65927306c93be3f8b9"
+      },
+      "old": {
+        "bytes": 148107,
+        "sha256": "443df4f61175d97ae280441f96f3df4b3ed786b1436d8e5542126a050bfcc904"
+      }
+    },
+    "docs/ROADMAP.md": {
+      "new": {
+        "bytes": 78561,
+        "sha256": "a37e90047ca463daf511aa23cf40fff1d33d09f16f365f34fa8f7f6a8826750b"
+      },
+      "old": {
+        "bytes": 78263,
+        "sha256": "36b11c84a810ad18f7225ecaaa06b886c820d01ddfe7d0275319cc821befef63"
+      }
+    }
+  },
+  "tree": "d2bfdaadcb2b81c87c81bcfa486dcdc809fad0c2"
+}

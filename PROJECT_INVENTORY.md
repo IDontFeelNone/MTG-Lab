@@ -1,3 +1,7 @@
+# Composable Mechanical Continuation and Plan-Family Intelligence V1
+
+The six modules in `src/card_intelligence/families/` provide [bounded continuation and plan-family analysis](docs/MECHANICAL_FAMILIES_V1.md), including direct audit and opportunity comparison.
+
 # Composable Mechanical State Transitions and Interaction Intelligence V1
 
 [Interactions](docs/MECHANICAL_TRANSITIONS_V1.md) live in

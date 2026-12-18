@@ -1,3 +1,7 @@
+# Composable Mechanical Continuation and Plan-Family Intelligence V1
+
+Start with the [family CLI](MECHANICAL_FAMILIES_V1.md) and its Gate, Pending and Kiln scenarios. Keep the frozen transition runtime and all prior ledgers independently reproducible.
+
 # Composable Mechanical State Transitions and Interaction Intelligence V1
 
 Run the [Cascade and Dry comparison](MECHANICAL_TRANSITIONS_V1.md).

@@ -1,3 +1,7 @@
+# Composable Mechanical Continuation and Plan-Family Intelligence V1
+
+[Mechanical families](MECHANICAL_FAMILIES_V1.md) extend verified hypothetical histories to staged goals and recover all 5,056 delayed-production paths. The source hold and execution restrictions remain unchanged.
+
 # Composable Mechanical State Transitions and Interaction Intelligence V1
 
 [Interaction discovery](MECHANICAL_TRANSITIONS_V1.md) now connects composite

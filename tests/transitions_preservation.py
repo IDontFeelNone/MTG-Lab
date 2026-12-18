@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import families_preservation as families
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / 'tests/fixtures/mechanical_transitions_v1/successors.json'
@@ -92,6 +93,7 @@ def current_additions():
 
 def preceding(name, raw):
     """Undo only the sealed prefix on the exact new document. Earlier guards check older inputs."""
+    raw = families.preceding(name, raw)
     if type(name) is str and name in PREFIX and type(raw) is bytes:
         row = ledger()['documents'][name]
         if pin(raw) == row['new']:
@@ -103,6 +105,8 @@ def preceding(name, raw):
 
 
 def is_addition(path, root=ROOT):
+    if families.is_addition(path, root):
+        return True
     name = path.relative_to(root).as_posix()
     if name not in ADDITIONS:
         return False
