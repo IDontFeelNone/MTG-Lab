@@ -1,0 +1,45 @@
+{
+  "changes": {
+    "docs/MECHANICAL_TRANSITIONS_V1.md": {
+      "new": {
+        "bytes": 18311,
+        "sha256": "5b6b0c1bf5051866c13695ce5559dcc7a4880cd29db8aa5cc180e1a58d73d27f"
+      },
+      "old": {
+        "bytes": 15679,
+        "sha256": "24c0a2689b95009cd0b004f98a2aebc398bc5aac951e758b0907ffc445c99989"
+      }
+    },
+    "src/card_intelligence/transitions/engine.py": {
+      "new": {
+        "bytes": 12726,
+        "sha256": "7477a72d9a8266e29dee3e953e9467cc71e7d26b6576d95bb5f7a3b20d0b45b8"
+      },
+      "old": {
+        "bytes": 12691,
+        "sha256": "351ffe2f3e2abf0c7fd5d3f35f0bce93ba29ee40c4da4a189fe35d1d9258eafc"
+      }
+    },
+    "src/card_intelligence/transitions/payment.py": {
+      "new": {
+        "bytes": 4293,
+        "sha256": "127575cc19cedc31f5ed727c82925fb2f5466d863a5efea3062b8bfed58d5d47"
+      },
+      "old": {
+        "bytes": 4028,
+        "sha256": "34eee6a8dc3553233c8022bb4dcf19ed82667daa8715920745f2fd73ef7dcd82"
+      }
+    },
+    "src/card_intelligence/transitions/state.py": {
+      "new": {
+        "bytes": 16438,
+        "sha256": "f7c6c69f36ec67776d55c22ba8387a636a2c891ae3cc59271d64cb2b17ab68eb"
+      },
+      "old": {
+        "bytes": 12988,
+        "sha256": "047b7dc57852fd8363b1813114d506e1ab14998186fccfecb9666717c7121317"
+      }
+    }
+  },
+  "predecessor": "9282abfb7d3fabeb50000b77437716a05977cf1f"
+}

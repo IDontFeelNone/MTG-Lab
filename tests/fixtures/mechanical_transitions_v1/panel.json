@@ -1,0 +1,3281 @@
+{
+  "development": {
+    "sealed": {
+      "version": "development-declarations-1",
+      "predecessor": "77e1d4a5f8e491370a76340d1166403aea5b0bb5",
+      "scope": "Open development panel, excluded from blind evaluation. Original hypothetical declarations except 7 which uses the authorized fictional duel profile.",
+      "defaults": "A owns and controls all named pieces, untapped on battlefield except named hand spells. Known facts, active A in main with priority and empty stack, no interference or undeclared actions, no starting mana unless specified. Each action at most once. Immediate activations retain priority. Ordered steps must all commit, with terminal spell goals measured at cast. Tap costs require untapped. Each zone move creates a fresh incarnation in hypothetical cases. Mandatory delayed effects settle after commitment before next player action. Cost failure leaves all state and pending history unchanged. W, U, R, C are distinct mana kinds, digits generic. All mana persists within the question.",
+      "measurement": "Evaluate case IDs separately without changing questions. YES requires a valid witness and the specified intermediate consequences, NO requires exclusion of all admitted alternatives with relevant failed prefix and preserved state, UNKNOWN requires the missing choice explicitly unresolved. Record actual predecessor answer or strongest compatible partial probes and missing semantics separately. Never promote a projected or manually spliced answer to full support. Credit a family only for all cases including controls, credit 8 only with both subgroups. Preserve all original successes. Count newly complete families and case IDs separately. Measure wall time inclusive of proof and actual search work, plus independent order count for 8C. No credit from schema rejection, hard-coded outcomes, budget cuts or fixture presence.",
+      "families": [
+        {
+          "family": 1,
+          "declaration": "Tap switch to make W. Tap lens to make U only while switch is tapped. Discover optional activations for casting bell from hand for U.",
+          "cases": [
+            [
+              "1a",
+              "default",
+              "YES",
+              "switch then lens then bell, W left"
+            ],
+            [
+              "1b",
+              "lens initially tapped",
+              "NO",
+              "no source can make U"
+            ]
+          ]
+        },
+        {
+          "family": 2,
+          "declaration": "Pool W and U one each. First pay 1 for gate activation, then cast sail from hand for W. Compare each reachable first-payment history, fixing that payment for the continuation.",
+          "cases": [
+            [
+              "2a",
+              "pay U",
+              "YES",
+              "W alone after gate, empty after sail"
+            ],
+            [
+              "2b",
+              "pay W",
+              "NO",
+              "U alone after gate, no W for sail"
+            ]
+          ]
+        },
+        {
+          "family": 3,
+          "declaration": "Tap mill for W equal to the count of beads on battlefield. Only bead is pearl. Open by sacrificing pearl to graveyard as cost to produce U. Cast bowl from hand for WU after both activations.",
+          "cases": [
+            [
+              "3a",
+              "mill before open",
+              "YES",
+              "mill makes one W, pearl consumed, empty final pool"
+            ],
+            [
+              "3b",
+              "open before mill",
+              "NO",
+              "mill sees zero beads, only U available"
+            ],
+            [
+              "3c",
+              "free order, preserve pearl throughout on battlefield",
+              "NO",
+              "no lawful U"
+            ]
+          ]
+        },
+        {
+          "family": 4,
+          "declaration": "Hand exactly spare and kite, both spells costing zero. Pay an activation price of generic equal to hand size locked before costs, discarding one selected hand spell first as an additional cost, then paying the locked price. Pay a second activation for generic equal to current hand size. Finally cast kite. Pool three W unless varied.",
+          "cases": [
+            [
+              "4a",
+              "discard spare",
+              "YES",
+              "first charge two, second one, kite available, empty pool"
+            ],
+            [
+              "4b",
+              "discard kite",
+              "NO",
+              "same charges, no kite in hand"
+            ],
+            [
+              "4c",
+              "discard spare with only one W initially",
+              "NO",
+              "locked two unpaid, both hand objects and one W preserved"
+            ]
+          ]
+        },
+        {
+          "family": 5,
+          "declaration": "Move gem from battlefield to exile then back to battlefield in two explicitly linked moves, tracking this entity across both. Next activate mark requiring a battlefield gem via the specified target reference.",
+          "cases": [
+            [
+              "5a",
+              "reference explicitly follows the two moves to the returned object",
+              "YES",
+              "target is third incarnation"
+            ],
+            [
+              "5b",
+              "reference fixed to initial incarnation",
+              "NO",
+              "returned gem cannot stand for original"
+            ]
+          ]
+        },
+        {
+          "family": 6,
+          "declaration": "Ignite costs tapping torch followed by paying R. A watcher queues one delayed R on a committed tap cost of torch. Then cast flare from hand for R.",
+          "cases": [
+            [
+              "6a",
+              "start R",
+              "YES",
+              "ignite spends initial R, one queued R resolves then pays flare"
+            ],
+            [
+              "6b",
+              "start empty",
+              "NO",
+              "no self-funding, torch untapped, no committed event or pending R"
+            ]
+          ]
+        },
+        {
+          "family": 7,
+          "declaration": "Fictional Duel gameplay_rules/game-state.json with initial pool four red and one extra copy of ember-scroll in hand named second-scroll. Cast ember-scroll then attempt main-speed second-scroll after exactly the specified passes, processing native mandatory checkpoints.",
+          "cases": [
+            [
+              "7a",
+              "A passes then B passes",
+              "YES",
+              "pre-resolution checkpoint, first resolves to graveyard with B life eight, post-resolution checkpoint restores A priority on empty stack, second alone on stack with zero red"
+            ],
+            [
+              "7b",
+              "A passes only",
+              "NO",
+              "B priority, first on stack, two red, no resolution"
+            ],
+            [
+              "7c",
+              "no passes",
+              "NO",
+              "A priority, first on stack, two red, no resolution"
+            ]
+          ]
+        },
+        {
+          "family": 8,
+          "declaration": "Tap lever as cost. Two mandatory listeners on that committed tap each resolve once. Set taps initially untapped tile. Clear untaps tile. A must explicitly specify resolution order. After both resolve, cast flag from hand at zero requiring tapped tile as target.",
+          "cases": [
+            [
+              "8a",
+              "Clear then Set",
+              "YES",
+              "tile tapped at target lock"
+            ],
+            [
+              "8b",
+              "Set then Clear",
+              "NO",
+              "tile untapped at target lock"
+            ],
+            [
+              "8c",
+              "required order absent",
+              "UNKNOWN",
+              "order needed, neither resolution order may be assumed"
+            ]
+          ],
+          "exclusion": "Six optional distinct sources each tap for one W. Cast pin from hand for one explicit C. Budget 1024 source-order candidates, no undeclared conversion. Compare exhaustive sum of permutations of length zero through six, 1957 orders.",
+          "additional_cases": [
+            [
+              "8C0",
+              "no further effects",
+              "NO",
+              "zero C on all 1957 orders, require verified exclusion inside budget"
+            ],
+            [
+              "8C1",
+              "mandatory listener adds one delayed C after committed tap of first named source",
+              "YES",
+              "that source alone then settle then cast, one W left"
+            ]
+          ]
+        }
+      ]
+    },
+    "requests": {
+      "1a": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "switch",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "lens",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "bell",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{U}"
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "switch",
+            "kind": "produce",
+            "object": "switch",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "lens",
+            "kind": "produce",
+            "object": "lens",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "U",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "condition": {
+              "op": "compare",
+              "test": "ge",
+              "left": {
+                "op": "objects",
+                "where": [
+                  {
+                    "field": "id",
+                    "is": "switch"
+                  },
+                  {
+                    "field": "tapped",
+                    "is": true
+                  }
+                ]
+              },
+              "right": {
+                "op": "constant",
+                "value": 1
+              }
+            }
+          },
+          {
+            "id": "bell",
+            "kind": "cast",
+            "object": "bell"
+          }
+        ],
+        "objective": {
+          "required": [
+            "bell"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": []
+      },
+      "1b": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "switch",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "lens",
+              "tapped": true,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "bell",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{U}"
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "switch",
+            "kind": "produce",
+            "object": "switch",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "lens",
+            "kind": "produce",
+            "object": "lens",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "U",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "condition": {
+              "op": "compare",
+              "test": "ge",
+              "left": {
+                "op": "objects",
+                "where": [
+                  {
+                    "field": "id",
+                    "is": "switch"
+                  },
+                  {
+                    "field": "tapped",
+                    "is": true
+                  }
+                ]
+              },
+              "right": {
+                "op": "constant",
+                "value": 1
+              }
+            }
+          },
+          {
+            "id": "bell",
+            "kind": "cast",
+            "object": "bell"
+          }
+        ],
+        "objective": {
+          "required": [
+            "bell"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": []
+      },
+      "2a": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "gate",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "sail",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{W}"
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "gate",
+            "kind": "activate",
+            "object": "gate",
+            "cost": [
+              "{1}"
+            ],
+            "spend": [
+              "U"
+            ]
+          },
+          {
+            "id": "sail",
+            "kind": "cast",
+            "object": "sail",
+            "requires": [
+              "gate"
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "gate",
+            "sail"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": [
+          {
+            "id": "stockW",
+            "kind": "W",
+            "amount": 1,
+            "uses": []
+          },
+          {
+            "id": "stockU",
+            "kind": "U",
+            "amount": 1,
+            "uses": []
+          }
+        ]
+      },
+      "2b": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "gate",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "sail",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{W}"
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "gate",
+            "kind": "activate",
+            "object": "gate",
+            "cost": [
+              "{1}"
+            ],
+            "spend": [
+              "W"
+            ]
+          },
+          {
+            "id": "sail",
+            "kind": "cast",
+            "object": "sail",
+            "requires": [
+              "gate"
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "gate",
+            "sail"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": [
+          {
+            "id": "stockW",
+            "kind": "W",
+            "amount": 1,
+            "uses": []
+          },
+          {
+            "id": "stockU",
+            "kind": "U",
+            "amount": 1,
+            "uses": []
+          }
+        ]
+      },
+      "3a": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "mill",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield",
+              "subtypes": []
+            },
+            {
+              "id": "pearl",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield",
+              "subtypes": [
+                "Bead"
+              ]
+            },
+            {
+              "id": "open",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield",
+              "subtypes": []
+            },
+            {
+              "id": "bowl",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{W}",
+                "{U}"
+              ],
+              "subtypes": []
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "mill",
+            "kind": "produce",
+            "object": "mill",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "objects",
+                    "where": [
+                      {
+                        "field": "zone",
+                        "is": "battlefield"
+                      },
+                      {
+                        "field": "subtypes",
+                        "is": "Bead"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "requires": []
+          },
+          {
+            "id": "open",
+            "kind": "activate",
+            "object": "open",
+            "extra": [
+              {
+                "op": "sacrifice",
+                "objects": [
+                  "pearl"
+                ]
+              }
+            ],
+            "effects": [
+              {
+                "op": "mana",
+                "amount": 1,
+                "kind": "U"
+              }
+            ],
+            "requires": [
+              "mill"
+            ]
+          },
+          {
+            "id": "bowl",
+            "kind": "cast",
+            "object": "bowl",
+            "requires": [
+              "mill",
+              "open"
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "bowl"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": []
+      },
+      "3b": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "mill",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield",
+              "subtypes": []
+            },
+            {
+              "id": "pearl",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield",
+              "subtypes": [
+                "Bead"
+              ]
+            },
+            {
+              "id": "open",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield",
+              "subtypes": []
+            },
+            {
+              "id": "bowl",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{W}",
+                "{U}"
+              ],
+              "subtypes": []
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "mill",
+            "kind": "produce",
+            "object": "mill",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "objects",
+                    "where": [
+                      {
+                        "field": "zone",
+                        "is": "battlefield"
+                      },
+                      {
+                        "field": "subtypes",
+                        "is": "Bead"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "requires": [
+              "open"
+            ]
+          },
+          {
+            "id": "open",
+            "kind": "activate",
+            "object": "open",
+            "extra": [
+              {
+                "op": "sacrifice",
+                "objects": [
+                  "pearl"
+                ]
+              }
+            ],
+            "effects": [
+              {
+                "op": "mana",
+                "amount": 1,
+                "kind": "U"
+              }
+            ],
+            "requires": []
+          },
+          {
+            "id": "bowl",
+            "kind": "cast",
+            "object": "bowl",
+            "requires": [
+              "mill",
+              "open"
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "bowl"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": []
+      },
+      "3c": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "mill",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield",
+              "subtypes": []
+            },
+            {
+              "id": "pearl",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield",
+              "subtypes": [
+                "Bead"
+              ]
+            },
+            {
+              "id": "open",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield",
+              "subtypes": []
+            },
+            {
+              "id": "bowl",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{W}",
+                "{U}"
+              ],
+              "subtypes": []
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "mill",
+            "kind": "produce",
+            "object": "mill",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "objects",
+                    "where": [
+                      {
+                        "field": "zone",
+                        "is": "battlefield"
+                      },
+                      {
+                        "field": "subtypes",
+                        "is": "Bead"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "requires": []
+          },
+          {
+            "id": "open",
+            "kind": "activate",
+            "object": "open",
+            "extra": [
+              {
+                "op": "sacrifice",
+                "objects": [
+                  "pearl"
+                ]
+              }
+            ],
+            "effects": [
+              {
+                "op": "mana",
+                "amount": 1,
+                "kind": "U"
+              }
+            ],
+            "requires": []
+          },
+          {
+            "id": "bowl",
+            "kind": "cast",
+            "object": "bowl",
+            "requires": [
+              "mill",
+              "open"
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "bowl"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false,
+          "protect": [
+            "pearl"
+          ]
+        },
+        "pool": []
+      },
+      "4a": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "price",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "again",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "kite",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": []
+            },
+            {
+              "id": "spare",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": []
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "price",
+            "kind": "activate",
+            "object": "price",
+            "extra": [
+              {
+                "op": "discard",
+                "objects": [
+                  "spare"
+                ]
+              }
+            ],
+            "surcharge": {
+              "op": "objects",
+              "where": [
+                {
+                  "field": "zone",
+                  "is": "hand"
+                }
+              ]
+            }
+          },
+          {
+            "id": "again",
+            "kind": "activate",
+            "object": "again",
+            "requires": [
+              "price"
+            ],
+            "surcharge": {
+              "op": "objects",
+              "where": [
+                {
+                  "field": "zone",
+                  "is": "hand"
+                }
+              ]
+            }
+          },
+          {
+            "id": "kite",
+            "kind": "cast",
+            "object": "kite",
+            "requires": [
+              "again"
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "kite"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": [
+          {
+            "id": "stockW",
+            "kind": "W",
+            "amount": 3,
+            "uses": []
+          }
+        ]
+      },
+      "4b": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "price",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "again",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "kite",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": []
+            },
+            {
+              "id": "spare",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": []
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "price",
+            "kind": "activate",
+            "object": "price",
+            "extra": [
+              {
+                "op": "discard",
+                "objects": [
+                  "kite"
+                ]
+              }
+            ],
+            "surcharge": {
+              "op": "objects",
+              "where": [
+                {
+                  "field": "zone",
+                  "is": "hand"
+                }
+              ]
+            }
+          },
+          {
+            "id": "again",
+            "kind": "activate",
+            "object": "again",
+            "requires": [
+              "price"
+            ],
+            "surcharge": {
+              "op": "objects",
+              "where": [
+                {
+                  "field": "zone",
+                  "is": "hand"
+                }
+              ]
+            }
+          },
+          {
+            "id": "kite",
+            "kind": "cast",
+            "object": "kite",
+            "requires": [
+              "again"
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "kite"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": [
+          {
+            "id": "stockW",
+            "kind": "W",
+            "amount": 3,
+            "uses": []
+          }
+        ]
+      },
+      "4c": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "price",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "again",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "kite",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": []
+            },
+            {
+              "id": "spare",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": []
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "price",
+            "kind": "activate",
+            "object": "price",
+            "extra": [
+              {
+                "op": "discard",
+                "objects": [
+                  "spare"
+                ]
+              }
+            ],
+            "surcharge": {
+              "op": "objects",
+              "where": [
+                {
+                  "field": "zone",
+                  "is": "hand"
+                }
+              ]
+            }
+          },
+          {
+            "id": "again",
+            "kind": "activate",
+            "object": "again",
+            "requires": [
+              "price"
+            ],
+            "surcharge": {
+              "op": "objects",
+              "where": [
+                {
+                  "field": "zone",
+                  "is": "hand"
+                }
+              ]
+            }
+          },
+          {
+            "id": "kite",
+            "kind": "cast",
+            "object": "kite",
+            "requires": [
+              "again"
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "kite"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": [
+          {
+            "id": "stockW",
+            "kind": "W",
+            "amount": 1,
+            "uses": []
+          }
+        ]
+      },
+      "5a": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "blink",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "gem",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "mark",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "blink",
+            "kind": "activate",
+            "object": "blink",
+            "effects": [
+              {
+                "op": "move",
+                "object": "gem",
+                "to": "exile",
+                "from": "battlefield"
+              },
+              {
+                "op": "move",
+                "object": "gem",
+                "to": "battlefield",
+                "controller": "A",
+                "tapped": false,
+                "link": "arrival",
+                "from": "exile"
+              }
+            ]
+          },
+          {
+            "id": "mark",
+            "kind": "activate",
+            "object": "mark",
+            "requires": [
+              "blink"
+            ],
+            "targets": [
+              {
+                "object": "gem",
+                "zone": "battlefield",
+                "where": [],
+                "link": "arrival"
+              }
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "blink",
+            "mark"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": []
+      },
+      "5b": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "blink",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "gem",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "mark",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "blink",
+            "kind": "activate",
+            "object": "blink",
+            "effects": [
+              {
+                "op": "move",
+                "object": "gem",
+                "to": "exile",
+                "from": "battlefield"
+              },
+              {
+                "op": "move",
+                "object": "gem",
+                "to": "battlefield",
+                "controller": "A",
+                "tapped": false,
+                "link": "arrival",
+                "from": "exile"
+              }
+            ]
+          },
+          {
+            "id": "mark",
+            "kind": "activate",
+            "object": "mark",
+            "requires": [
+              "blink"
+            ],
+            "targets": [
+              {
+                "object": "gem",
+                "zone": "battlefield",
+                "where": []
+              }
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "blink",
+            "mark"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": []
+      },
+      "6a": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "torch",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "flare",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{R}"
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "ignite",
+            "kind": "activate",
+            "object": "torch",
+            "extra": [
+              {
+                "op": "tap",
+                "objects": [
+                  "torch"
+                ]
+              }
+            ],
+            "cost": [
+              "{R}"
+            ]
+          },
+          {
+            "id": "flare",
+            "kind": "cast",
+            "object": "flare",
+            "requires": [
+              "ignite"
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "ignite",
+            "flare"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": [
+          {
+            "id": "stockR",
+            "kind": "R",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "passes": "both",
+        "listeners": [
+          {
+            "id": "award",
+            "on": "tap",
+            "object": "torch",
+            "effects": [
+              {
+                "op": "mana",
+                "amount": 1,
+                "kind": "R"
+              }
+            ]
+          }
+        ]
+      },
+      "6b": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "torch",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "flare",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{R}"
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "ignite",
+            "kind": "activate",
+            "object": "torch",
+            "extra": [
+              {
+                "op": "tap",
+                "objects": [
+                  "torch"
+                ]
+              }
+            ],
+            "cost": [
+              "{R}"
+            ]
+          },
+          {
+            "id": "flare",
+            "kind": "cast",
+            "object": "flare",
+            "requires": [
+              "ignite"
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "ignite",
+            "flare"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": [],
+        "passes": "both",
+        "listeners": [
+          {
+            "id": "award",
+            "on": "tap",
+            "object": "torch",
+            "effects": [
+              {
+                "op": "mana",
+                "amount": 1,
+                "kind": "R"
+              }
+            ]
+          }
+        ]
+      },
+      "7a": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "ember",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{1}",
+                "{R}"
+              ]
+            },
+            {
+              "id": "second",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{1}",
+                "{R}"
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "ember",
+            "kind": "cast",
+            "object": "ember",
+            "effects": [
+              {
+                "op": "life",
+                "player": "opponent",
+                "delta": -2
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "kind": "cast",
+            "object": "second",
+            "requires": [
+              "ember"
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "ember",
+            "second"
+          ],
+          "depth": 3,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": [
+          {
+            "id": "stockR",
+            "kind": "R",
+            "amount": 4,
+            "uses": []
+          }
+        ],
+        "passes": "both",
+        "opponent_life": 10
+      },
+      "7b": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "ember",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{1}",
+                "{R}"
+              ]
+            },
+            {
+              "id": "second",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{1}",
+                "{R}"
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "ember",
+            "kind": "cast",
+            "object": "ember",
+            "effects": [
+              {
+                "op": "life",
+                "player": "opponent",
+                "delta": -2
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "kind": "cast",
+            "object": "second",
+            "requires": [
+              "ember"
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "ember",
+            "second"
+          ],
+          "depth": 3,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": [
+          {
+            "id": "stockR",
+            "kind": "R",
+            "amount": 4,
+            "uses": []
+          }
+        ],
+        "passes": "actor_only",
+        "opponent_life": 10
+      },
+      "7c": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "ember",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{1}",
+                "{R}"
+              ]
+            },
+            {
+              "id": "second",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{1}",
+                "{R}"
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "ember",
+            "kind": "cast",
+            "object": "ember",
+            "effects": [
+              {
+                "op": "life",
+                "player": "opponent",
+                "delta": -2
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "kind": "cast",
+            "object": "second",
+            "requires": [
+              "ember"
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "ember",
+            "second"
+          ],
+          "depth": 3,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": [
+          {
+            "id": "stockR",
+            "kind": "R",
+            "amount": 4,
+            "uses": []
+          }
+        ],
+        "passes": "none",
+        "opponent_life": 10
+      },
+      "8a": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "lever",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "tile",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "flag",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": []
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "lever",
+            "kind": "activate",
+            "object": "lever",
+            "extra": [
+              {
+                "op": "tap",
+                "objects": [
+                  "lever"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "flag",
+            "kind": "cast",
+            "object": "flag",
+            "requires": [
+              "lever"
+            ],
+            "targets": [
+              {
+                "object": "tile",
+                "zone": "battlefield",
+                "where": [
+                  {
+                    "field": "tapped",
+                    "is": true
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "flag"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": [],
+        "passes": "both",
+        "listeners": [
+          {
+            "id": "clear",
+            "on": "tap",
+            "object": "lever",
+            "effects": [
+              {
+                "op": "untap",
+                "object": "tile"
+              }
+            ]
+          },
+          {
+            "id": "set",
+            "on": "tap",
+            "object": "lever",
+            "effects": [
+              {
+                "op": "tap",
+                "object": "tile"
+              }
+            ]
+          }
+        ],
+        "order": "fixed"
+      },
+      "8b": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "lever",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "tile",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "flag",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": []
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "lever",
+            "kind": "activate",
+            "object": "lever",
+            "extra": [
+              {
+                "op": "tap",
+                "objects": [
+                  "lever"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "flag",
+            "kind": "cast",
+            "object": "flag",
+            "requires": [
+              "lever"
+            ],
+            "targets": [
+              {
+                "object": "tile",
+                "zone": "battlefield",
+                "where": [
+                  {
+                    "field": "tapped",
+                    "is": true
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "flag"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": [],
+        "passes": "both",
+        "listeners": [
+          {
+            "id": "set",
+            "on": "tap",
+            "object": "lever",
+            "effects": [
+              {
+                "op": "tap",
+                "object": "tile"
+              }
+            ]
+          },
+          {
+            "id": "clear",
+            "on": "tap",
+            "object": "lever",
+            "effects": [
+              {
+                "op": "untap",
+                "object": "tile"
+              }
+            ]
+          }
+        ],
+        "order": "fixed"
+      },
+      "8c": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "lever",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "tile",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "flag",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": []
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "lever",
+            "kind": "activate",
+            "object": "lever",
+            "extra": [
+              {
+                "op": "tap",
+                "objects": [
+                  "lever"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "flag",
+            "kind": "cast",
+            "object": "flag",
+            "requires": [
+              "lever"
+            ],
+            "targets": [
+              {
+                "object": "tile",
+                "zone": "battlefield",
+                "where": [
+                  {
+                    "field": "tapped",
+                    "is": true
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "flag"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": [],
+        "passes": "both",
+        "listeners": [
+          {
+            "id": "clear",
+            "on": "tap",
+            "object": "lever",
+            "effects": [
+              {
+                "op": "untap",
+                "object": "tile"
+              }
+            ]
+          },
+          {
+            "id": "set",
+            "on": "tap",
+            "object": "lever",
+            "effects": [
+              {
+                "op": "tap",
+                "object": "tile"
+              }
+            ]
+          }
+        ],
+        "order": "unknown"
+      },
+      "8C0": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "a",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "b",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "c",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "d",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "e",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "f",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "pin",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{C}"
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "a",
+            "kind": "produce",
+            "object": "a",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "b",
+            "kind": "produce",
+            "object": "b",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "c",
+            "kind": "produce",
+            "object": "c",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "d",
+            "kind": "produce",
+            "object": "d",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "e",
+            "kind": "produce",
+            "object": "e",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "f",
+            "kind": "produce",
+            "object": "f",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "pin",
+            "kind": "cast",
+            "object": "pin"
+          }
+        ],
+        "objective": {
+          "required": [
+            "pin"
+          ],
+          "depth": 8,
+          "budget": 1024,
+          "settled": false
+        },
+        "pool": [],
+        "passes": "both",
+        "listeners": []
+      },
+      "8C1": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "a",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "b",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "c",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "d",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "e",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "f",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "pin",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{C}"
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "a",
+            "kind": "produce",
+            "object": "a",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "b",
+            "kind": "produce",
+            "object": "b",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "c",
+            "kind": "produce",
+            "object": "c",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "d",
+            "kind": "produce",
+            "object": "d",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "e",
+            "kind": "produce",
+            "object": "e",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "f",
+            "kind": "produce",
+            "object": "f",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "W",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "pin",
+            "kind": "cast",
+            "object": "pin"
+          }
+        ],
+        "objective": {
+          "required": [
+            "pin"
+          ],
+          "depth": 8,
+          "budget": 1024,
+          "settled": false
+        },
+        "pool": [],
+        "passes": "both",
+        "listeners": [
+          {
+            "id": "award",
+            "on": "tap",
+            "object": "a",
+            "effects": [
+              {
+                "op": "mana",
+                "amount": 1,
+                "kind": "C"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "supplement": {
+    "sealed": {
+      "version": "additional-open-controls-1",
+      "original_unchanged": "3c893972522b0a1901f512524a35d37f14a4a099988d9e4555831065899d59d8",
+      "provenance": "Integrator requested supplement after original panel execution. Original defaults and scoring apply. Prior predecessor result visible for positive case via closure277/baseline-observations.json production_only_after_signal. These are additional regression controls separate from the original 22 and blind evaluation.",
+      "family": 1,
+      "declaration": "Required nonproducer signal activates by tapping a with no mana cost or production. Reflect may tap b to produce one G usable for cast only if a tapped. Then cast priority-speed spell costing G. Nothing else can make G. Discover production between the required activation and the cast.",
+      "cases": [
+        [
+          "1d",
+          "a and b initially untapped",
+          "YES",
+          "signal then reflect then cast, both tapped, no G left"
+        ],
+        [
+          "1e",
+          "a initially tapped, b initially untapped",
+          "NO",
+          "mandatory signal cannot be paid even if reflect already enabled"
+        ]
+      ]
+    },
+    "requests": {
+      "1d": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "switch",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "reflect",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "bell",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{G}"
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "switch",
+            "kind": "activate",
+            "object": "switch",
+            "extra": [
+              {
+                "op": "tap",
+                "objects": [
+                  "switch"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "reflect",
+            "kind": "produce",
+            "object": "reflect",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "G",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "condition": {
+              "op": "compare",
+              "test": "ge",
+              "left": {
+                "op": "objects",
+                "where": [
+                  {
+                    "field": "id",
+                    "is": "switch"
+                  },
+                  {
+                    "field": "tapped",
+                    "is": true
+                  }
+                ]
+              },
+              "right": {
+                "op": "constant",
+                "value": 1
+              }
+            },
+            "uses": [
+              "bell"
+            ]
+          },
+          {
+            "id": "bell",
+            "kind": "cast",
+            "object": "bell",
+            "speed": "priority"
+          }
+        ],
+        "objective": {
+          "required": [
+            "switch",
+            "bell"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": []
+      },
+      "1e": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "switch",
+              "tapped": true,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "reflect",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "bell",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{G}"
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "switch",
+            "kind": "activate",
+            "object": "switch",
+            "extra": [
+              {
+                "op": "tap",
+                "objects": [
+                  "switch"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "reflect",
+            "kind": "produce",
+            "object": "reflect",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "G",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "condition": {
+              "op": "compare",
+              "test": "ge",
+              "left": {
+                "op": "objects",
+                "where": [
+                  {
+                    "field": "id",
+                    "is": "switch"
+                  },
+                  {
+                    "field": "tapped",
+                    "is": true
+                  }
+                ]
+              },
+              "right": {
+                "op": "constant",
+                "value": 1
+              }
+            },
+            "uses": [
+              "bell"
+            ]
+          },
+          {
+            "id": "bell",
+            "kind": "cast",
+            "object": "bell",
+            "speed": "priority"
+          }
+        ],
+        "objective": {
+          "required": [
+            "switch",
+            "bell"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": []
+      }
+    }
+  },
+  "interaction-panel": {
+    "sealed": {
+      "version": "integration-refinements-1",
+      "original_unchanged": "3c893972522b0a1901f512524a35d37f14a4a099988d9e4555831065899d59d8",
+      "provenance": "Separate open development refinements requested after the original predecessor evaluation. Exclude from blind testing and keep the original score unchanged. No successor results used.",
+      "defaults": "Actor A, active main priority, no initial stack. Known untapped objects owned and controlled by A on battlefield except named spells in hand and explicitly enemy objects. Empty pool unless stated. Each action at most once. Activations immediate retaining priority, spells use the stack. No interference. When both passes are permitted, A and B explicitly pass successively to resolve one pending entry with checkpoints before and after and priority to A. No automatic pass under no-pass policy. Mana persists. No other effects.",
+      "measurement": "For each family require all cases, including discoverable orders, specified histories and discriminating controls. YES requires a valid witness with specified consequences and all requested alternatives. NO requires exclusion in the stated bounded domain. Native scripts answering fixed histories count separately from discovery. Keep compatible reductions separate from full answers. Use actual predecessor replies and retain explanations of missing obligations. Do not pool the denominators with the initial panel.",
+      "families": [
+        {
+          "family": 1,
+          "declaration": "Switch activation costs tapping switch and zero mana. It changes control of lens from opponent B to A without changing B ownership. Lens can tap for G only if A controls it and switch is tapped. Discover a plan including the required switch activation and casting a priority-speed spell for G.",
+          "cases": [
+            [
+              "I1a",
+              "default",
+              "YES",
+              "switch changes control before lens is activated, lens taps, spell consumes G, B still owns lens"
+            ],
+            [
+              "I1b",
+              "switch activation only taps switch, no control change",
+              "NO",
+              "tapped predicate alone insufficient while B controls lens"
+            ]
+          ]
+        },
+        {
+          "family": 2,
+          "declaration": "One U and one R initially. Required gate activation costs one generic. A mandatory listener on spending R for gate puts one pending C benefit on stack, paid out only on resolution with both passes. Cast a main-speed spell for U and C after gate. Compare both reachable prefixes and their continuations.",
+          "cases": [
+            [
+              "I2a",
+              "unrestricted lots, both passes",
+              "YES",
+              "discover paying R leaves U and one pending benefit, resolve to U and C, spell empties pool. Paying U leaves R alone with no pending benefit and cannot continue"
+            ],
+            [
+              "I2b",
+              "R restricted to spell, both passes",
+              "NO",
+              "only U can pay gate, no C"
+            ],
+            [
+              "I2c",
+              "unrestricted lots, no passes",
+              "NO",
+              "R payment leaves benefit unresolved, U payment creates none"
+            ]
+          ]
+        },
+        {
+          "family": 7,
+          "declaration": "A has two distinct main-speed hand spells Dawn and Dusk costing zero, each resolves from stack to graveyard with no other effect. Discover both spell commitments in either order, no prescribed first spell. Terminal at second commitment. Domain at most two casts and one intervening resolution.",
+          "cases": [
+            [
+              "I7a",
+              "both passes",
+              "YES",
+              "both orders. First cast, both passes, checkpoint, resolve to graveyard, checkpoint, A priority on empty stack, second cast alone on stack"
+            ],
+            [
+              "I7b",
+              "no passes",
+              "NO",
+              "each possible first cast blocks the second while still on stack"
+            ]
+          ]
+        }
+      ]
+    },
+    "requests": {
+      "I1a": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "switch",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "lens",
+              "tapped": false,
+              "controller": "B",
+              "owner": "B",
+              "zone": "battlefield"
+            },
+            {
+              "id": "bell",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{G}"
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "switch",
+            "kind": "activate",
+            "object": "switch",
+            "extra": [
+              {
+                "op": "tap",
+                "objects": [
+                  "switch"
+                ]
+              }
+            ],
+            "effects": [
+              {
+                "op": "control",
+                "object": "lens",
+                "controller": "A"
+              }
+            ]
+          },
+          {
+            "id": "lens",
+            "kind": "produce",
+            "object": "lens",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "G",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "condition": {
+              "op": "compare",
+              "test": "ge",
+              "left": {
+                "op": "objects",
+                "where": [
+                  {
+                    "field": "id",
+                    "is": "switch"
+                  },
+                  {
+                    "field": "tapped",
+                    "is": true
+                  }
+                ]
+              },
+              "right": {
+                "op": "constant",
+                "value": 1
+              }
+            }
+          },
+          {
+            "id": "bell",
+            "kind": "cast",
+            "object": "bell",
+            "speed": "priority"
+          }
+        ],
+        "objective": {
+          "required": [
+            "switch",
+            "bell"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": []
+      },
+      "I1b": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "switch",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "lens",
+              "tapped": false,
+              "controller": "B",
+              "owner": "B",
+              "zone": "battlefield"
+            },
+            {
+              "id": "bell",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{G}"
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "switch",
+            "kind": "activate",
+            "object": "switch",
+            "extra": [
+              {
+                "op": "tap",
+                "objects": [
+                  "switch"
+                ]
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "lens",
+            "kind": "produce",
+            "object": "lens",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "cost": "{T}",
+              "choices": {},
+              "policies": {},
+              "outputs": [
+                {
+                  "id": "batch",
+                  "kind": "G",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "condition": {
+              "op": "compare",
+              "test": "ge",
+              "left": {
+                "op": "objects",
+                "where": [
+                  {
+                    "field": "id",
+                    "is": "switch"
+                  },
+                  {
+                    "field": "tapped",
+                    "is": true
+                  }
+                ]
+              },
+              "right": {
+                "op": "constant",
+                "value": 1
+              }
+            }
+          },
+          {
+            "id": "bell",
+            "kind": "cast",
+            "object": "bell",
+            "speed": "priority"
+          }
+        ],
+        "objective": {
+          "required": [
+            "switch",
+            "bell"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": []
+      },
+      "I2a": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "gate",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "sail",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{U}",
+                "{C}"
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "gate",
+            "kind": "activate",
+            "object": "gate",
+            "cost": [
+              "{1}"
+            ]
+          },
+          {
+            "id": "sail",
+            "kind": "cast",
+            "object": "sail",
+            "requires": [
+              "gate"
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "gate",
+            "sail"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": [
+          {
+            "id": "stockR",
+            "kind": "R",
+            "amount": 1,
+            "uses": []
+          },
+          {
+            "id": "stockU",
+            "kind": "U",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "passes": "both",
+        "listeners": [
+          {
+            "id": "award",
+            "on": "spend",
+            "action": "gate",
+            "kind": "R",
+            "effects": [
+              {
+                "op": "mana",
+                "amount": 1,
+                "kind": "C"
+              }
+            ]
+          }
+        ]
+      },
+      "I2b": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "gate",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "sail",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{U}",
+                "{C}"
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "gate",
+            "kind": "activate",
+            "object": "gate",
+            "cost": [
+              "{1}"
+            ]
+          },
+          {
+            "id": "sail",
+            "kind": "cast",
+            "object": "sail",
+            "requires": [
+              "gate"
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "gate",
+            "sail"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": [
+          {
+            "id": "stockR",
+            "kind": "R",
+            "amount": 1,
+            "uses": [
+              "sail"
+            ]
+          },
+          {
+            "id": "stockU",
+            "kind": "U",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "passes": "both",
+        "listeners": [
+          {
+            "id": "award",
+            "on": "spend",
+            "action": "gate",
+            "kind": "R",
+            "effects": [
+              {
+                "op": "mana",
+                "amount": 1,
+                "kind": "C"
+              }
+            ]
+          }
+        ]
+      },
+      "I2c": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "gate",
+              "tapped": false,
+              "controller": "A",
+              "owner": "A",
+              "zone": "battlefield"
+            },
+            {
+              "id": "sail",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": [
+                "{U}",
+                "{C}"
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "gate",
+            "kind": "activate",
+            "object": "gate",
+            "cost": [
+              "{1}"
+            ]
+          },
+          {
+            "id": "sail",
+            "kind": "cast",
+            "object": "sail",
+            "requires": [
+              "gate"
+            ]
+          }
+        ],
+        "objective": {
+          "required": [
+            "gate",
+            "sail"
+          ],
+          "depth": 5,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": [
+          {
+            "id": "stockR",
+            "kind": "R",
+            "amount": 1,
+            "uses": []
+          },
+          {
+            "id": "stockU",
+            "kind": "U",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "passes": "none",
+        "listeners": [
+          {
+            "id": "award",
+            "on": "spend",
+            "action": "gate",
+            "kind": "R",
+            "effects": [
+              {
+                "op": "mana",
+                "amount": 1,
+                "kind": "C"
+              }
+            ]
+          }
+        ]
+      },
+      "I7a": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "dawn",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": []
+            },
+            {
+              "id": "dusk",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": []
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "dawn",
+            "kind": "cast",
+            "object": "dawn"
+          },
+          {
+            "id": "dusk",
+            "kind": "cast",
+            "object": "dusk"
+          }
+        ],
+        "objective": {
+          "required": [
+            "dawn",
+            "dusk"
+          ],
+          "depth": 3,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": [],
+        "passes": "both"
+      },
+      "I7b": {
+        "version": "mechanical-transitions-v1",
+        "actor": "A",
+        "state": {
+          "objects": [
+            {
+              "id": "dawn",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": []
+            },
+            {
+              "id": "dusk",
+              "zone": "hand",
+              "owner": "A",
+              "mana_cost": []
+            }
+          ]
+        },
+        "actions": [
+          {
+            "id": "dawn",
+            "kind": "cast",
+            "object": "dawn"
+          },
+          {
+            "id": "dusk",
+            "kind": "cast",
+            "object": "dusk"
+          }
+        ],
+        "objective": {
+          "required": [
+            "dawn",
+            "dusk"
+          ],
+          "depth": 3,
+          "budget": 128,
+          "settled": false
+        },
+        "pool": [],
+        "passes": "none"
+      }
+    }
+  }
+}

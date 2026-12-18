@@ -1,3 +1,11 @@
+# Composable Mechanical State Transitions and Interaction Intelligence V1
+
+[Interactions](docs/MECHANICAL_TRANSITIONS_V1.md) live in
+`src/card_intelligence/transitions`. Schema and state own declarations and
+events. Engine and payment stage and audit commitments. Search and reports
+own interaction discovery and replay. See `tests/test_transition*.py` and
+`tests/fixtures/mechanical_transitions_v1`.
+
 # Composable Mechanical Planning and Action Discovery V1
 
 [Mechanical planning](docs/MECHANICAL_PLANNING_V1.md) lives in

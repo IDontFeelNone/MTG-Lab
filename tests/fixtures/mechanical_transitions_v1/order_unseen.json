@@ -1,0 +1,2028 @@
+{
+  "frozen_at": "8c1fd323b52194c4d84f32e3fc3c1cadf565e516",
+  "cases": [
+    {
+      "name": "lease_fixed",
+      "reason": "Only G then C leaves p in control after the cast resolves. One tap then yields three B.",
+      "request": {
+        "version": "mechanical-transitions-v1",
+        "actor": "p",
+        "state": {
+          "objects": [
+            {
+              "id": "Kiln",
+              "zone": "battlefield",
+              "controller": "q",
+              "tapped": false
+            },
+            {
+              "id": "Writ",
+              "owner": "p",
+              "zone": "hand",
+              "mana_cost": [
+                "{G}",
+                "{C}"
+              ]
+            }
+          ]
+        },
+        "pool": [
+          {
+            "id": "Zulu",
+            "kind": "G",
+            "amount": 1,
+            "uses": []
+          },
+          {
+            "id": "Amber",
+            "kind": "C",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "actions": [
+          {
+            "id": "Issue",
+            "object": "Writ",
+            "kind": "cast"
+          },
+          {
+            "id": "Fire",
+            "object": "Kiln",
+            "kind": "produce",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "choices": {},
+              "policies": {},
+              "cost": "{T}",
+              "outputs": [
+                {
+                  "id": "coal",
+                  "kind": "B",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 3
+                  }
+                }
+              ]
+            },
+            "after": [
+              "Issue"
+            ]
+          }
+        ],
+        "listeners": [
+          {
+            "id": "Yield",
+            "on": "spend",
+            "kind": "G",
+            "effects": [
+              {
+                "op": "control",
+                "object": "Kiln",
+                "controller": "q"
+              }
+            ]
+          },
+          {
+            "id": "Acquire",
+            "on": "spend",
+            "kind": "C",
+            "effects": [
+              {
+                "op": "control",
+                "object": "Kiln",
+                "controller": "p"
+              }
+            ]
+          }
+        ],
+        "passes": "both",
+        "objective": {
+          "required": [
+            "Fire"
+          ],
+          "depth": 4,
+          "budget": 256,
+          "mana": {
+            "B": 3
+          }
+        },
+        "order": "fixed"
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "witnesses": [
+          {
+            "resolution_order": [
+              "Yield",
+              "Acquire",
+              "Issue"
+            ],
+            "positive_balances": {
+              "B": 3
+            },
+            "objects": {
+              "Kiln": {
+                "controller": "p",
+                "tapped": true
+              },
+              "Writ": {
+                "zone": "graveyard"
+              }
+            },
+            "stack": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "lease_permuted",
+      "reason": "Only G then C leaves p in control after the cast resolves. One tap then yields three B. Reversing object, lot, cost and action lists and exchanging label ranks preserves this history.",
+      "request": {
+        "version": "mechanical-transitions-v1",
+        "actor": "p",
+        "state": {
+          "objects": [
+            {
+              "id": "Title",
+              "owner": "p",
+              "zone": "hand",
+              "mana_cost": [
+                "{C}",
+                "{G}"
+              ]
+            },
+            {
+              "id": "Inn",
+              "zone": "battlefield",
+              "controller": "q",
+              "tapped": false
+            }
+          ]
+        },
+        "pool": [
+          {
+            "id": "Z",
+            "kind": "C",
+            "amount": 1,
+            "uses": []
+          },
+          {
+            "id": "A",
+            "kind": "G",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "actions": [
+          {
+            "id": "Bake",
+            "object": "Inn",
+            "kind": "produce",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "choices": {},
+              "policies": {},
+              "cost": "{T}",
+              "outputs": [
+                {
+                  "id": "coal",
+                  "kind": "B",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 3
+                  }
+                }
+              ]
+            },
+            "after": [
+              "Sign"
+            ]
+          },
+          {
+            "id": "Sign",
+            "object": "Title",
+            "kind": "cast"
+          }
+        ],
+        "listeners": [
+          {
+            "id": "Alpha",
+            "on": "spend",
+            "kind": "G",
+            "effects": [
+              {
+                "op": "control",
+                "object": "Inn",
+                "controller": "q"
+              }
+            ]
+          },
+          {
+            "id": "Zulu",
+            "on": "spend",
+            "kind": "C",
+            "effects": [
+              {
+                "op": "control",
+                "object": "Inn",
+                "controller": "p"
+              }
+            ]
+          }
+        ],
+        "passes": "both",
+        "objective": {
+          "required": [
+            "Bake"
+          ],
+          "depth": 4,
+          "budget": 256,
+          "mana": {
+            "B": 3
+          }
+        },
+        "order": "fixed"
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "witnesses": [
+          {
+            "resolution_order": [
+              "Alpha",
+              "Zulu",
+              "Sign"
+            ],
+            "positive_balances": {
+              "B": 3
+            },
+            "objects": {
+              "Inn": {
+                "controller": "p",
+                "tapped": true
+              },
+              "Title": {
+                "zone": "graveyard"
+              }
+            },
+            "stack": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "lease_priority_reversed",
+      "reason": "The C disposition now resolves first. G leaves the rival in control at release.",
+      "request": {
+        "version": "mechanical-transitions-v1",
+        "actor": "p",
+        "state": {
+          "objects": [
+            {
+              "id": "Kiln",
+              "zone": "battlefield",
+              "controller": "q",
+              "tapped": false
+            },
+            {
+              "id": "Writ",
+              "owner": "p",
+              "zone": "hand",
+              "mana_cost": [
+                "{G}",
+                "{C}"
+              ]
+            }
+          ]
+        },
+        "pool": [
+          {
+            "id": "Zulu",
+            "kind": "G",
+            "amount": 1,
+            "uses": []
+          },
+          {
+            "id": "Amber",
+            "kind": "C",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "actions": [
+          {
+            "id": "Issue",
+            "object": "Writ",
+            "kind": "cast"
+          },
+          {
+            "id": "Fire",
+            "object": "Kiln",
+            "kind": "produce",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "choices": {},
+              "policies": {},
+              "cost": "{T}",
+              "outputs": [
+                {
+                  "id": "coal",
+                  "kind": "B",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 3
+                  }
+                }
+              ]
+            },
+            "after": [
+              "Issue"
+            ]
+          }
+        ],
+        "listeners": [
+          {
+            "id": "Acquire",
+            "on": "spend",
+            "kind": "C",
+            "effects": [
+              {
+                "op": "control",
+                "object": "Kiln",
+                "controller": "p"
+              }
+            ]
+          },
+          {
+            "id": "Yield",
+            "on": "spend",
+            "kind": "G",
+            "effects": [
+              {
+                "op": "control",
+                "object": "Kiln",
+                "controller": "q"
+              }
+            ]
+          }
+        ],
+        "passes": "both",
+        "objective": {
+          "required": [
+            "Fire"
+          ],
+          "depth": 4,
+          "budget": 256,
+          "mana": {
+            "B": 3
+          }
+        },
+        "order": "fixed"
+      },
+      "expected": {
+        "status": "INFEASIBLE",
+        "complete": true,
+        "witnesses": []
+      }
+    },
+    {
+      "name": "lease_choice",
+      "reason": "Only G then C leaves p in control after the cast resolves. One tap then yields three B. The other order is legal but cannot fund the goal.",
+      "request": {
+        "version": "mechanical-transitions-v1",
+        "actor": "p",
+        "state": {
+          "objects": [
+            {
+              "id": "Kiln",
+              "zone": "battlefield",
+              "controller": "q",
+              "tapped": false
+            },
+            {
+              "id": "Writ",
+              "owner": "p",
+              "zone": "hand",
+              "mana_cost": [
+                "{G}",
+                "{C}"
+              ]
+            }
+          ]
+        },
+        "pool": [
+          {
+            "id": "Zulu",
+            "kind": "G",
+            "amount": 1,
+            "uses": []
+          },
+          {
+            "id": "Amber",
+            "kind": "C",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "actions": [
+          {
+            "id": "Issue",
+            "object": "Writ",
+            "kind": "cast"
+          },
+          {
+            "id": "Fire",
+            "object": "Kiln",
+            "kind": "produce",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "choices": {},
+              "policies": {},
+              "cost": "{T}",
+              "outputs": [
+                {
+                  "id": "coal",
+                  "kind": "B",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 3
+                  }
+                }
+              ]
+            },
+            "after": [
+              "Issue"
+            ]
+          }
+        ],
+        "listeners": [
+          {
+            "id": "Yield",
+            "on": "spend",
+            "kind": "G",
+            "effects": [
+              {
+                "op": "control",
+                "object": "Kiln",
+                "controller": "q"
+              }
+            ]
+          },
+          {
+            "id": "Acquire",
+            "on": "spend",
+            "kind": "C",
+            "effects": [
+              {
+                "op": "control",
+                "object": "Kiln",
+                "controller": "p"
+              }
+            ]
+          }
+        ],
+        "passes": "both",
+        "objective": {
+          "required": [
+            "Fire"
+          ],
+          "depth": 4,
+          "budget": 256,
+          "mana": {
+            "B": 3
+          }
+        },
+        "order": "choice"
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "witnesses": [
+          {
+            "resolution_order": [
+              "Yield",
+              "Acquire",
+              "Issue"
+            ],
+            "positive_balances": {
+              "B": 3
+            },
+            "objects": {
+              "Kiln": {
+                "controller": "p",
+                "tapped": true
+              },
+              "Writ": {
+                "zone": "graveyard"
+              }
+            },
+            "stack": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "lease_unknown",
+      "reason": "Both dispositions are mandatory. Missing priority prevents a definite transfer.",
+      "request": {
+        "version": "mechanical-transitions-v1",
+        "actor": "p",
+        "state": {
+          "objects": [
+            {
+              "id": "Kiln",
+              "zone": "battlefield",
+              "controller": "q",
+              "tapped": false
+            },
+            {
+              "id": "Writ",
+              "owner": "p",
+              "zone": "hand",
+              "mana_cost": [
+                "{G}",
+                "{C}"
+              ]
+            }
+          ]
+        },
+        "pool": [
+          {
+            "id": "Zulu",
+            "kind": "G",
+            "amount": 1,
+            "uses": []
+          },
+          {
+            "id": "Amber",
+            "kind": "C",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "actions": [
+          {
+            "id": "Issue",
+            "object": "Writ",
+            "kind": "cast"
+          },
+          {
+            "id": "Fire",
+            "object": "Kiln",
+            "kind": "produce",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "choices": {},
+              "policies": {},
+              "cost": "{T}",
+              "outputs": [
+                {
+                  "id": "coal",
+                  "kind": "B",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 3
+                  }
+                }
+              ]
+            },
+            "after": [
+              "Issue"
+            ]
+          }
+        ],
+        "listeners": [
+          {
+            "id": "Yield",
+            "on": "spend",
+            "kind": "G",
+            "effects": [
+              {
+                "op": "control",
+                "object": "Kiln",
+                "controller": "q"
+              }
+            ]
+          },
+          {
+            "id": "Acquire",
+            "on": "spend",
+            "kind": "C",
+            "effects": [
+              {
+                "op": "control",
+                "object": "Kiln",
+                "controller": "p"
+              }
+            ]
+          }
+        ],
+        "passes": "both",
+        "objective": {
+          "required": [
+            "Fire"
+          ],
+          "depth": 4,
+          "budget": 256,
+          "mana": {
+            "B": 3
+          }
+        },
+        "order": "unknown"
+      },
+      "expected": {
+        "status": "UNRESOLVED",
+        "complete": false,
+        "witnesses": []
+      }
+    },
+    {
+      "name": "furnace",
+      "reason": "Both spends precede both releases even though release listeners are earlier in the list. Life runs 2, 6, 4, 1, 5, 2. Forge consumes B and U.",
+      "request": {
+        "version": "mechanical-transitions-v1",
+        "actor": "p",
+        "state": {
+          "objects": [
+            {
+              "id": "Bellows",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            },
+            {
+              "id": "Anvil",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            }
+          ]
+        },
+        "pool": [
+          {
+            "id": "Zen",
+            "kind": "R",
+            "amount": 1,
+            "uses": []
+          },
+          {
+            "id": "Ace",
+            "kind": "W",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "actions": [
+          {
+            "id": "Heat",
+            "object": "Bellows",
+            "kind": "produce",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "choices": {},
+              "policies": {},
+              "cost": "{2}, {T}",
+              "outputs": [
+                {
+                  "id": "Azure",
+                  "kind": "U",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                },
+                {
+                  "id": "Zinc",
+                  "kind": "B",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "activate",
+            "id": "Forge",
+            "object": "Anvil",
+            "cost": [
+              "{B}",
+              "{U}"
+            ],
+            "pay_life": 3,
+            "after": [
+              "Scorch",
+              "Cool",
+              "Stoke",
+              "Vent"
+            ]
+          }
+        ],
+        "listeners": [
+          {
+            "id": "Scorch",
+            "on": "mana",
+            "kind": "B",
+            "effects": [
+              {
+                "op": "life",
+                "delta": -3
+              }
+            ]
+          },
+          {
+            "id": "Cool",
+            "on": "mana",
+            "kind": "U",
+            "effects": [
+              {
+                "op": "life",
+                "delta": 4
+              }
+            ]
+          },
+          {
+            "id": "Stoke",
+            "on": "spend",
+            "kind": "R",
+            "effects": [
+              {
+                "op": "life",
+                "delta": 4
+              }
+            ]
+          },
+          {
+            "id": "Vent",
+            "on": "spend",
+            "kind": "W",
+            "effects": [
+              {
+                "op": "life",
+                "delta": -2
+              }
+            ]
+          }
+        ],
+        "passes": "both",
+        "objective": {
+          "required": [
+            "Forge"
+          ],
+          "depth": 6,
+          "budget": 256,
+          "life_min": 2
+        },
+        "life": 2
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "witnesses": [
+          {
+            "resolution_order": [
+              "Stoke",
+              "Vent",
+              "Scorch",
+              "Cool"
+            ],
+            "positive_balances": {},
+            "objects": {
+              "Bellows": {
+                "tapped": true
+              }
+            },
+            "stack": [],
+            "life": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "furnace_relabelled",
+      "reason": "Both spends precede both releases even though release listeners are earlier in the list. Life runs 2, 6, 4, 1, 5, 2. Forge consumes B and U.",
+      "request": {
+        "version": "mechanical-transitions-v1",
+        "actor": "p",
+        "state": {
+          "objects": [
+            {
+              "id": "Bellows",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            },
+            {
+              "id": "Anvil",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            }
+          ]
+        },
+        "pool": [
+          {
+            "id": "Zen",
+            "kind": "W",
+            "amount": 1,
+            "uses": []
+          },
+          {
+            "id": "Ace",
+            "kind": "R",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "actions": [
+          {
+            "id": "Heat",
+            "object": "Bellows",
+            "kind": "produce",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "choices": {},
+              "policies": {},
+              "cost": "{2}, {T}",
+              "outputs": [
+                {
+                  "id": "Azure",
+                  "kind": "B",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                },
+                {
+                  "id": "Zinc",
+                  "kind": "U",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "activate",
+            "id": "Forge",
+            "object": "Anvil",
+            "cost": [
+              "{B}",
+              "{U}"
+            ],
+            "pay_life": 3,
+            "after": [
+              "Scorch",
+              "Cool",
+              "Stoke",
+              "Vent"
+            ]
+          }
+        ],
+        "listeners": [
+          {
+            "id": "Scorch",
+            "on": "mana",
+            "kind": "B",
+            "effects": [
+              {
+                "op": "life",
+                "delta": -3
+              }
+            ]
+          },
+          {
+            "id": "Cool",
+            "on": "mana",
+            "kind": "U",
+            "effects": [
+              {
+                "op": "life",
+                "delta": 4
+              }
+            ]
+          },
+          {
+            "id": "Stoke",
+            "on": "spend",
+            "kind": "R",
+            "effects": [
+              {
+                "op": "life",
+                "delta": 4
+              }
+            ]
+          },
+          {
+            "id": "Vent",
+            "on": "spend",
+            "kind": "W",
+            "effects": [
+              {
+                "op": "life",
+                "delta": -2
+              }
+            ]
+          }
+        ],
+        "passes": "both",
+        "objective": {
+          "required": [
+            "Forge"
+          ],
+          "depth": 6,
+          "budget": 256,
+          "life_min": 2
+        },
+        "life": 2
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "witnesses": [
+          {
+            "resolution_order": [
+              "Stoke",
+              "Vent",
+              "Scorch",
+              "Cool"
+            ],
+            "positive_balances": {},
+            "objects": {
+              "Bellows": {
+                "tapped": true
+              }
+            },
+            "stack": [],
+            "life": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "furnace_terminal",
+      "reason": "Vent first reduces life to zero at the first resolution. Neither another trigger nor Forge can save p.",
+      "request": {
+        "version": "mechanical-transitions-v1",
+        "actor": "p",
+        "state": {
+          "objects": [
+            {
+              "id": "Bellows",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            },
+            {
+              "id": "Anvil",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            }
+          ]
+        },
+        "pool": [
+          {
+            "id": "Zen",
+            "kind": "R",
+            "amount": 1,
+            "uses": []
+          },
+          {
+            "id": "Ace",
+            "kind": "W",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "actions": [
+          {
+            "id": "Heat",
+            "object": "Bellows",
+            "kind": "produce",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "choices": {},
+              "policies": {},
+              "cost": "{2}, {T}",
+              "outputs": [
+                {
+                  "id": "Azure",
+                  "kind": "U",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                },
+                {
+                  "id": "Zinc",
+                  "kind": "B",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "activate",
+            "id": "Forge",
+            "object": "Anvil",
+            "cost": [
+              "{B}",
+              "{U}"
+            ],
+            "pay_life": 3,
+            "after": [
+              "Scorch",
+              "Cool",
+              "Stoke",
+              "Vent"
+            ]
+          }
+        ],
+        "listeners": [
+          {
+            "id": "Scorch",
+            "on": "mana",
+            "kind": "B",
+            "effects": [
+              {
+                "op": "life",
+                "delta": -3
+              }
+            ]
+          },
+          {
+            "id": "Cool",
+            "on": "mana",
+            "kind": "U",
+            "effects": [
+              {
+                "op": "life",
+                "delta": 4
+              }
+            ]
+          },
+          {
+            "id": "Vent",
+            "on": "spend",
+            "kind": "W",
+            "effects": [
+              {
+                "op": "life",
+                "delta": -2
+              }
+            ]
+          },
+          {
+            "id": "Stoke",
+            "on": "spend",
+            "kind": "R",
+            "effects": [
+              {
+                "op": "life",
+                "delta": 4
+              }
+            ]
+          }
+        ],
+        "passes": "both",
+        "objective": {
+          "required": [
+            "Forge"
+          ],
+          "depth": 6,
+          "budget": 256,
+          "life_min": 2
+        },
+        "life": 2
+      },
+      "expected": {
+        "status": "INFEASIBLE",
+        "complete": true,
+        "witnesses": []
+      }
+    },
+    {
+      "name": "furnace_cut",
+      "reason": "The successful route requires six edges. Budget two stops before the four passes finish.",
+      "request": {
+        "version": "mechanical-transitions-v1",
+        "actor": "p",
+        "state": {
+          "objects": [
+            {
+              "id": "Bellows",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            },
+            {
+              "id": "Anvil",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            }
+          ]
+        },
+        "pool": [
+          {
+            "id": "Zen",
+            "kind": "R",
+            "amount": 1,
+            "uses": []
+          },
+          {
+            "id": "Ace",
+            "kind": "W",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "actions": [
+          {
+            "id": "Heat",
+            "object": "Bellows",
+            "kind": "produce",
+            "definition": {
+              "version": "mechanical-output-v1",
+              "choices": {},
+              "policies": {},
+              "cost": "{2}, {T}",
+              "outputs": [
+                {
+                  "id": "Azure",
+                  "kind": "U",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                },
+                {
+                  "id": "Zinc",
+                  "kind": "B",
+                  "quantity": {
+                    "op": "constant",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "activate",
+            "id": "Forge",
+            "object": "Anvil",
+            "cost": [
+              "{B}",
+              "{U}"
+            ],
+            "pay_life": 3,
+            "after": [
+              "Scorch",
+              "Cool",
+              "Stoke",
+              "Vent"
+            ]
+          }
+        ],
+        "listeners": [
+          {
+            "id": "Scorch",
+            "on": "mana",
+            "kind": "B",
+            "effects": [
+              {
+                "op": "life",
+                "delta": -3
+              }
+            ]
+          },
+          {
+            "id": "Cool",
+            "on": "mana",
+            "kind": "U",
+            "effects": [
+              {
+                "op": "life",
+                "delta": 4
+              }
+            ]
+          },
+          {
+            "id": "Stoke",
+            "on": "spend",
+            "kind": "R",
+            "effects": [
+              {
+                "op": "life",
+                "delta": 4
+              }
+            ]
+          },
+          {
+            "id": "Vent",
+            "on": "spend",
+            "kind": "W",
+            "effects": [
+              {
+                "op": "life",
+                "delta": -2
+              }
+            ]
+          }
+        ],
+        "passes": "both",
+        "objective": {
+          "required": [
+            "Forge"
+          ],
+          "depth": 6,
+          "budget": 2,
+          "life_min": 2
+        },
+        "life": 2
+      },
+      "expected": {
+        "status": "INCOMPLETE",
+        "complete": false,
+        "witnesses": []
+      }
+    },
+    {
+      "name": "echo_split",
+      "reason": "Either lot can cover the specific W. Each allocation spends two lots, releasing two C through distinct Echo copies. Sequential R then G unlocks the tap despite reversed declarations.",
+      "request": {
+        "version": "mechanical-transitions-v1",
+        "actor": "p",
+        "state": {
+          "objects": [
+            {
+              "id": "Bowl",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            },
+            {
+              "id": "Latch",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            },
+            {
+              "id": "Oven",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            }
+          ]
+        },
+        "pool": [
+          {
+            "id": "Flour",
+            "kind": "W",
+            "amount": 2,
+            "uses": []
+          },
+          {
+            "id": "Salt",
+            "kind": "W",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "actions": [
+          {
+            "id": "Knead",
+            "object": "Bowl",
+            "kind": "activate",
+            "cost": [
+              "{W}",
+              "{2}"
+            ],
+            "effects": [
+              {
+                "op": "mana",
+                "kind": "R",
+                "amount": 1
+              },
+              {
+                "op": "mana",
+                "kind": "G",
+                "amount": 1
+              }
+            ]
+          },
+          {
+            "id": "Bake",
+            "object": "Oven",
+            "kind": "activate",
+            "cost": [
+              "{C}",
+              "{C}"
+            ],
+            "after": [
+              "Shut",
+              "Open"
+            ],
+            "extra": [
+              {
+                "op": "tap",
+                "objects": [
+                  "Latch"
+                ]
+              }
+            ]
+          }
+        ],
+        "listeners": [
+          {
+            "id": "Open",
+            "on": "mana",
+            "kind": "G",
+            "effects": [
+              {
+                "op": "untap",
+                "object": "Latch"
+              }
+            ]
+          },
+          {
+            "id": "Shut",
+            "on": "mana",
+            "kind": "R",
+            "effects": [
+              {
+                "op": "tap",
+                "object": "Latch"
+              }
+            ]
+          },
+          {
+            "id": "Echo",
+            "on": "spend",
+            "kind": "W",
+            "effects": [
+              {
+                "op": "mana",
+                "kind": "C",
+                "amount": 1
+              }
+            ],
+            "optional": false
+          }
+        ],
+        "passes": "both",
+        "objective": {
+          "required": [
+            "Bake"
+          ],
+          "depth": 6,
+          "budget": 256
+        },
+        "order": "fixed"
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "witnesses": [
+          {
+            "resolution_order": [
+              "Echo",
+              "Echo",
+              "Shut",
+              "Open"
+            ],
+            "positive_balances": {
+              "R": 1,
+              "G": 1
+            },
+            "objects": {
+              "Latch": {
+                "tapped": true
+              }
+            },
+            "stack": [],
+            "specific_W_lot": "Flour"
+          },
+          {
+            "resolution_order": [
+              "Echo",
+              "Echo",
+              "Shut",
+              "Open"
+            ],
+            "positive_balances": {
+              "R": 1,
+              "G": 1
+            },
+            "objects": {
+              "Latch": {
+                "tapped": true
+              }
+            },
+            "stack": [],
+            "specific_W_lot": "Salt"
+          }
+        ]
+      }
+    },
+    {
+      "name": "echo_one_lot",
+      "reason": "One lot pays both specific and generic demand, producing a single Echo. Bake needs two C.",
+      "request": {
+        "version": "mechanical-transitions-v1",
+        "actor": "p",
+        "state": {
+          "objects": [
+            {
+              "id": "Bowl",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            },
+            {
+              "id": "Latch",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            },
+            {
+              "id": "Oven",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            }
+          ]
+        },
+        "pool": [
+          {
+            "id": "Flour",
+            "kind": "W",
+            "amount": 3,
+            "uses": []
+          }
+        ],
+        "actions": [
+          {
+            "id": "Knead",
+            "object": "Bowl",
+            "kind": "activate",
+            "cost": [
+              "{W}",
+              "{2}"
+            ],
+            "effects": [
+              {
+                "op": "mana",
+                "kind": "R",
+                "amount": 1
+              },
+              {
+                "op": "mana",
+                "kind": "G",
+                "amount": 1
+              }
+            ]
+          },
+          {
+            "id": "Bake",
+            "object": "Oven",
+            "kind": "activate",
+            "cost": [
+              "{C}",
+              "{C}"
+            ],
+            "after": [
+              "Shut",
+              "Open"
+            ],
+            "extra": [
+              {
+                "op": "tap",
+                "objects": [
+                  "Latch"
+                ]
+              }
+            ]
+          }
+        ],
+        "listeners": [
+          {
+            "id": "Open",
+            "on": "mana",
+            "kind": "G",
+            "effects": [
+              {
+                "op": "untap",
+                "object": "Latch"
+              }
+            ]
+          },
+          {
+            "id": "Shut",
+            "on": "mana",
+            "kind": "R",
+            "effects": [
+              {
+                "op": "tap",
+                "object": "Latch"
+              }
+            ]
+          },
+          {
+            "id": "Echo",
+            "on": "spend",
+            "kind": "W",
+            "effects": [
+              {
+                "op": "mana",
+                "kind": "C",
+                "amount": 1
+              }
+            ],
+            "optional": false
+          }
+        ],
+        "passes": "both",
+        "objective": {
+          "required": [
+            "Bake"
+          ],
+          "depth": 6,
+          "budget": 256
+        },
+        "order": "fixed"
+      },
+      "expected": {
+        "status": "INFEASIBLE",
+        "complete": true,
+        "witnesses": []
+      }
+    },
+    {
+      "name": "echo_reversed_effects",
+      "reason": "G then R are separate effects. Shut resolves last, preventing the extra tap even with both C.",
+      "request": {
+        "version": "mechanical-transitions-v1",
+        "actor": "p",
+        "state": {
+          "objects": [
+            {
+              "id": "Bowl",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            },
+            {
+              "id": "Latch",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            },
+            {
+              "id": "Oven",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            }
+          ]
+        },
+        "pool": [
+          {
+            "id": "Flour",
+            "kind": "W",
+            "amount": 2,
+            "uses": []
+          },
+          {
+            "id": "Salt",
+            "kind": "W",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "actions": [
+          {
+            "id": "Knead",
+            "object": "Bowl",
+            "kind": "activate",
+            "cost": [
+              "{W}",
+              "{2}"
+            ],
+            "effects": [
+              {
+                "op": "mana",
+                "kind": "G",
+                "amount": 1
+              },
+              {
+                "op": "mana",
+                "kind": "R",
+                "amount": 1
+              }
+            ]
+          },
+          {
+            "id": "Bake",
+            "object": "Oven",
+            "kind": "activate",
+            "cost": [
+              "{C}",
+              "{C}"
+            ],
+            "after": [
+              "Shut",
+              "Open"
+            ],
+            "extra": [
+              {
+                "op": "tap",
+                "objects": [
+                  "Latch"
+                ]
+              }
+            ]
+          }
+        ],
+        "listeners": [
+          {
+            "id": "Open",
+            "on": "mana",
+            "kind": "G",
+            "effects": [
+              {
+                "op": "untap",
+                "object": "Latch"
+              }
+            ]
+          },
+          {
+            "id": "Shut",
+            "on": "mana",
+            "kind": "R",
+            "effects": [
+              {
+                "op": "tap",
+                "object": "Latch"
+              }
+            ]
+          },
+          {
+            "id": "Echo",
+            "on": "spend",
+            "kind": "W",
+            "effects": [
+              {
+                "op": "mana",
+                "kind": "C",
+                "amount": 1
+              }
+            ],
+            "optional": false
+          }
+        ],
+        "passes": "both",
+        "objective": {
+          "required": [
+            "Bake"
+          ],
+          "depth": 6,
+          "budget": 256
+        },
+        "order": "fixed"
+      },
+      "expected": {
+        "status": "INFEASIBLE",
+        "complete": true,
+        "witnesses": []
+      }
+    },
+    {
+      "name": "echo_optional",
+      "reason": "Either lot can cover the specific W. Each allocation spends two lots, releasing two C through distinct Echo copies. Sequential R then G unlocks the tap despite reversed declarations. Only accepting both can pay Bake.",
+      "request": {
+        "version": "mechanical-transitions-v1",
+        "actor": "p",
+        "state": {
+          "objects": [
+            {
+              "id": "Bowl",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            },
+            {
+              "id": "Latch",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            },
+            {
+              "id": "Oven",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            }
+          ]
+        },
+        "pool": [
+          {
+            "id": "Flour",
+            "kind": "W",
+            "amount": 2,
+            "uses": []
+          },
+          {
+            "id": "Salt",
+            "kind": "W",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "actions": [
+          {
+            "id": "Knead",
+            "object": "Bowl",
+            "kind": "activate",
+            "cost": [
+              "{W}",
+              "{2}"
+            ],
+            "effects": [
+              {
+                "op": "mana",
+                "kind": "R",
+                "amount": 1
+              },
+              {
+                "op": "mana",
+                "kind": "G",
+                "amount": 1
+              }
+            ]
+          },
+          {
+            "id": "Bake",
+            "object": "Oven",
+            "kind": "activate",
+            "cost": [
+              "{C}",
+              "{C}"
+            ],
+            "after": [
+              "Shut",
+              "Open"
+            ],
+            "extra": [
+              {
+                "op": "tap",
+                "objects": [
+                  "Latch"
+                ]
+              }
+            ]
+          }
+        ],
+        "listeners": [
+          {
+            "id": "Open",
+            "on": "mana",
+            "kind": "G",
+            "effects": [
+              {
+                "op": "untap",
+                "object": "Latch"
+              }
+            ]
+          },
+          {
+            "id": "Shut",
+            "on": "mana",
+            "kind": "R",
+            "effects": [
+              {
+                "op": "tap",
+                "object": "Latch"
+              }
+            ]
+          },
+          {
+            "id": "Echo",
+            "on": "spend",
+            "kind": "W",
+            "effects": [
+              {
+                "op": "mana",
+                "kind": "C",
+                "amount": 1
+              }
+            ],
+            "optional": true
+          }
+        ],
+        "passes": "both",
+        "objective": {
+          "required": [
+            "Bake"
+          ],
+          "depth": 6,
+          "budget": 256
+        },
+        "order": "fixed"
+      },
+      "expected": {
+        "status": "FEASIBLE",
+        "complete": true,
+        "witnesses": [
+          {
+            "resolution_order": [
+              "Echo",
+              "Echo",
+              "Shut",
+              "Open"
+            ],
+            "positive_balances": {
+              "R": 1,
+              "G": 1
+            },
+            "objects": {
+              "Latch": {
+                "tapped": true
+              }
+            },
+            "stack": [],
+            "specific_W_lot": "Flour"
+          },
+          {
+            "resolution_order": [
+              "Echo",
+              "Echo",
+              "Shut",
+              "Open"
+            ],
+            "positive_balances": {
+              "R": 1,
+              "G": 1
+            },
+            "objects": {
+              "Latch": {
+                "tapped": true
+              }
+            },
+            "stack": [],
+            "specific_W_lot": "Salt"
+          }
+        ]
+      }
+    },
+    {
+      "name": "echo_optional_unknown",
+      "reason": "Two mandatory latch triggers remain even when both Echo copies are declined. No order is supplied.",
+      "request": {
+        "version": "mechanical-transitions-v1",
+        "actor": "p",
+        "state": {
+          "objects": [
+            {
+              "id": "Bowl",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            },
+            {
+              "id": "Latch",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            },
+            {
+              "id": "Oven",
+              "zone": "battlefield",
+              "controller": "p",
+              "tapped": false
+            }
+          ]
+        },
+        "pool": [
+          {
+            "id": "Flour",
+            "kind": "W",
+            "amount": 2,
+            "uses": []
+          },
+          {
+            "id": "Salt",
+            "kind": "W",
+            "amount": 1,
+            "uses": []
+          }
+        ],
+        "actions": [
+          {
+            "id": "Knead",
+            "object": "Bowl",
+            "kind": "activate",
+            "cost": [
+              "{W}",
+              "{2}"
+            ],
+            "effects": [
+              {
+                "op": "mana",
+                "kind": "R",
+                "amount": 1
+              },
+              {
+                "op": "mana",
+                "kind": "G",
+                "amount": 1
+              }
+            ]
+          },
+          {
+            "id": "Bake",
+            "object": "Oven",
+            "kind": "activate",
+            "cost": [
+              "{C}",
+              "{C}"
+            ],
+            "after": [
+              "Shut",
+              "Open"
+            ],
+            "extra": [
+              {
+                "op": "tap",
+                "objects": [
+                  "Latch"
+                ]
+              }
+            ]
+          }
+        ],
+        "listeners": [
+          {
+            "id": "Open",
+            "on": "mana",
+            "kind": "G",
+            "effects": [
+              {
+                "op": "untap",
+                "object": "Latch"
+              }
+            ]
+          },
+          {
+            "id": "Shut",
+            "on": "mana",
+            "kind": "R",
+            "effects": [
+              {
+                "op": "tap",
+                "object": "Latch"
+              }
+            ]
+          },
+          {
+            "id": "Echo",
+            "on": "spend",
+            "kind": "W",
+            "effects": [
+              {
+                "op": "mana",
+                "kind": "C",
+                "amount": 1
+              }
+            ],
+            "optional": true
+          }
+        ],
+        "passes": "both",
+        "objective": {
+          "required": [
+            "Bake"
+          ],
+          "depth": 6,
+          "budget": 256
+        },
+        "order": "unknown"
+      },
+      "expected": {
+        "status": "UNRESOLVED",
+        "complete": false,
+        "witnesses": []
+      }
+    }
+  ]
+}

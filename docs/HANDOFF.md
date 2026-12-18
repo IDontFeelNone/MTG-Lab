@@ -1,3 +1,10 @@
+# Composable Mechanical State Transitions and Interaction Intelligence V1
+
+Run the [Cascade and Dry comparison](MECHANICAL_TRANSITIONS_V1.md).
+Check completeness before comparing winners. Retain independent request
+and replay identities, predecessor panels and the full-corpus HOLD.
+Preserve existing private market operations and release protections.
+
 # Composable Mechanical Planning and Action Discovery V1
 
 Run the [planning examples](MECHANICAL_PLANNING_V1.md) from the checkout

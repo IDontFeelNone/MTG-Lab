@@ -1,3 +1,10 @@
+# Composable Mechanical State Transitions and Interaction Intelligence V1
+
+[Interaction discovery](MECHANICAL_TRANSITIONS_V1.md) now connects composite
+costs, object incarnations, listeners, resolution and subsequent actions
+under bounded hypothetical premises. Historical source, semantic and
+execution permissions remain unchanged.
+
 # Composable Mechanical Planning and Action Discovery V1
 
 [Planning](MECHANICAL_PLANNING_V1.md) discovers bounded source orders,
