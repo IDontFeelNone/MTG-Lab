@@ -88,6 +88,17 @@ class Execution(unittest.TestCase):
         self.assertEqual(serial['ids'], parallel['ids'])
         self.assertIn(parallel['workers'], range(1, 4))
 
+    def test_loaded_implementation_is_worker_private(self):
+        module = self.root / 'src/release_validation.py'
+        before = (module.read_bytes(), module.stat().st_ctime_ns)
+        self.run_probe("import release_validation as v; p = Path(v.__file__); "
+                       "self.assertNotEqual(p.resolve(), Path('src/release_validation.py').resolve()); "
+                       "original = p.read_bytes(); p.write_bytes(b'changed'); p.write_bytes(original)",
+                       success=True)
+        self.assertEqual((module.read_bytes(), module.stat().st_ctime_ns), before)
+        self.assertIn(b'drift', self.run_probe(
+            "import release_validation as v; Path(v.__file__).write_bytes(b'changed')"))
+
     def test_partial_cli_lines_cannot_obscure_test_outcomes(self):
         self.run_probe("os.write(1, b'{}'); os.write(2, b'unterminated')", success=True)
         raw = self.log.read_bytes()

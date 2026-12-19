@@ -10,7 +10,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / 'tests/fixtures/validation_capacity_v3/successors.json'
-SHA256 = '3573e3d7f1920fcde722fe18b62edc53dd9acdc28178adeec8d33635dbadfbcf'
+SHA256 = '6731512220e9429744ffa10f806fcd3436f3e2fa39c767285fafc45f90d8546d'
 BASE = '3fe37e75124319feafd9f02e484b030c1427d346'
 TREE = '53254c325e7bbadbff4af5248ae2c4a5d73ce39a'
 NAMES = frozenset({

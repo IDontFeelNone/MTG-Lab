@@ -7,6 +7,7 @@ import importlib.metadata
 import json
 import os
 from pathlib import Path
+import shutil
 import signal
 import subprocess
 import sys
@@ -28,6 +29,37 @@ def runtime():
     return dict(python=sys.version, interpreter=sys.executable,
                 dependencies={d: importlib.metadata.version(d)
                               for d in ('jsonschema', 'cryptography', 'PyJWT')})
+
+
+def installation_files():
+    """V2 loads installed source and its package-relative support files."""
+    root = admission.ROOT
+    tracked = inputs._git(root, 'ls-files', '-z').decode().split('\0')[:-1]
+    return sorted(set(tracked).union(admission.release.V3_FILES))
+
+
+def installation(root, names=None):
+    # The two native snapshot drift tests intentionally mutate and restore
+    # loaded source. Only their worker-private installation may see these edits.
+    if names is None:
+        names = sorted(p.relative_to(root).as_posix() for p in root.rglob('*')
+                       if p.is_file() or p.is_symlink())
+    rows = []
+    for name in names:
+        path = root / name
+        require(path.is_file() and not path.is_symlink() and path.stat().st_nlink == 1,
+                'unsafe installation input')
+        rows.append((name, path.stat().st_mode, hashlib.sha256(path.read_bytes()).hexdigest()))
+    return outer.fingerprint(rows)
+
+
+def private_install(destination, names, expected):
+    for name in names:
+        path = destination / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(admission.ROOT / name, path, follow_symlinks=False)
+        path.chmod((admission.ROOT / name).stat().st_mode & 0o777)
+    require(installation(destination) == expected, 'private installation differs')
 
 
 def layout(width):
@@ -75,7 +107,7 @@ def transcript(diagnostics, outcomes):
             + os.pread(outcomes, admission.MAX_LOG + 1, 0))
 
 
-def execute(fd, outcomes, width, index, nonce, policy, catalog, expected):
+def execute(fd, outcomes, width, index, nonce, policy, catalog, source, expected):
     fd, width, index = int(fd), int(width), int(index)
     os.set_inheritable(fd, False)
     stream = os.fdopen(int(outcomes), 'w', encoding='utf-8', buffering=1)
@@ -84,8 +116,9 @@ def execute(fd, outcomes, width, index, nonce, policy, catalog, expected):
     root = Path.cwd()
     stamp = inputs.stamp(root)
     check_view(root, stamp, catalog, policy)
+    require(installation(admission.ROOT) == source, 'worker installation differs')
     ids, assignments, groups, suite = layout(width)
-    required = plans(nonce, policy, catalog, ids, assignments)
+    required = plans(nonce, policy, [catalog, source], ids, assignments)
     require(len(required) == width and required[index] == expected, 'worker binding differs')
     result = outer.SerialResult(unittest.runner._WritelnDecorator(stream), True, 2)
     result.discovered = assignments[index]
@@ -103,6 +136,7 @@ def execute(fd, outcomes, width, index, nonce, policy, catalog, expected):
     require(result.wasSuccessful() and not result.expectedFailures
             and result.completed == assignments[index]
             and result.testsRun == len(assignments[index]), 'incomplete worker execution')
+    require(installation(admission.ROOT) == source, 'worker installation drift')
     check_view(root, stamp, catalog, policy)
     metrics = (outer.worker_metrics(index, groups[index], result, expanded=True)
                if suite is None else dict(worker=index, assignment=outer.fingerprint(ids)))
@@ -210,7 +244,9 @@ def validate(fd, nonce, policy, catalog):
     before = inputs.stamp(original)
     check_view(original, before, catalog, policy)
     ids, assignments, _, _suite = layout(outer.capacity())
-    bindings = plans(nonce, policy, catalog, ids, assignments)
+    names = installation_files()
+    source = installation(admission.ROOT, names)
+    bindings = plans(nonce, policy, [catalog, source], ids, assignments)
     width = len(assignments)
     pressure = [outer.pressure()]
     with contextlib.ExitStack() as stack:
@@ -218,6 +254,9 @@ def validate(fd, nonce, policy, catalog):
         roots = [original] + [inputs.replica(original, tmp / str(i), catalog)
                               for i in range(1, width)]
         stamps = [before] + [inputs.stamp(root) for root in roots[1:]]
+        packages = [tmp / ('i%d' % i) for i in range(width)]
+        for package in packages:
+            private_install(package, names, source)
         pressure.append(outer.pressure())
         jobs = []
         try:
@@ -228,10 +267,11 @@ def validate(fd, nonce, policy, catalog):
                 work = tmp / ('t%d' % i)
                 work.mkdir()
                 env = admission.environment(work / 'bytecode')
+                env['PYTHONPATH'] = str(packages[i] / 'src')
                 env['TMPDIR'] = str(work)
                 proc = subprocess.Popen(
                     [sys.executable, '-P', '-c', BOOT, str(receipt.fileno()), str(outcomes.fileno()), str(width),
-                     str(i), nonce, policy, catalog, bindings[i]], cwd=root, env=env,
+                     str(i), nonce, policy, catalog, source, bindings[i]], cwd=root, env=env,
                     stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                     pass_fds=(receipt.fileno(), outcomes.fileno()))
                 jobs.append((proc, log, receipt, outcomes))
@@ -246,10 +286,13 @@ def validate(fd, nonce, policy, catalog):
         reports = [account(i, assignments[i], bindings[i], job) for i, job in enumerate(jobs)]
         for root, stamp in zip(roots, stamps):
             check_view(root, stamp, catalog, policy)
+        require(all(installation(pkg) == source for pkg in packages)
+                and installation(admission.ROOT, installation_files()) == source,
+                'installed dependency drift')
         pressure.append(outer.pressure())
     skipped = sum(r['skipped'] for r in reports)
     seconds = max(r['end'] for r in reports) - min(r['start'] for r in reports)
-    report = dict(implementation=policy, inputs=catalog, ids=outer.fingerprint(ids),
+    report = dict(implementation=policy, installation=source, inputs=catalog, ids=outer.fingerprint(ids),
                   runtime=runtime(), invocation=outer.fingerprint(nonce), workers=reports,
                   pressure=pressure, adopted=adopted, discovered=len(ids), skipped=skipped,
                   executed=len(ids)-skipped, failures=0, errors=0, reused=0, unresolved=0)
