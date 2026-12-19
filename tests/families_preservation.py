@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import capacity_preservation as capacity
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / 'tests/fixtures/mechanical_families_v1/successors.json'
@@ -48,6 +49,7 @@ def _verified(raw):
 
 def preceding(name, raw):
     """Undo only the sealed prefix. Earlier guards retain their own input checks."""
+    raw = capacity.preceding(name, raw)
     if type(name) is str and name in PREFIX and type(raw) is bytes:
         row = ledger()['documents'][name]
         if pin(raw) == row['new']:
@@ -59,6 +61,8 @@ def preceding(name, raw):
 
 
 def is_addition(path, root=ROOT):
+    if capacity.is_addition(path, root):
+        return True
     name = path.relative_to(root).as_posix()
     if name not in ADDITIONS:
         return False

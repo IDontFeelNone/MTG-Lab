@@ -1,0 +1,357 @@
+{
+  "base": "3fe37e75124319feafd9f02e484b030c1427d346",
+  "tree": "53254c325e7bbadbff4af5248ae2c4a5d73ce39a",
+  "successor_implementation": "sha256:85bd318027b68a4410830b79facc3e2c0a16dd6300d606df8c96e66f6c2e6917",
+  "replacements": {
+    "src/market/watchlist_authority.py": {
+      "old": {
+        "bytes": 16652,
+        "sha256": "9dd678e82fe3adc8d2165c7aa78feaeab0e19b6e3959c8bc7f01a622bde30de6"
+      },
+      "new": {
+        "bytes": 17115,
+        "sha256": "112786d7d52bbcb80bd88d44cc359ab07bcaa3f42ad2469a5f36f9844709be1a"
+      },
+      "edits": [
+        [
+          14638,
+          14775,
+          "        def git(*args):\n            p=subprocess.run(['git','-C',str(root),*args],capture_output=True,timeout=15)\n"
+        ],
+        [
+          15611,
+          16531,
+          "            import hashlib\n            files={name:hashlib.sha256(git('show','HEAD:src/production_evidence/'+name)).hexdigest()\n                   for name in ('automatic_updates.py','admission_validation_v2.py')}\n            validation_id='sha256:'+hashlib.sha256(json.dumps(dict(policy='isolated-admission-validation-budget-v2',files=files),\n                sort_keys=True,separators=(',',':')).encode()).hexdigest()\n            self.release_evidence=evidence.release_evidence(\n"
+        ]
+      ]
+    },
+    "src/release_validation.py": {
+      "old": {
+        "bytes": 18631,
+        "sha256": "7c078340d536128cd7bab59c287b53da8184f56fa0672f3b6024cbdb6b49590e"
+      },
+      "new": {
+        "bytes": 28712,
+        "sha256": "d898f6184cebb49351f62a6369a844402bc2cb8de649e7d0e08afefce5223ebd"
+      },
+      "edits": [
+        [
+          325,
+          339,
+          ""
+        ],
+        [
+          361,
+          376,
+          ""
+        ],
+        [
+          524,
+          536,
+          ""
+        ],
+        [
+          590,
+          1964,
+          ""
+        ],
+        [
+          7308,
+          7494,
+          "def high_risk(paths):\n    return any(name in AUTHORITY_DOCUMENTS or name.startswith(HIGH_RISK_PREFIXES)\n"
+        ],
+        [
+          7678,
+          13842,
+          ""
+        ],
+        [
+          16418,
+          17462,
+          ""
+        ],
+        [
+          21473,
+          22478,
+          ""
+        ],
+        [
+          22573,
+          23240,
+          ""
+        ],
+        [
+          26264,
+          26374,
+          "        require(len(parents) == 2 and not high_risk(paths), 'release is ineligible for reuse')\n"
+        ],
+        [
+          26818,
+          26874,
+          "    receipt = observed['writer']\n    budget, nested = receipt['validation_budget'], receipt['nested_discovery']\n    elapsed = nested['elapsed_seconds']\n    require(type(elapsed) in (int,float) and 0 < elapsed < 7200\n            and observed['outer_tests'] >= 938\n            and budget['policy'] == 'isolated-admission-validation-budget-v2'\n            and budget['deadline_seconds'] == 7200 and budget['implementation_id'] == validation_id\n            and abs(budget['remaining_seconds'] - (7200-elapsed)) < .001,\n            'incompatible nested validation policy or implementation')\n"
+        ],
+        [
+          28028,
+          28348,
+          "    except (Inconclusive, KeyError, ValueError, TypeError, OSError, urllib.error.URLError) as error:\n"
+        ]
+      ]
+    },
+    "tests/fresh_discovery_policy.py": {
+      "old": {
+        "bytes": 22585,
+        "sha256": "8b28ea4241b9cc8bbfcfa1849cea0bbff7ef95e088af004ecf1ada489d99a389"
+      },
+      "new": {
+        "bytes": 28203,
+        "sha256": "18085f9c23e6587e44acecbcb4a5a5493a957c0d215a44f63a498d80bc3e1586"
+      },
+      "edits": [
+        [
+          85,
+          293,
+          "Only the full, clean Git checkout is eligible for private worker replicas.\nThe isolated writer runs its existing serial discovery in the actual expanded\ntree, never in a clone of the original commit.\n"
+        ],
+        [
+          5106,
+          6649,
+          "def partition(cases, width):\n    \"\"\"Schedule whole modules, retaining fixture ordering and every test ID.\"\"\"\n"
+        ],
+        [
+          6754,
+          7350,
+          "    if not 2 <= width <= min(len(groups), 3):\n"
+        ],
+        [
+          7423,
+          7936,
+          ""
+        ],
+        [
+          7976,
+          8238,
+          "    for i, group in enumerate(groups.values()):\n        shards[i % width].extend(group)\n"
+        ],
+        [
+          8256,
+          10503,
+          ""
+        ],
+        [
+          11249,
+          11385,
+          "    if not expected or len(ids) != len(set(ids)) or len(expected) != len(set(expected)):\n"
+        ],
+        [
+          11441,
+          11516,
+          "    return fingerprint([POLICY, nonce, identity, ids, expected])\n"
+        ],
+        [
+          11986,
+          12025,
+          "        unittest.TestSuite(selected).run(result)\n"
+        ],
+        [
+          12294,
+          12729,
+          "    slowest = sorted(result.timings.items(), key=lambda pair: -pair[1])[:5]\n    print(json.dumps({'worker': index, 'slowest_modules_seconds':\n                      {name: round(seconds, 3) for name, seconds in slowest}}))\n    # Only the inherited pipe of this live subprocess reports completion.\n    receipt = [plan(nonce, identity, ids, result.completed), len(result.skipped), result.testsRun]\n"
+        ],
+        [
+          16751,
+          16806,
+          "def verify(raw, required, count, log):\n"
+        ],
+        [
+          16837,
+          17023,
+          "    if not count or skips > count or raw != json.dumps([required, skips, count]).encode():\n"
+        ],
+        [
+          17460,
+          17509,
+          "        raise Unsupported('checkout input drift')\n"
+        ],
+        [
+          20678,
+          20954,
+          ""
+        ],
+        [
+          21084,
+          21202,
+          "        proc = subprocess.Popen([sys.executable, '-c', SERIAL, nonce], stdout=completion, stderr=log,\n"
+        ],
+        [
+          23159,
+          23267,
+          "    if sorted(ids) != sorted(test for group in assignments for test in group):\n"
+        ],
+        [
+          23399,
+          23424,
+          ""
+        ],
+        [
+          23574,
+          23667,
+          "            env = dict(os.environ, PYTHONPATH='src', TMPDIR=str(temp), PYTHONUNBUFFERED='1',\n"
+        ],
+        [
+          24872,
+          24963,
+          "                skipped += verify(os.read(rd, 513), required, len(group), raw)\n"
+        ],
+        [
+          25212,
+          25275,
+          ""
+        ],
+        [
+          25678,
+          25846,
+          "        summary = dict(policy=POLICY, head=identity[0], tree=identity[1], inputs=identity[2],\n"
+        ]
+      ]
+    },
+    "tests/market_production_fixture.py": {
+      "old": {
+        "bytes": 15271,
+        "sha256": "e0032d4aa0f20290e4f5dc402a6a3ac47596facf874129ed7a3fea05be8ca296"
+      },
+      "new": {
+        "bytes": 15290,
+        "sha256": "285c24411d00c3f525a14422182bbe389d5b2b9f49e48eec2db5878ddc733568"
+      },
+      "edits": [
+        [
+          3082,
+          3296,
+          "        for name in ('automatic_updates.py','admission_validation_v2.py'):\n            p=self.source/'src/production_evidence'/name;p.parent.mkdir(parents=True,exist_ok=True)\n            p.write_bytes((package/'production_evidence'/name).read_bytes())\n"
+        ],
+        [
+          13406,
+          13511,
+          "            rows=direct(self.release,self.tree)\n"
+        ]
+      ]
+    },
+    "tests/publication_validation_regression.py": {
+      "old": {
+        "bytes": 9550,
+        "sha256": "8b13625e3220c17b64f0de1e472423d7f589d81ee585288ded1921ffa941c17f"
+      },
+      "new": {
+        "bytes": 10049,
+        "sha256": "129cea93cacb91caf08e0cdb4da33592a2831e3febfcbbfb177661a044a48aa2"
+      },
+      "edits": [
+        [
+          682,
+          867,
+          "from production_evidence.admission_validation_v2 import (\n    IsolatedRegressionPersistenceV2, ADMISSION_VALIDATION_TIMEOUT_SECONDS,\n    POLICY_VERSION, implementation_identity,\n"
+        ],
+        [
+          7411,
+          7490,
+          "        result = IsolatedRegressionPersistenceV2(transport).publish_admission(\n"
+        ],
+        [
+          8636,
+          9128,
+          ""
+        ]
+      ]
+    },
+    "tests/test_ci_workflow_efficiency.py": {
+      "old": {
+        "bytes": 16561,
+        "sha256": "29f222459886029971e14a753fc99a581958efbe4cfbc380a93e8e5c7167ee59"
+      },
+      "new": {
+        "bytes": 16679,
+        "sha256": "02def6a80579513f2bf467c2589d9b20362a53a50f83dbcc36674efa0bfaef51"
+      },
+      "edits": [
+        [
+          635,
+          765,
+          "    return dict(actual_writer_card_count=654, simulated_platform_only=True,\n"
+        ],
+        [
+          953,
+          1033,
+          "                validation=dict(exit_status=0, tests=3561, log_sha256='a'*64))\n"
+        ],
+        [
+          1056,
+          1097,
+          ""
+        ],
+        [
+          1162,
+          1246,
+          "             'Ran 3561 tests in 123.456s', 'OK (skipped=31)',\n"
+        ]
+      ]
+    },
+    "tests/test_market_release_evidence.py": {
+      "old": {
+        "bytes": 15575,
+        "sha256": "acadfeb34368b80f19cdc91a0a36197dc364166b58b5aafaf6033a9ab5afed84"
+      },
+      "new": {
+        "bytes": 15642,
+        "sha256": "d64970368fa359c75e364ad5a97a5e25a2be464b29006a80a10f3b04829313d6"
+      },
+      "edits": [
+        [
+          7599,
+          7666,
+          ""
+        ]
+      ]
+    },
+    "tests/test_release_evidence_preservation.py": {
+      "old": {
+        "bytes": 3308,
+        "sha256": "45cf455cf09f0f337174623f9330b5af57ca3760377c612796e0124b4bb12a4a"
+      },
+      "new": {
+        "bytes": 3464,
+        "sha256": "a692d46960abdedc6d5b950d3818a14edfdad35db6092267089b6ae8e77202fb"
+      },
+      "edits": [
+        [
+          223,
+          264,
+          ""
+        ],
+        [
+          582,
+          771,
+          "        self.assertEqual(implementation_identity(),recurring.ledger()['successor_implementation'])\n"
+        ],
+        [
+          905,
+          979,
+          "            raw = (guard.ROOT/name).read_bytes()\n"
+        ]
+      ]
+    }
+  },
+  "additions": {
+    "src/production_evidence/admission_validation_v3.py": {
+      "bytes": 6827,
+      "sha256": "c4224b42c7b00173a7409e156f1ebade91ee954470e3e523859d34aba9b5b124"
+    },
+    "tests/expanded_inputs.py": {
+      "bytes": 7185,
+      "sha256": "c335334b9fbef899651606a91143be443499f730022f53392b65d815d69922a2"
+    },
+    "tests/expanded_validation.py": {
+      "bytes": 12968,
+      "sha256": "f47a31672f8b482cdfeaa2ff522b9d6e5d3d66e1679a62a8e507314f2fd19568"
+    }
+  }
+}

@@ -1,8 +1,8 @@
 """Bounded outer unittest discovery. Every case runs freshly, with no result cache.
 
-Only the full, clean Git checkout is eligible for private worker replicas.
-The isolated writer runs its existing serial discovery in the actual expanded
-tree, never in a clone of the original commit.
+Only the full, clean Git checkout is eligible for outer worker replicas.
+Expanded validation shares scheduling and timing primitives, never the
+outer catalog, Git replication procedure, or completed results.
 """
 import base64
 import ctypes
@@ -136,17 +136,134 @@ def discover():
     return cases
 
 
-def partition(cases, width):
-    """Schedule whole modules, retaining fixture ordering and every test ID."""
+# Integer seconds, rounded from the full #278 / #279 outer timing reports.
+# Additional long-tail estimates use the #272 serial timings.  These are
+# versioned scheduling hints only. No runtime file or caller supplies them.
+SCHEDULE = 'measured-module-v3'
+WEIGHTS = {
+    'test_market_watchlist_pilot': 1200,
+    'test_candidate_snapshot_v3': 600,
+    'test_candidate_snapshot_v2': 550,
+    'test_private_factual_candidate': 510,
+    'test_card_rules_reasoning': 480,
+    'test_proposed_spell_packet_authoring': 400,
+    'test_mana_context_cli': 370,
+    'test_market_watchlist_production_boundary': 200,
+    'test_collection_audit_pilot': 180,
+    'test_automatic_update_publication': 180,
+    'test_mana_context_reassessment': 175,
+    'test_mana_behavior': 175,
+    'test_market_record_checkout': 165,
+    'test_proposed_spell_conditions': 125,
+    'test_market_recurring': 120,
+    'test_proposed_spell_sensitivity': 120,
+    'test_proposed_spell_packet_analysis': 110,
+    'test_mana_ability_direct_dependency_design': 105,
+    'test_writer_expanded_catalog': 100,
+    'test_role_comparison_public_compatibility': 100,
+    'test_proposed_spell_compound': 95,
+    'test_mb2_reference_packet': 90,
+    'test_gameplay_rules_bounded_mana_ability_projection': 85,
+    'test_card_acquisition_pilot': 85,
+}
+# The actual writer expansion exercises profile refusals instead of the
+# ordinary positive CLI loops. Both classes still execute every test.
+EXPANDED = {'test_card_rules_reasoning': 12, 'test_mana_context_cli': 12}
+
+
+def modules(cases):
     groups = {}
     for case in cases:
         groups.setdefault(type(case).__module__, []).append(case)
-    if not 2 <= width <= min(len(groups), 3):
+    return groups
+
+
+def estimates(groups, expanded):
+    weights = WEIGHTS | EXPANDED if expanded else WEIGHTS
+    return {name: weights.get(name, max(2, min(len(group), 24)))
+            for name, group in groups.items()}
+
+
+def partition(cases, width, *, expanded=False):
+    """Longest estimated work first for placement only. Preserve execution order."""
+    cases = list(cases)
+    if len({case.id() for case in cases}) != len(cases):
+        raise ValueError("duplicate discovery identity")
+    groups = modules(cases)
+    if type(width) is not int or not 2 <= width <= min(len(groups), 3):
         raise Unsupported('insufficient independent workers or modules')
+    costs = estimates(groups, expanded)
+    loads = [0] * width
+    owner = {}
+    original = 'test_current_catalog_validation' if expanded else None
+    for name in sorted(groups, key=lambda m: (m != original, -costs[m], m)):
+        index = loads.index(min(loads))
+        owner[name] = index
+        loads[index] += costs[name]
+    # Preserve each fixture boundary. Reappearing disjoint modules could
+    # silently coalesce their setup/teardown if an intervening group moves.
+    last = None
+    seen = set()
     shards = [[] for _ in range(width)]
-    for i, group in enumerate(groups.values()):
-        shards[i % width].extend(group)
+    for case in cases:
+        name = type(case).__module__
+        if name != last and name in seen:
+            raise Unsupported('noncontiguous module needs serial fixtures')
+        last = name
+        seen.add(name)
+        shards[owner[name]].append(case)
     return shards
+
+
+class TimedSuite(unittest.TestSuite):
+    """Observe the native module transition, including final class cleanup."""
+
+    def _handleModuleTearDown(self, result):
+        name = self._get_previous_module(result)
+        super()._handleModuleTearDown(result)
+        now = time.monotonic()
+        if name is not None:
+            result.module_seconds[name] = now - self.boundary
+        self.boundary = now
+
+
+def run_selected(cases, result):
+    result.module_seconds = {}
+    suite = TimedSuite(cases)
+    suite.boundary = time.monotonic()
+    suite.run(result)
+
+
+def worker_metrics(index, selected, result, *, expanded=False):
+    """Recover each time by first-seen module in the verified assignment."""
+    import resource
+    groups = modules(selected)
+    if list(result.module_seconds) != list(groups):
+        raise ValueError('missing module timing boundary')
+    slowest = sorted(result.timings.items(), key=lambda pair: -pair[1])[:5]
+    usage = [resource.getrusage(who) for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)]
+    return dict(worker=index, schedule=SCHEDULE, catalog='expanded' if expanded else 'outer',
+                assignment=fingerprint([c.id() for c in selected]),
+                estimated_seconds=sum(estimates(groups, expanded).values()),
+                slowest_modules_seconds={name: round(seconds, 3) for name, seconds in slowest},
+                modules=fingerprint(list(groups)),
+                module_ms=[round(result.module_seconds[name] * 1000) for name in groups],
+                user_seconds=round(sum(x.ru_utime for x in usage), 3),
+                system_seconds=round(sum(x.ru_stime for x in usage), 3),
+                peak_kib=max(x.ru_maxrss for x in usage))
+
+
+def pressure():
+    """Instantaneous samples, distinct from process lifetime high-water marks."""
+    samples = dict(disk_free=shutil.disk_usage(tempfile.gettempdir()).free)
+    try:
+        group = Path('/sys/fs/cgroup') / Path('/proc/self/cgroup').read_text().strip()[4:]
+        if group.resolve().is_relative_to('/sys/fs/cgroup'):
+            for key in ('memory.current', 'pids.current'):
+                samples[key] = int((group / key).read_text())
+    except (OSError, ValueError):
+        pass
+    return samples
 
 
 class Observed(unittest.TextTestResult):
@@ -174,9 +291,10 @@ class Observed(unittest.TextTestResult):
 
 
 def plan(nonce, identity, ids, expected):
-    if not expected or len(ids) != len(set(ids)) or len(expected) != len(set(expected)):
+    if (not expected or len(ids) != len(set(ids)) or len(expected) != len(set(expected))
+            or not set(expected) <= set(ids)):
         raise ValueError('invalid discovery inventory')
-    return fingerprint([POLICY, nonce, identity, ids, expected])
+    return fingerprint([POLICY, SCHEDULE, nonce, identity, ids, expected])
 
 
 def worker(fd, width, index, nonce, required):
@@ -190,18 +308,20 @@ def worker(fd, width, index, nonce, required):
     result = Observed(unittest.runner._WritelnDecorator(sys.stderr), True, 2)
     result.startTestRun()
     try:
-        unittest.TestSuite(selected).run(result)
+        run_selected(selected, result)
     finally:
         result.stopTestRun()
     result.printErrors()
     if not result.wasSuccessful() or result.testsRun != len(selected):
         print('Worker failed:', len(result.failures), 'failures,', len(result.errors), 'errors', file=sys.stderr)
         return 1
-    slowest = sorted(result.timings.items(), key=lambda pair: -pair[1])[:5]
-    print(json.dumps({'worker': index, 'slowest_modules_seconds':
-                      {name: round(seconds, 3) for name, seconds in slowest}}))
-    # Only the inherited pipe of this live subprocess reports completion.
-    receipt = [plan(nonce, identity, ids, result.completed), len(result.skipped), result.testsRun]
+    print(json.dumps(worker_metrics(index, selected, result)), flush=True)
+    sys.stderr.flush()
+    # Bind the live receipt to the exact outcome and timing stream. pread
+    # leaves the shared temporary log offset intact for the parent.
+    data = os.pread(1, os.fstat(1).st_size, 0)
+    receipt = [plan(nonce, identity, ids, result.completed), len(result.skipped),
+               result.testsRun, hashlib.sha256(data).hexdigest()]
     os.write(fd, json.dumps(receipt).encode())
     return 0
 
@@ -298,9 +418,12 @@ def verbose_skips(log):
     return len(re.findall(rb'^.* \.\.\. skipped [^\r\n]+$', log, re.M))
 
 
-def verify(raw, required, count, log):
+def verify(raw, required, count, log, *, bound=False):
     skips = verbose_skips(log)
-    if not count or skips > count or raw != json.dumps([required, skips, count]).encode():
+    expected = [required, skips, count]
+    if bound:
+        expected.append(hashlib.sha256(log).hexdigest())
+    if not count or skips > count or raw != json.dumps(expected).encode():
         raise ValueError('incomplete or inconsistent live execution')
     return skips
 
@@ -311,7 +434,7 @@ def replica(root, directory, identity):
     git(root, 'clone', '--quiet', '--no-local', '--no-checkout', '--single-branch', '--', str(root), str(work))
     git(work, 'checkout', '--quiet', '--detach', identity[0])
     if snapshot(work) != identity:
-        raise Unsupported('checkout input drift')
+        raise ValueError('checkout input drift')
     return work
 
 
@@ -410,10 +533,16 @@ sys.exit(serial_worker(nonce))
 """
 
 
+def test_env():
+    blocked = {'GH_TOKEN', 'GITHUB_TOKEN', 'INPUT_GITHUB_TOKEN', 'MTG_LAB_ADMISSION_OIDC',
+               'ACTIONS_ID_TOKEN_REQUEST_TOKEN', 'ACTIONS_ID_TOKEN_REQUEST_URL'}
+    return {name: value for name, value in os.environ.items() if name not in blocked}
+
+
 def serial():
     nonce = secrets.token_hex(32)
     with tempfile.TemporaryFile() as completion, tempfile.TemporaryFile() as log:
-        proc = subprocess.Popen([sys.executable, '-c', SERIAL, nonce], stdout=completion, stderr=log,
+        proc = subprocess.Popen([sys.executable, '-c', SERIAL, nonce], stdout=completion, stderr=log, env=test_env(),
                                 start_new_session=(sys.platform == 'linux'))
         if sys.platform == 'linux':
             try:
@@ -462,15 +591,16 @@ def execute(shards, roots, identity, started, cases):
     nonce = secrets.token_hex(32)
     ids = [case.id() for case in cases]
     assignments = [[case.id() for case in group] for group in shards]
-    if sorted(ids) != sorted(test for group in assignments for test in group):
+    if len(roots) != len(shards) or sorted(ids) != sorted(test for group in assignments for test in group):
         raise ValueError('missing or repeated assignment')
     plans = [plan(nonce, identity, ids, group) for group in assignments]
+    opening = pressure()
     launched = time.monotonic()
     try:
         for index, root in enumerate(roots):
             temp = root.parent / 'tmp'
             temp.mkdir()
-            env = dict(os.environ, PYTHONPATH='src', TMPDIR=str(temp), PYTHONUNBUFFERED='1',
+            env = dict(test_env(), PYTHONPATH='src', TMPDIR=str(temp), PYTHONUNBUFFERED='1',
                        PYTHONPYCACHEPREFIX=str(root.parent / 'bytecode'))
             if 'GITHUB_WORKSPACE' in env:
                 env['GITHUB_WORKSPACE'] = str(root)
@@ -497,18 +627,20 @@ def execute(shards, roots, identity, started, cases):
             try:
                 if proc.returncode:
                     raise ValueError('worker failed')
-                skipped += verify(os.read(rd, 513), required, len(group), raw)
+                skipped += verify(os.read(rd, 513), required, len(group), raw, bound=True)
             except (ValueError, BlockingIOError):
                 print('Unresolved worker, exit', proc.returncode, 'assigned', len(group), flush=True)
                 continue
             details.append(dict(count=len(group), exit=proc.returncode,
+                                assignment=fingerprint(group),
                                 seconds=round(finished[proc.pid] - launched, 3)))
         if len(details) != len(roots):
             raise RuntimeError('fresh discovery failed or interrupted')
         if snapshot(ROOT) != identity or any(snapshot(path) != identity for path in roots):
             raise RuntimeError('validation input drift')
         usage = resource.getrusage(resource.RUSAGE_CHILDREN)
-        summary = dict(policy=POLICY, head=identity[0], tree=identity[1], inputs=identity[2],
+        summary = dict(policy=POLICY, schedule=SCHEDULE, pressure=[opening, pressure()],
+                       head=identity[0], tree=identity[1], inputs=identity[2],
                        ids=fingerprint(ids), workers=details, discovered=len(ids),
                        executed=len(ids)-skipped, reused=0, skipped=skipped,
                        failures=0, errors=0, unresolved=0,

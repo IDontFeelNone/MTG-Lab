@@ -19,9 +19,9 @@ from catalog_admission_helpers import prepare_reference_rehearsal, RECOMMENDED_D
 from production_evidence.automatic_updates import (
     AutomaticCanonicalUpdate, IsolatedAdmissionTestBoundary, digest,
 )
-from production_evidence.admission_validation_v2 import (
-    IsolatedRegressionPersistenceV2, ADMISSION_VALIDATION_TIMEOUT_SECONDS,
-    POLICY_VERSION, implementation_identity,
+from production_evidence.admission_validation_v3 import (
+    IsolatedRegressionPersistenceV3, ADMISSION_VALIDATION_TIMEOUT_SECONDS,
+    POLICY_VERSION, implementation_identity, frame,
 )
 from test_automatic_update_publication import FictionalGitHubTransport
 
@@ -135,7 +135,7 @@ class ExpandedPublicationValidationRegression(unittest.TestCase):
         transport = FictionalGitHubTransport(self)
         # No validation replacement: this calls the publication helper, real
         # writer-output integrity checks and its complete unittest subprocess.
-        result = IsolatedRegressionPersistenceV2(transport).publish_admission(
+        result = IsolatedRegressionPersistenceV3(transport).publish_admission(
             engine, plan, self.base, decision, repository="IDontFeelNone/MTG-Lab")
         publication_finished = time.monotonic()
         if result["status"] != "published":
@@ -153,6 +153,13 @@ class ExpandedPublicationValidationRegression(unittest.TestCase):
         self.assertFalse(any("merge" in c or "--force" in c for c in transport.calls))
         nested = nested_validation_diagnostics(
             (self.root / ".git/catalog-admission-validation.log").read_bytes(), result["validation"])
+        validation = result["validation"]
+        self.assertEqual(nested["elapsed_seconds"], validation["suite_seconds"])
+        nested.update({k: validation[k] for k in
+                       ("elapsed_seconds", "suite_seconds", "inputs", "ids", "workers")})
+        raw = (self.root / ".git/catalog-admission-validation.log").read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), nested["log_sha256"])
+        print("\n" + frame(raw).decode("ascii"), end="", flush=True)
         completed = time.monotonic()
         print(json.dumps({"simulated_platform_only": True, "actual_writer_card_count": 654,
             "validation": result["validation"], "nested_discovery": nested,

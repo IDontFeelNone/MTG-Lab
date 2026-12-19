@@ -31,6 +31,8 @@ TLS_SUCCESSOR = dict(bytes=15271, sha256='e0032d4aa0f20290e4f5dc402a6a3ac47596fa
 
 
 def reviewed_fixture(raw):
+    from capacity_preservation import preceding as previous
+    raw = previous(TLS_FIXTURE, raw)
     if type(raw) is not bytes or pin(raw) != TLS_SUCCESSOR:
         raise AssertionError('exact TLS fixture successor required')
     old = (raw[:1858] + raw[2348:8547]

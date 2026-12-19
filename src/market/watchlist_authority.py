@@ -223,8 +223,8 @@ class GitHubMarketAuthority:
     def verify_release(self,b):
         from .watchlist_store import implementation_identity,implementation_files
         root=self.source_root
-        def git(*args):
-            p=subprocess.run(['git','-C',str(root),*args],capture_output=True,timeout=15)
+        def git(*args,input=None):
+            p=subprocess.run(['git','-C',str(root),*args],input=input,capture_output=True,timeout=15)
             w.require(p.returncode==0,'IMPLEMENTATION_RELEASE');return p.stdout
         w.require(git('rev-parse','HEAD').decode().strip()==b['release_commit']
             and git('rev-parse','HEAD^{tree}').decode().strip()==b['release_tree'],'IMPLEMENTATION_RELEASE')
@@ -236,12 +236,20 @@ class GitHubMarketAuthority:
         try:
             parents=git('show','-s','--format=%P','HEAD').decode().split()
             paths=git('diff','--name-only','--no-renames','-z',parents[0],'HEAD').decode().split('\0')[:-1] if len(parents)==2 else []
-            import hashlib
-            files={name:hashlib.sha256(git('show','HEAD:src/production_evidence/'+name)).hexdigest()
-                   for name in ('automatic_updates.py','admission_validation_v2.py')}
-            validation_id='sha256:'+hashlib.sha256(json.dumps(dict(policy='isolated-admission-validation-budget-v2',files=files),
-                sort_keys=True,separators=(',',':')).encode()).hexdigest()
-            self.release_evidence=evidence.release_evidence(
+            # Batch immutable release blobs locally. Include the complete runner
+            # and workflow even when they are outside the installed package.
+            import io
+            queries=''.join(b['release_commit']+':'+name+'\n' for name in evidence.V3_FILES)
+            blobs=io.BytesIO(git('cat-file','--batch',input=queries.encode()))
+            def read_blob(name):
+                oid,kind,size=blobs.readline().split()
+                evidence.require(kind==b'blob' and _sha(oid.decode()),'invalid implementation blob')
+                raw=blobs.read(int(size))
+                evidence.require(len(raw)==int(size) and blobs.read(1)==b'\n','short implementation blob')
+                return raw
+            validation_id=evidence.v3_identity(read_blob)
+            evidence.require(not blobs.read(),'unexpected implementation blobs')
+            self.release_evidence=evidence.release_evidence_v3(
                 ReleaseEvidenceAPI(self.api),PUBLIC_REPOSITORY,b['release_commit'],b['release_tree'],
                 parents,paths,b['validation_run'],validation_id=validation_id)
         except (evidence.Inconclusive,KeyError,ValueError,TypeError,OSError,AttributeError,IndexError):

@@ -68,9 +68,10 @@ class ControlledProduction:
         package=Path(a.__file__).resolve().parents[1]
         for name in implementation_files():
             p=self.source/'src'/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes((package/name).read_bytes())
-        for name in ('automatic_updates.py','admission_validation_v2.py'):
-            p=self.source/'src/production_evidence'/name;p.parent.mkdir(parents=True,exist_ok=True)
-            p.write_bytes((package/'production_evidence'/name).read_bytes())
+        from release_validation import V3_FILES
+        for name in V3_FILES:
+            p=self.source/name;p.parent.mkdir(parents=True,exist_ok=True)
+            p.write_bytes((package.parent/name).read_bytes())
         git(self.source,'init','-b','main');git(self.source,'add','.')
         git(self.source,'-c','user.name=Original Fixture','-c','user.email=fixture@example.invalid','commit','-m','Original offline release')
         self.release=git(self.source,'rev-parse','HEAD');self.tree=git(self.source,'rev-parse','HEAD^{tree}')
@@ -190,7 +191,8 @@ class ControlledProduction:
         public='/repos/'+a.PUBLIC_REPOSITORY
         if path.startswith(public):
             from release_evidence_fixture import direct
-            rows=direct(self.release,self.tree)
+            from test_release_v3 import v3_rows
+            rows=v3_rows(direct(self.release,self.tree))
             release_path=path[len(public):]
             if release_path in rows:
                 value=rows[release_path]
