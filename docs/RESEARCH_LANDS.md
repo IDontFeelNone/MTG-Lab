@@ -106,3 +106,5 @@ official procedures. The closure inventory keeps missing dependencies
 visible. Reports grant no legal activation, real execution, canonical
 admission or redistribution rights. Recompute from the original question
 and independent pin. A changed report or substituted evidence must fail.
+
+See the [integrated guide](PRIVATE_RESEARCH_V1.md) for complete-group discovery, paid variable production, replay and open authority gates.

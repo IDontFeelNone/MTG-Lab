@@ -129,3 +129,23 @@ the observation date, version, stable references, functional observations in
 their own words, discrepancies and remaining gaps. Retain only approved
 metadata in controlled storage. Keep conclusions pending until independent
 review and authorized disposition. No such human review is represented here.
+
+## First-party policy checks for this review
+
+On 2026-12-20 UTC the [MTGJSON license](https://mtgjson.com/license/) page
+described an MIT-style grant for the software and associated documentation
+with a notice condition. That does not establish the rights chain for every
+third-party field in a particular release. No material change to this
+bounded conclusion was identified. No provider endpoint was queried for data.
+
+The workspace proxy denied the [Wizards terms](https://company.wizards.com/en/legal/terms),
+[Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy),
+[games guidance](https://www.copyright.gov/register/tx-games.html),
+[Title 17 chapter 1](https://www.copyright.gov/title17/92chap1.html) and
+[fair-use guidance](https://www.copyright.gov/fair-use/). Current wording,
+changes and applicability remain unverified. A proxy denial is a technical
+limit. It supplies no legal conclusion. Obtain an independent dated check of
+the relevant terms, actor and intended operations before relying on them.
+No upstream condition is automatically attributed to a downstream recipient.
+A future Scryfall, Gatherer or other provider operation requires its own
+applicable policy check. No new live provider operation was used here.
