@@ -27,3 +27,10 @@ The host stores one 0600 file with the public credential, counter, host binding,
 The trusted single writer must retain `gate.checkpoint` separately after each durable change. On restart supply that independently retained latest checkpoint plus the original host inputs. Never compute a replacement checkpoint from candidate recovery files. If retention failed, stop and recover from independent trusted evidence. Restoring both host state and its independent anchor together would defeat rollback detection. Protection against a compromised trusted host, malicious clock or loss of independent custody is outside this profile. Use `revoke` to stop a grant or `disable` for credential loss. No silent key replacement, reset or fallback is available.
 
 Limits are a single pending review, 180 seconds per challenge, 32 days maximum approval lifetime, 32 KiB displayed scope, eight child commitments per grant, 64 recorded decisions and a 256 KiB authority file. Exhaustion requires separate review. No automatic rotation or renewal occurs.
+
+The [continuation protocol](RESEARCH_COHORTS.md) permits a later, separately
+signed decision over the verified final pin of a full grant at the same
+destination. Each prior consumption remains reserved. The owner store checks
+that every spent grant on that destination belongs to one live, nonforking
+chain. Missing ancestors, expired authority and competing commits fail closed.
+No previous quota is restored.

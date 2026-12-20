@@ -108,3 +108,23 @@ admission or redistribution rights. Recompute from the original question
 and independent pin. A changed report or substituted evidence must fail.
 
 See the [integrated guide](PRIVATE_RESEARCH_V1.md) for complete-group discovery, paid variable production, replay and open authority gates.
+
+## Route relevance
+
+The `historical-route-panel-v2` adapter validates all supplied groups, sibling
+bindings and field shapes first. A known closed priority window or ineligible
+target defeats this entire route question. Otherwise the possible output
+kinds of each historical pattern are compared with the requested funding
+constraint before asking for a palette or paid population. Fixed colorless
+production may qualify for C-only funding. Ordinary color choices and a
+variable B quantity cannot. An unclassified pattern has no such exclusion
+proof. A generic unit can still be paid from a colored lot.
+
+Only a reachable funding mode needs response enumeration. The actor's
+funding restriction never constrains the opponent's response. Missing
+response evidence leaves the independently supported pass witness available.
+Missing context on any relevant branch withholds exhaustive counts. The
+absence of a palette differs from an explicitly empty palette. A single
+producer analysis or a committed step trace asks a different question and
+can require evidence that route filtering legitimately avoids. See the
+[review record](review/pr281/README.md) for finite controls.

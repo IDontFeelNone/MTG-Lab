@@ -1,0 +1,42 @@
+{
+  "id":"orchard-crossing-01",
+  "basis":"Project-authored conditional declarations only. Conceptual roles from V6, no source verification, card execution or new admission.",
+  "scope":"Counterfactuals are independent variants from the original pre-state. Initial two units are supplied eligible generic payment resources. Where an API requires producer actions, use independent untapped single-colorless producers before the black producer and record each debit explicitly.",
+  "limits":{"objects":16,"committed_actions":10,"procedure_steps":32,"shared_search_edges_per_family":1024,"wall_seconds_focused":60,"fixture_network":false},
+  "premises":{
+    "player":"A","priority":"A","presumed_open_window":true,"life":{"A":20,"B":11},
+    "initial_lots":[{"id":"icicle","amount":1,"kind":"C","uses":[]},{"id":"stone","amount":1,"kind":"C","uses":[]}],
+    "objects":[
+      {"id":"reservoir","zone":"battlefield","controller":"A","owner":"A","tapped":false,"subtypes":[],"role":"historical-Cabal-Coffers-family"},
+      {"id":"pressure","zone":"battlefield","controller":"A","owner":"A","tapped":false,"subtypes":[],"role":"historical-Port-utility-family"},
+      {"id":"beacon","zone":"battlefield","controller":"B","owner":"B","tapped":false,"subtypes":[],"role":"historical-City-tap-listener-family"},
+      {"id":"clay","zone":"battlefield","controller":"A","owner":"A","tapped":false,"subtypes":["Swamp"]},
+      {"id":"moss","zone":"battlefield","controller":"A","owner":"A","tapped":true,"subtypes":["Swamp"]},
+      {"id":"bridge","zone":"battlefield","controller":"A","owner":"B","tapped":false,"subtypes":["Island","Swamp"]},
+      {"id":"peat","zone":"battlefield","controller":"A","owner":"A","tapped":false,"subtypes":["Swamp"]},
+      {"id":"fern","zone":"battlefield","controller":"B","owner":"A","tapped":false,"subtypes":["Swamp"]},
+      {"id":"slate","zone":"battlefield","controller":"A","owner":"A","tapped":false,"subtypes":["Mountain"]},
+      {"id":"lake","zone":"hand","owner":"A","subtypes":["Swamp"]}
+    ],
+    "model":[
+      "Reservoir costs two generic units and an untapped source tap. It immediately adds one B unit for each battlefield object controlled by A carrying the Swamp subtype. Count each matching object once regardless of owner or tap status. The paid units are no longer available.",
+      "Pressure consumes one eligible generic unit and taps its source to announce a targeted ability. It can tap a still-eligible target only on resolution. Retain distinct decisions by A and B, then recheck the specific target before applying. Beacon is initially eligible.",
+      "Beacon's untapped-to-tapped event creates one separate obligation to lose one life for its controller. Defer the consequence until separately resolved, preserving the causal event. If B taps Beacon for one unit in response, that production is immediate. A second attempt to tap an already tapped target creates no second transition.",
+      "Only the declared sources are used. No prevention, replacements, unrelated responses or other inputs."
+    ]
+  },
+  "cases":[
+    {"id":"base","plan":["fund","reservoir","pressure->beacon","pass A","pass B","resolve pressure","pass A","pass B","resolve beacon obligation"]},
+    {"id":"ownership","delta":"Change bridge.owner to A, leave all controllers unchanged.","plan":"base"},
+    {"id":"exchange","delta":"Transfer control of bridge to B; leave bridge.owner unchanged.","plan":"base"},
+    {"id":"zone","delta":"Move clay to graveyard, no longer a battlefield object.","plan":"base"},
+    {"id":"last","delta":"Keep only moss qualifying; change clay, bridge and peat to Mountain.","plan":"base"},
+    {"id":"dry","delta":"Remove the Swamp subtype from all A-controlled battlefield objects.","plan":"base"},
+    {"id":"underfunded","delta":"Remove stone before the first action. No extra source.","plan":"base"},
+    {"id":"opaque","delta":"Omit clay.subtypes entirely.","plan":"base"},
+    {"id":"excluded_unknown","delta":"Omit fern.subtypes only, retaining known foreign control.","plan":"base"},
+    {"id":"removed","delta":"Beacon becomes an ineligible target after the activation payment and before resolution.","plan":["fund","reservoir","pressure->beacon","target leaves","pass A","pass B","resolve pressure"]},
+    {"id":"response","plan":["fund","reservoir","pressure->beacon","pass A","B taps beacon for U","pass B","pass A","resolve beacon obligation","pass A","pass B","resolve pressure"]},
+    {"id":"unauthorized","delta":"Submit the base request as a current-source verified or general real-card gameplay request.","plan":"base"}
+  ]
+}

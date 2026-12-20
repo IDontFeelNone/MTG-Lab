@@ -1,0 +1,142 @@
+{
+  "delayed": {
+    "continue_total_horizon": 11,
+    "count": 5056,
+    "first_hit_depths": {
+      "3": 1,
+      "4": 15,
+      "5": 120,
+      "6": 600,
+      "7": 1800,
+      "8": 2520
+    },
+    "individual": [
+      685,
+      685
+    ],
+    "joint": 106,
+    "options": [
+      "b",
+      "f"
+    ],
+    "settled": true,
+    "unspent_bf": {
+      "": 3792,
+      "b": 579,
+      "bf": 106,
+      "f": 579
+    }
+  },
+  "late": [
+    {
+      "by_open_spend": {
+        "a": {
+          "east": true,
+          "joint": false,
+          "west": false
+        },
+        "b": {
+          "east": true,
+          "joint": false,
+          "west": false
+        },
+        "c": {
+          "east": true,
+          "joint": false,
+          "west": false
+        },
+        "d": {
+          "east": true,
+          "joint": false,
+          "west": false
+        },
+        "e": {
+          "east": true,
+          "joint": false,
+          "west": false
+        },
+        "f": {
+          "east": true,
+          "joint": false,
+          "west": false
+        },
+        "g": {
+          "east": true,
+          "joint": false,
+          "west": false
+        },
+        "h": {
+          "east": true,
+          "joint": false,
+          "west": false
+        },
+        "i": {
+          "east": true,
+          "joint": false,
+          "west": false
+        },
+        "z": {
+          "east": true,
+          "joint": false,
+          "west": true
+        }
+      },
+      "extra": false
+    },
+    {
+      "by_open_spend": {
+        "a": {
+          "east": true,
+          "joint": false,
+          "west": false
+        },
+        "b": {
+          "east": true,
+          "joint": false,
+          "west": false
+        },
+        "c": {
+          "east": true,
+          "joint": false,
+          "west": false
+        },
+        "d": {
+          "east": true,
+          "joint": false,
+          "west": false
+        },
+        "e": {
+          "east": true,
+          "joint": false,
+          "west": false
+        },
+        "f": {
+          "east": true,
+          "joint": false,
+          "west": false
+        },
+        "g": {
+          "east": true,
+          "joint": false,
+          "west": false
+        },
+        "h": {
+          "east": true,
+          "joint": false,
+          "west": false
+        },
+        "i": {
+          "east": true,
+          "joint": false,
+          "west": false
+        },
+        "z": {
+          "east": true,
+          "joint": true,
+          "west": true
+        }
+      },
+      "extra": true
+    }
+  ]
+}

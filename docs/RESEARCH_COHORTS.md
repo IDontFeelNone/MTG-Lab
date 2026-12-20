@@ -108,3 +108,64 @@ common input storage and external pin custody. Repeated native verification
 and cumulative reads dominate the incremental cost. These figures establish
 a reduction in decision count and a larger verified view on synthetic data.
 They do not estimate throughput or authority for a real release.
+
+## Continuing after a full grant
+
+Use the same isolated destination, independently retained owner checkpoint,
+unchanged assessment, release, batch size and implementation. Keep the original
+approval handles, absolute expiries and each final pin under trusted host
+custody. In chronological order supply one triple per **completed** grant.
+Only a new authenticated approval can spend a new child.
+
+```python
+# All eight authorized children are committed. The prior scope has deferrals.
+links = previous_links + ((previous_grant, previous_head, previous_expiry),)
+following = cohorts.plan(assessment, destination,
+    expected_assessment_id=assessment_id, expires=next_expiry,
+    batch_size=batch_size, predecessors=links, gate=gate)
+# Use the existing independent owner review of following.scope.
+head = cohorts.commit(following, gate, next_grant,
+    expected_parent=previous_head,
+    expected_manifest_id=following.scope['children'][0]['manifest_id'])
+current = cohorts.view(following, gate, next_grant, expected_head=head)
+earlier = cohorts.view(following, gate, next_grant, expected_head=head,
+                       rollback_to=previous_head)
+```
+
+Reconstruct from pinned inputs on restart. The host recompiles the complete
+prefix in deterministic whole-group order, checks every prior scope against
+its authenticated decision, verifies child and snapshot identities, and
+rechecks the predecessor chain before durable advancement. The new scope
+displays the exact starting pin, history digest, grant and generation counts,
+historical read boundary and new manifests. The first commit consumes the
+parent exactly once. Competing approvals at the same boundary cannot fork
+the committed sequence. Rollback selects a historical read within the current
+authorization. It never changes the owner's durable high-water record.
+
+Earlier grants must remain unexpired and unrevoked. A later expiry cannot
+extend ancestral rights. A stale owner checkpoint, expired ancestor, revoked
+credential, unresolved partial child or lost live root requires recovery or
+independent review. A fresh destination represents a separate catalog and
+starts from the beginning. No untrusted offset or caller-specified exclusion
+list is accepted. Use the existing interruption procedure under the same
+grant before attempting continuation. Never use an old implementation's
+operator data as input to a revised grant.
+
+### Limits
+
+The limit is the first binding constraint. A 64-decision store permits at
+most 512 children and 12,800 Printings by quota arithmetic alone. Rejections
+and competing approvals consume decision slots. The actual private inventory
+ceiling binds earlier. Each child requires room for 512 entries before
+writing against the 16,384-entry root limit, including directory entries.
+All per-child byte and snapshot limits and the 50,000-row census remain in
+force. Receipts and immutable snapshots are retained. Never delete prior
+evidence to reclaim capacity.
+
+For the clean single-Printing fixture, a full 25-group child adds 222
+entries including its snapshot directory and cumulative index. Two entries
+are shared at the root. At 71 children, 15,764 entries leave enough reserve
+for one more. At 72 children, 15,986 entries stop a 73rd child. This models
+1,800 Printings at that packing. Other packings, larger records, collisions,
+interrupted generations, expiry and storage conditions change the bound.
+See [the review record](review/pr281/README.md) for observed scale.
