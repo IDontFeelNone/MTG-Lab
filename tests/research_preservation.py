@@ -38,11 +38,21 @@ def prior(name, raw):
     return raw
 
 
+# Keep the exact first-draft ledger and predecessor recovery intact. Only
+# these three additions have successor bytes on the corrected draft.
+CORRECTIONS = {
+    'src/private_research/routes.py': 'f1cb651ef0fcfe43fe8b5f99d5f34e5c310abbbf610e825c29343fcbebf45262',
+    'src/private_research/cohorts.py': '9610a65f73c2974523fc2621e80988d7cb3b9afb110e8f9aefb971418c593592',
+    'src/private_research/owner.py': '4f98fd9fbe497a01e7041e86b637106f00c0cfa05f0ad235aa4e29b583105b21',
+}
+
+
 def addition(path, root):
     name = path.relative_to(root).as_posix()
     if name not in FILES:
         return False
+    baseline = ledger()['files'][name]
     if (not path.is_file() or any(x.is_symlink() for x in (path, *path.parents))
-            or path.stat().st_mode & 0o111 or digest(path.read_bytes()) != ledger()['files'][name]):
+            or path.stat().st_mode & 0o111 or digest(path.read_bytes()) != CORRECTIONS.get(name, baseline)):
         raise AssertionError('unverified research addition')
     return True

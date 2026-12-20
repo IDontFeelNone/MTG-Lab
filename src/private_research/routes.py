@@ -11,7 +11,7 @@ import json
 from card_rules_pilot import contract
 from . import lands, scope
 
-VERSION = 'historical-route-panel-v1'
+VERSION = 'historical-route-panel-v2'
 FOLDER = Path('docs/design/rules-card-intelligence-v1')
 COLORS = tuple(lands.scenario.COLORS)
 _ORIGINAL = sha256(Path(__file__).read_bytes()).hexdigest()
@@ -60,10 +60,19 @@ def catalog():
     return groups
 
 
-def _modes(group, palette, gaps, side):
+# Possible *kinds*, independent of palette, amount, and upstream payment.
+# Unknown patterns lack an exclusion proof. A generic cost imposes no filter.
+_KINDS = {'fixed_colorless': ('C',), 'unrestricted_color_choice': COLORS,
+          'commander_color_context_dependent': COLORS, 'swamp_count_dependent': ('B',)}
+
+
+def _modes(group, palette, gaps, side, *, require_colorless=False):
     for name in sorted(group['subjects']):
         row = lands._get(name)
         if row.pattern in (lands._TRIGGER, lands._UTILITY):
+            continue
+        kinds = _KINDS.get(row.pattern)
+        if require_colorless and kinds is not None and 'C' not in kinds:
             continue
         if row.pattern == 'fixed_colorless':
             yield dict(subject=name, choice=None, palette=None)
@@ -108,46 +117,49 @@ def discover(request):
     device, utility, dual = _inputs(q)
     gaps, paths = [], []
     target = q['opposing']
-    responses = list(_modes(target, None, gaps, 'B'))
+    # Validate the entire request first. A known veto defeats the conjunction
+    # even if its other inputs are missing. A reply depends on a live payment.
+    funding = []
+    if q['priority'] is not False and q['eligible'] is not False:
+        for group in sorted(q['controlled'], key=lambda g: g['card']):
+            if group != device:
+                funding.extend(_modes(group, q['palette'], gaps, 'A',
+                                      require_colorless=q['colorless_only']))
+    responses = list(_modes(target, None, gaps, 'B')) if funding else []
     # No response requires only the target's tap listeners, independent of its
     # mana ability. Same-ability damage never fires on that external tap.
     any_mana = next(n for n in target['subjects'] if lands._get(n).pattern not in
                     (lands._TRIGGER, lands._UTILITY))
     settle = ['pass:A', 'pass:B', 'resolve']
-    for group in sorted(q['controlled'], key=lambda g: g['card']):
-        if group == device:
-            continue
-        for mode in _modes(group, q['palette'], gaps, 'A'):
-            if q['colorless_only'] and mode['choice'] is not None:
+    for mode in funding:
+        for reply in [None, *responses]:
+            args = dict(funding=mode['subject'], choice=mode['choice'], palette=mode['palette'],
+                        utility=utility, dual=dual, eligible=q['eligible'], priority=q['priority'],
+                        target_subject=reply['subject'] if reply else any_mana,
+                        response_choice=reply['choice'] if reply else None)
+            # This closed profile can leave at most three entries. Resolve
+            # each in turn and require two independent decisions every time.
+            first = ['produce:plain', 'activate:plain']
+            if reply:
+                first += ['pass:A', 'respond:B', 'pass:B', 'pass:A', 'resolve']
+            else:
+                first += settle
+            for _ in range(3):
+                result = lands.utility_path(first, **args)
+                witness = result['witness']
+                last = witness['state']
+                if witness['status'] != 'SATISFIED' or not last['stack']:
+                    break
+                first += settle
+            if witness['status'] != 'SATISFIED':
+                if witness['status'] == 'UNRESOLVED':
+                    gaps.append(['procedure', mode['subject'], witness['reason']])
                 continue
-            for reply in [None, *responses]:
-                args = dict(funding=mode['subject'], choice=mode['choice'], palette=mode['palette'],
-                            utility=utility, dual=dual, eligible=q['eligible'], priority=q['priority'],
-                            target_subject=reply['subject'] if reply else any_mana,
-                            response_choice=reply['choice'] if reply else None)
-                # This closed profile can leave at most three entries. Resolve
-                # each in turn and require two independent decisions every time.
-                first = ['produce:plain', 'activate:plain']
-                if reply:
-                    first += ['pass:A', 'respond:B', 'pass:B', 'pass:A', 'resolve']
-                else:
-                    first += settle
-                for _ in range(3):
-                    result = lands.utility_path(first, **args)
-                    witness = result['witness']
-                    last = witness['state']
-                    if witness['status'] != 'SATISFIED' or not last['stack']:
-                        break
-                    first += settle
-                if witness['status'] != 'SATISFIED':
-                    if witness['status'] == 'UNRESOLVED':
-                        gaps.append(['procedure', mode['subject'], witness['reason']])
-                    continue
-                _require(not last['stack'] and last['resolved'] in ('TAPPED', 'ALREADY_TAPPED'))
-                paths.append(dict(witness_id=result['id'], arguments=result['request'],
-                                  paid_from=mode, response=reply, resolution=last['resolved'],
-                                  actor_life=last['life'], opposing_life=last['opponent_life'],
-                                  opposing_mana=last['opponent_mana']))
+            _require(not last['stack'] and last['resolved'] in ('TAPPED', 'ALREADY_TAPPED'))
+            paths.append(dict(witness_id=result['id'], arguments=result['request'],
+                              paid_from=mode, response=reply, resolution=last['resolved'],
+                              actor_life=last['life'], opposing_life=last['opponent_life'],
+                              opposing_mana=last['opponent_mana']))
     _require(_ORIGINAL == sha256(Path(__file__).read_bytes()).hexdigest())
     return contract.seal(VERSION, dict(
         version=VERSION, scope='ONE_ACTIVATION_ZERO_OR_ONE_RESPONSE_THEN_PASS',

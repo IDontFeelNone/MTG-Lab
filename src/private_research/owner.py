@@ -164,7 +164,10 @@ class OwnerGate:
                     if before != _canonical(record):
                         record['updated'] = self._now()
                         if active is not None:
-                            _check(record['updated'] < record['grants'][active]['expires'])
+                            destination = record['grants'][active]['destination']
+                            _check(all(record['updated'] < g['expires']
+                                       for g in record['grants'].values()
+                                       if g['destination'] == destination and g['pins']))
                         data = _canonical(record)
                         _check(len(data) <= 262144)
                         with open(self.root/'pending', 'xb', opener=lambda p, flags:
@@ -279,22 +282,43 @@ class OwnerGate:
             record['grants'][grant_id] = dict(scope=_scope(scope), decision=decision, at=now,
                                               destination=_hash(scope['destination']),
                                               limit=len(scope['children']), expires=scope['expires'],
+                                              parent=scope.get('continuation', {}).get('head'),
                                               revoked=False, pins=[])
             if decision == 'approve':
                 return grant_id
             return None
 
-    def _active(self, record, grant_id, scope):
+    def _live(self, record, grant_id, scope):
         grant = record['grants'][grant_id]
         _check(not record['disabled'] and not grant['revoked']
                and grant['decision'] == 'approve' and grant['scope'] == _scope(_copy(scope, 32768))
                and self._now() < grant['expires'])
-        # A different grant cannot revive an old destination after operator
-        # rollback. A spent, expired or revoked grant still reserves that root.
-        _check(not any(key != grant_id and other['pins']
-                       and other['destination'] == grant['destination']
-                       for key, other in record['grants'].items()))
-        return grant['pins']
+        return grant
+
+    def completed(self, grant_id, scope, head):
+        """Verify historical consumption without authorizing a write or a fork."""
+        with self._record() as record:
+            grant = self._live(record, grant_id, scope)
+            _check(len(grant['pins']) == grant['limit'] and grant['pins'][-1] == head)
+
+    def _active(self, record, grant_id, scope):
+        grant = self._live(record, grant_id, scope)
+        # Every other spent grant on this root must occur exactly once on
+        # the authenticated parent chain. Competing approvals can race to
+        # consume a first child, but only one may win the durable CAS.
+        others = [g for k, g in record['grants'].items() if k != grant_id and
+                  g['pins'] and g['destination'] == grant['destination']]
+        parent = grant.get('parent')
+        while parent is not None:
+            matches = [g for g in others if g['pins'][-1] == parent]
+            _check(len(matches) == 1)
+            prior = matches[0]
+            _check(prior['decision'] == 'approve' and not prior['revoked'] and
+                   len(prior['pins']) == prior['limit'] and self._now() < prior['expires'])
+            others.remove(prior)
+            parent = prior.get('parent')
+        _check(not others)
+        return grant
 
     def require(self, grant_id, scope):
         with self._record() as record:
@@ -302,17 +326,19 @@ class OwnerGate:
 
     def read_pin(self, grant_id, scope):
         with self._record() as record:
-            pins = self._active(record, grant_id, scope)
-            return pins[-1] if pins else None
+            grant = self._active(record, grant_id, scope)
+            return grant['pins'][-1] if grant['pins'] else grant.get('parent')
 
     def advance(self, grant_id, scope, previous, new):
         """Single durable commit point for cumulative child consumption."""
         with self._record(active=grant_id) as record:
-            pins = self._active(record, grant_id, scope)
-            _check(previous == (pins[-1] if pins else None)
+            grant = self._active(record, grant_id, scope)
+            pins = grant['pins']
+            _check(previous == (pins[-1] if pins else grant.get('parent'))
                    and len(pins) < record['grants'][grant_id]['limit']
                    and type(new) is str and re.fullmatch('sha256:[0-9a-f]{64}', new)
-                   and new not in pins)
+                   and not any(new in g['pins'] for g in record['grants'].values()
+                               if g['destination'] == grant['destination']))
             pins.append(new)
 
     def revoke(self, grant_id):

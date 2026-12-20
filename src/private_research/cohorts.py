@@ -37,6 +37,10 @@ from .scope import require_facts
 
 MAX_BATCHES = 8
 MAX_CENSUS = 50_000
+MAX_ENTRIES = 16384
+# Keep room for the V1 writer (256 files, two directories per Card/Printing
+# pair plus fixed scaffolding), index, staging and interruption bookkeeping.
+CHILD_RESERVE = 512
 _SEAL = object()
 
 
@@ -64,7 +68,7 @@ def _guard(root):
     require(root.stat().st_uid == os.geteuid(), 'owner-controlled root required')
     for i, path in enumerate(root.rglob('*')):
         info = path.lstat()
-        require(i < 16384 and info.st_uid == os.geteuid() and
+        require(i < MAX_ENTRIES and info.st_uid == os.geteuid() and
                 (stat.S_ISDIR(info.st_mode) or
                  (stat.S_ISREG(info.st_mode) and info.st_nlink == 1)),
                 'unsafe private inventory')
@@ -117,6 +121,9 @@ class Schedule:
     _scope: str
     _groups: tuple[tuple[str, ...], ...]
     _seal: object
+    _predecessors: tuple = ()  # independently retained (grant, last pin, expiry) triples
+    _prior: tuple = ()  # derived (pin, manifest, snapshot), freshly reconstructed under lock
+    _genesis: bytes = b''
 
     @property
     def scope(self):
@@ -155,7 +162,8 @@ def _groups(assessment, size):
     return ready, dict(held)
 
 
-def plan(assessment, temporary_operator, *, expected_assessment_id, expires, batch_size=25):
+def plan(assessment, temporary_operator, *, expected_assessment_id, expires, batch_size=25,
+         predecessors=(), gate=None):
     """Compile exact consecutive manifests. No admission or owner decision."""
     require(type(batch_size) is int and 1 <= batch_size <= 25 and type(expires) is int,
             'invalid standing envelope')
@@ -163,6 +171,37 @@ def plan(assessment, temporary_operator, *, expected_assessment_id, expires, bat
     operator = IsolatedAdmissionTestBoundary(temporary_operator)
     root = _guard(operator.root)
     ready, held = _groups(assessment, batch_size)
+    # A grant boundary is not a caller-selected offset. Replay the same
+    # packing algorithm from the beginning, including manifest-size splits.
+    require(type(predecessors) is tuple and len(predecessors) < 64 and
+            (not predecessors or type(gate) is OwnerGate), 'invalid grant chain')
+    prior, genesis = [], b''
+    for i, link in enumerate(predecessors):
+        require(type(link) is tuple and len(link) == 3 and type(link[0]) is str
+                and re.fullmatch('[0-9a-f]{64}', link[0]) and type(link[1]) is str
+                and re.fullmatch('sha256:[0-9a-f]{64}', link[1])
+                and type(link[2]) is int and 0 < link[2] < 2**53, 'invalid link')
+        grant, head, until = link
+        previous = _pack(assessment, temporary_operator, report, root, ready, held,
+                         batch_size, until, predecessors[:i], tuple(prior), genesis)
+        gate.completed(grant, previous.scope, head)
+        if not i:
+            genesis = _marker(previous, grant)
+            require(_read_index(root / 'sequence') == genesis, 'wrong sequence')
+        rows = _history(previous, grant, root, head)
+        require(len(rows) == len(previous._groups) == MAX_BATCHES,
+                'incomplete predecessor')
+        for j, row in enumerate(rows, 1):
+            pin = _pin(previous, grant, rows[:j])
+            prior.append((pin, row['manifest'], row['snapshot']))
+        ready = ready[previous.scope['quotas']['cards']:]
+    return _pack(assessment, temporary_operator, report, root, ready, held,
+                 batch_size, expires, predecessors, tuple(prior), genesis)
+
+
+def _pack(assessment, temporary_operator, report, root, ready, held, batch_size,
+          expires, predecessors, prior, genesis):
+    expected_assessment_id = report['assessment_id']
     children, selections = [], []
     fields, transforms = set(), set()
     position = 0
@@ -203,7 +242,12 @@ def plan(assessment, temporary_operator, *, expected_assessment_id, expires, bat
                  transitions='append each listed whole child once, in order, no replacement',
                  stop='expiry, revocation, exhausted list, drift or unresolved interruption',
                  recovery='preserve interrupted outputs, never restore spent quota')
-    return Schedule(assessment, temporary_operator, stable(scope), tuple(selections), _SEAL)
+    if prior:
+        scope['continuation'] = dict(head=prior[-1][0], grants=len(predecessors),
+                                     generations=len(prior), history=identity(prior),
+                                     access='verify and read prior snapshots, append listed children only')
+    return Schedule(assessment, temporary_operator, stable(scope), tuple(selections),
+                    _SEAL, predecessors, prior, genesis)
 
 
 def _check(schedule, gate, grant_id, parent):
@@ -234,18 +278,23 @@ def _exclusive(schedule, gate, grant_id, parent):
         scope = schedule.scope
         fresh = plan(schedule._assessment, schedule._temporary,
                      expected_assessment_id=scope['assessment'], expires=scope['expires'],
-                     batch_size=scope['batch_size'])
-        require(fresh._scope == schedule._scope and fresh._groups == schedule._groups,
+                     batch_size=scope['batch_size'], predecessors=schedule._predecessors, gate=gate)
+        require(fresh._scope == schedule._scope and fresh._groups == schedule._groups
+                and fresh._prior == schedule._prior and fresh._genesis == schedule._genesis,
                 'standing plan substitution')
         marker = root / 'sequence'
         if marker.exists():
-            expected = (stable(_record(schedule, grant_id, [])) + '\n').encode()
+            expected = fresh._genesis or _marker(fresh, grant_id)
             require(_read_index(marker) == expected, 'destination already claimed')
         else:
             require(parent is None and not any(root.iterdir()), 'dedicated fresh destination required')
         yield root
     finally:
         os.close(fd)
+
+
+def _marker(schedule, grant_id):
+    return (stable(_record(schedule, grant_id, [])) + '\n').encode()
 
 
 def _record(schedule, grant_id, rows):
@@ -257,7 +306,7 @@ def _pin(schedule, grant_id, rows):
 
 
 def _history(schedule, grant_id, root, head):
-    if head is None:
+    if head == schedule.scope.get('continuation', {}).get('head'):
         return []
     require(re.fullmatch('sha256:[a-f0-9]{64}', head), 'invalid head')
     path = root / head[7:]
@@ -271,6 +320,12 @@ def _history(schedule, grant_id, root, head):
     for i, row in enumerate(rows):
         require(row['manifest'] == schedule.scope['children'][i]['manifest_id'],
                 'wrong child or order')
+        if i + 1 < len(rows):
+            prefix = rows[:i+1]
+            index = root / _pin(schedule, grant_id, prefix)[7:]
+            require(index.exists() and _read_index(index) ==
+                    (stable(_record(schedule, grant_id, prefix)) + '\n').encode(),
+                    'missing or changed ancestor')
         directory = root / 'snapshots' / row['manifest'][7:]
         receipt = verify_factual_snapshot(directory, expected_snapshot_id=row['snapshot'],
                                           expected_manifest_id=row['manifest'])
@@ -318,6 +373,8 @@ def commit(schedule, gate, grant_id, *, expected_parent, expected_manifest_id, r
         manifest = prepare_cohort(assessment, schedule._groups[index],
                                   expected_assessment_id=schedule.scope['assessment'])
         require(manifest['manifest_id'] == expected_manifest_id, 'child drift')
+        require(sum(1 for _ in root.rglob('*')) <= MAX_ENTRIES - CHILD_RESERVE,
+                'insufficient inventory for another child', 'RESOURCE_BUDGET')
         if not (root / 'sequence').exists():
             write_once(root / 'sequence', _record(schedule, grant_id, []))
         _sync_parent(root)
@@ -331,6 +388,14 @@ def commit(schedule, gate, grant_id, *, expected_parent, expected_manifest_id, r
         write_once(root / new[7:], _record(schedule, grant_id, rows))
         _sync_parent(root)
         _history(schedule, grant_id, root, new)
+        if schedule._predecessors:
+            # Reopen inherited bytes after staging, before advancing the
+            # independent pin. Never charge a child over a damaged prefix.
+            scope = schedule.scope
+            verified = plan(assessment, schedule._temporary, gate=gate,
+                            predecessors=schedule._predecessors, expires=scope['expires'],
+                            batch_size=scope['batch_size'], expected_assessment_id=scope['assessment'])
+            require(verified._scope == schedule._scope, 'continuation drift')
         _check(schedule, gate, grant_id, expected_parent)
         gate.advance(grant_id, schedule.scope, expected_parent, new)
         return new
@@ -358,22 +423,25 @@ def view(schedule, gate, grant_id, *, expected_head, rollback_to=None):
     """Verified, detached point-in-time projection. A read cannot refund a grant."""
     with _exclusive(schedule, gate, grant_id, expected_head) as root:
         rows = _history(schedule, grant_id, root, expected_head)
+        history = list(schedule._prior)
+        for n, row in enumerate(rows, 1):
+            history.append((_pin(schedule, grant_id, rows[:n]), row['manifest'], row['snapshot']))
         if rollback_to is not None:
-            pins = [_pin(schedule, grant_id, rows[:n]) for n in range(1, len(rows)+1)]
+            pins = [entry[0] for entry in history]
             require(rollback_to in pins, 'rollback pin is not an ancestor')
-            rows = rows[:pins.index(rollback_to)+1]
+            history = history[:pins.index(rollback_to)+1]
         base = current_query(schedule._assessment._query).snapshot()
         result = {e.canonical_identity: e for e in base.entities
                   if e.entity_type in ('card', 'printing')}
         require(len(result) == sum(e.entity_type in ('card', 'printing') for e in base.entities),
                 'ambiguous canonical base')
-        for row in rows:
-            directory = root / 'snapshots' / row['manifest'][7:]
+        for _, manifest_id, snapshot_id in history:
+            directory = root / 'snapshots' / manifest_id[7:]
             manifest = json.loads((directory / 'cohort.json').read_bytes())
             boundary = _Child(schedule, gate, grant_id, expected_head, manifest)
             attachment = reopen_factual_snapshot(
-                directory, expected_snapshot_id=row['snapshot'],
-                expected_manifest_id=row['manifest'], review_boundary=boundary)
+                directory, expected_snapshot_id=snapshot_id,
+                expected_manifest_id=manifest_id, review_boundary=boundary)
             query = CanonicalQueryEngine.from_attachment(attachment)
             for entity in query.snapshot().entities:
                 if entity.entity_type in ('card', 'printing'):
@@ -382,4 +450,4 @@ def view(schedule, gate, grant_id, *, expected_head, rollback_to=None):
         _check(schedule, gate, grant_id, expected_head)
         ordered = tuple(result[k] for k in sorted(result))
         snapshot = QuerySnapshot(identity([e.as_dict() for e in ordered]), 'magic', ordered)
-        return CumulativeView(_pin(schedule, grant_id, rows), snapshot)
+        return CumulativeView(history[-1][0] if history else None, snapshot)
