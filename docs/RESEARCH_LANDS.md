@@ -81,8 +81,8 @@ the named funding lot and uses the paired utility source. Change
 Tower. `family(funding='citadel-colorless')` changes the external producer
 through data alone. This graph accepts fixed single-unit no-trigger
 sources. Paid variable producers and unresolved response choices cannot
-silently become available C. Coffers still needs a variable-lot adapter
-for this two-player slice. A subject outside the historical collection
+silently become available C. Use the paid variable-lot path in `utility_path`
+for Coffers. The fixed-source family graph excludes it. A subject outside the historical collection
 needs a separately established observation and reviewed ability mapping.
 No nonland observation is authorized by these six land bindings.
 

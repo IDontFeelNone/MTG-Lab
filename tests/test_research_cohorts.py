@@ -1,6 +1,7 @@
 """Original derivative -> one live review -> several isolated native generations."""
 from dataclasses import replace
 from pathlib import Path
+import os
 import tempfile
 import time
 import unittest
@@ -23,6 +24,11 @@ def population(n):
 
 
 class Standing(unittest.TestCase):
+    def setUp(self):
+        # The single-threaded fixture host must create private files from the
+        # first write, even under the default CI mask. Restore after cleanup.
+        self.addCleanup(os.umask, os.umask(0o077))
+
     def directory(self):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
@@ -190,6 +196,16 @@ class Standing(unittest.TestCase):
         self.assertEqual(self.scope['holds']['held_printings'], 4)
         self.assertEqual(self.scope['quotas']['cards'], 1)
 
+    def test_nonprivate_derivative_refused_before_consumption(self):
+        self.prepare()
+        exposed = self.assessment.root / 'index.sqlite3'
+        self.assertFalse(exposed.stat().st_mode & 0o077)
+        exposed.chmod(0o640)
+        with self.assertRaisesRegex(FactualAdmissionError, 'private mode required'):
+            self.append()
+        self.assertIsNone(self.pin())
+        self.assertFalse(list(self.root.iterdir()))
+
     def test_hardlinks_refused_before_private_file_reads(self):
         self.prepare()
         first = self.append()
@@ -212,6 +228,7 @@ if __name__ == '__main__':
     # Fixed fixture runner. Never accepts an operator path, credential or source.
     import json
     import resource
+    os.umask(0o077)
     start = time.perf_counter()
     destination, owner = tempfile.TemporaryDirectory(), tempfile.TemporaryDirectory()
     with tempfile.TemporaryDirectory() as work, destination, owner:

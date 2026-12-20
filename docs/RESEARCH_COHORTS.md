@@ -14,6 +14,10 @@ PYTHONPATH=src:tests python -m test_research_cohorts
 PYTHONPATH=src:tests python -m unittest -v test_research_cohorts
 ```
 
+Use an owner-only umask (077) before any import or assessment. The dedicated
+fixture runner sets this before creating files and each test restores its
+original mask. A nonprivate derivative is refused.
+
 The runner constructs an original source, imports it, assesses its factual
 derivative, authenticates once after simulated enrollment, publishes two
 native generations, reopens the authority and independently queries each
