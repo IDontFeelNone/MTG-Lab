@@ -251,7 +251,8 @@ def _roles(funding, dual, utility):
 
 def utility_path(steps, *, extra=False, eligible=True, priority=True,
                  target='opposing', target_tapped=False, target_subject=None, response_choice=None,
-                 funding=data.BASE[0], dual=data.BASE[1], utility=data.BASE[2], choice=None, palette=None):
+                 funding=data.BASE[0], dual=data.BASE[1], utility=data.BASE[2], choice=None, palette=None,
+                 population_state=None, pool=None, allocation=None, uses=None):
     """Project conditional consequences on distinct assumed objects.
 
     A second instance of the external producer can be supplied as 'extra'.
@@ -263,14 +264,33 @@ def utility_path(steps, *, extra=False, eligible=True, priority=True,
         steps=steps, extra=extra, eligible=eligible, priority=priority, target=target,
         target_tapped=target_tapped, target_subject=target_subject,
         response_choice=response_choice, funding=funding,
-        dual=dual, utility=utility, choice=choice, palette=palette), limit=8192))
+        dual=dual, utility=utility, choice=choice, palette=palette, pool=pool,
+        population_state=population_state, allocation=allocation, uses=uses), limit=65536))
     _require(type(extra) is bool and type(steps) is list, 'BAD_PLAN')
     roles = _roles(funding, dual, utility)
-    supplied = [_source('plain', funding, choice, q['palette']), _source('dual', dual)]
+    producer = roles['plain']
+    if producer.price:
+        _require(producer.pattern == 'swamp_count_dependent' and not extra
+                 and choice is None and palette is None, 'UNSUPPORTED_PAID_PRODUCTION')
+        status, result = _potential(producer, q['population_state'], None, None)
+        amount = None if status != 'EVALUATED' else result['alternatives'][0]['totals']['B']
+        plain = dict(id='plain', mana='B', price=producer.price, amount=amount)
+        if allocation is not None:
+            plain['allocation'] = q['allocation']
+    else:
+        _require(population_state is None and allocation is None, 'UNEXPECTED_PAYMENT_CONTEXT')
+        plain = _source('plain', funding, choice, q['palette'])
+        result = None
+    if uses is not None:
+        plain['uses'] = q['uses']
+    supplied = [plain, _source('dual', dual)]
     if extra:
         supplied.append(_source('extra', funding, choice, q['palette']))
     request = dict(sources=supplied, utility='dual', target=target, target_tapped=target_tapped,
                    eligible=eligible, priority=priority, steps=q['steps'])
+    if pool is not None:
+        request['pool'] = q['pool']
+    production_trace = result
     if target_subject is None:
         _require(response_choice is None, 'NO_TARGET_ABILITY')
     else:
@@ -294,7 +314,7 @@ def utility_path(steps, *, extra=False, eligible=True, priority=True,
             request['target_on_tap_damage'] = triggers[0]['amount']
     result = procedure.evaluate(request)
     return _seal(
-        request=q, premises=request, bindings={k: _reference(r) for k, r in roles.items()},
+        request=q, premises=request, production_trace=production_trace, bindings={k: _reference(r) for k, r in roles.items()},
         witness=result, scope='CONDITIONAL_ONLY', guaranteed_denial='NOT_ESTABLISHED',
         authority='NO_GAMEPLAY_OR_CARD_ADMISSION')
 

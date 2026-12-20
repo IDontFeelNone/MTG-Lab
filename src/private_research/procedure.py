@@ -56,7 +56,7 @@ def _evidence():
 def _domain(q):
     required = {'sources', 'utility', 'target', 'eligible', 'priority', 'steps'}
     _require(type(q) is dict and required <= q.keys() <= required | {
-        'target_tapped', 'target_mana', 'target_on_tap_damage', 'target_immediate_damage', 'life', 'opponent_life'})
+        'pool', 'target_tapped', 'target_mana', 'target_on_tap_damage', 'target_immediate_damage', 'life', 'opponent_life'})
     _require(type(q['sources']) is list and 1 <= len(q['sources']) <= 8)
     _require(all(v is None or type(v) is bool for v in (q['eligible'], q['priority'])))
     _require(type(q.get('target_tapped', False)) is bool)
@@ -68,28 +68,47 @@ def _domain(q):
     by_id = {}
     for row in q['sources']:
         _require(type(row) is dict and {'id', 'mana'} <= row.keys() <= {
-            'id', 'mana', 'uses', 'tapped', 'on_tap_damage', 'immediate_damage'})
+            'id', 'mana', 'uses', 'tapped', 'price', 'allocation', 'amount', 'on_tap_damage', 'immediate_damage'})
         _require(type(row['id']) is str and row['id'] not in by_id and row['mana'] in MANA)
         _require(type(row.get('tapped', False)) is bool)
-        _require(type(row.get('uses', [])) is list and row.get('uses', []) in
-                 ([], ['activate'], ['spend'], ['activate', 'spend'], ['spend', 'activate']))
+        uses = row.get('uses', [])
+        _require(type(uses) is list and all(k in ('fund', 'activate', 'spend') for k in uses)
+                 and len(uses) == len(set(uses)))
         for k in ('on_tap_damage', 'immediate_damage'):
             if k in row:
                 schema.number(row[k], 1)
+        schema.number(row.get('price', 0))
+        if row.get('amount', 1) is not None:
+            schema.number(row.get('amount', 1))
+        if 'allocation' in row:
+            parts = row['allocation']
+            _require(type(parts) is dict and 1 <= len(parts) <= 24)
+            for value in parts.values():
+                schema.number(value, 1)
+            _require(sum(parts.values()) == row.get('price'))
         by_id[row['id']] = row
     _require(all(type(k) is str and re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]{0,30}', k)
                  for k in [target, *by_id]))
     _require(target not in by_id and type(q['utility']) is str and q['utility'] in by_id)
     allowed = {'pass:A', 'pass:B', 'respond:B', 'resolve', 'replace', 'invalidate'}
     allowed.update(f'{op}:{k}' for op in ('produce', 'activate', 'spend') for k in by_id)
+    initial_pool = q.get('pool', [])
+    _require(type(initial_pool) is list and len(initial_pool) <= 24)
+    for lot in initial_pool:
+        _require(type(lot) is dict and type(lot.get('id')) is str and
+                 re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]{0,30}', lot['id'])
+                 and lot['id'] not in by_id and lot['id'] != target)
+        allowed.update(f"{op}:{lot['id']}" for op in ('spend', 'activate'))
     _require(type(q['steps']) is list and len(q['steps']) <= 32 and
              all(type(x) is str and x in allowed for x in q['steps']))
     objects = [dict(id=k, zone='battlefield', controller='A', tapped=row.get('tapped', False))
                for k, row in sorted(by_id.items())]
     objects.append(dict(id=target, zone='battlefield', controller='B', tapped=q.get('target_tapped', False)))
     domain = schema.Domain(dict(version=schema.VERSION, actor='A', state=dict(objects=objects),
-        life=q.get('life', 20), opponent_life=q.get('opponent_life', 20), pool=[],
-        actions=[dict(kind='activate', id='activate', object=q['utility'], cost=['{1}'], stack=True)],
+        life=q.get('life', 20), opponent_life=q.get('opponent_life', 20), pool=initial_pool,
+        actions=[dict(kind='activate', id='activate', object=q['utility'], cost=['{1}'], stack=True),
+                 dict(kind='activate', id='spend', object=q['utility']),
+                 dict(kind='activate', id='fund', object=q['utility'])],
         objective=dict(required=['activate'], depth=1, budget=32)))
     return domain, by_id
 
@@ -132,6 +151,34 @@ def _tap(tx, ref, damage):
                                   player=tx.objects[ref]['controller'], cause=tx.events[-1]['id']))
 
 
+def _fund(tx, row):
+    # A sole matching payment is deterministic. Multiple exact lot matrices
+    # require a supplied choice. The pending output has no payment edge.
+    price = row.get('price', 0)
+    if not price:
+        return
+    lots, cost = tx.s['pool'], {'generic': price}
+    if 'allocation' in row:
+        active = {lot['id']: lot for lot in lots}
+        assignments = []
+        for label, amount in sorted(row['allocation'].items()):
+            lot = active.get(label)
+            need(lot and lot['amount'] >= amount, 'FUNDING_SHORTAGE')
+            need(not lot['uses'] or 'fund' in lot['uses'], 'RESTRICTED_LOT')
+            assignments.append(dict(action='fund', lot=label, amount=amount,
+                                    kind=lot['kind'], requirement='generic'))
+    else:
+        matches = payment.options(lots, 'fund', cost, {}, lambda: None)
+        first = next(matches, None)
+        need(first, 'FUNDING_SHORTAGE')
+        if next(matches, None) is not None:
+            raise Blocked('FUNDING_CHOICE_REQUIRED', 'UNRESOLVED')
+        assignments = first['assignments']
+    plan, _ = payment.rebuild(lots, 'fund', cost, {}, assignments)
+    tx.spend(plan)
+    tx.checks['funding'] = assignments
+
+
 def _produce(tx, ref, row, props, opponent=False):
     need(not tx.objects[ref]['tapped'], 'ALREADY_TAPPED')
     kind = known(row['mana'], 'MANA')
@@ -143,6 +190,8 @@ def _produce(tx, ref, row, props, opponent=False):
     _require({'ordinary-priority-opportunity', 'no-stack-immediate-resolution',
               'post-resolution-priority-return'} <= set(applied))
     tx.checks['applicable'] = applied
+    _fund(tx, row)
+    amount = known(row.get('amount', 1), 'PRODUCTION')
     tx.emit('activate', object=ref)
     _tap(tx, ref, row.get('on_tap_damage'))
     if opponent:
@@ -151,7 +200,7 @@ def _produce(tx, ref, row, props, opponent=False):
         tx.s['opponent_lots'].append(dict(id=label, kind=kind, amount=1))
         tx.emit('mana', lot=label, kind=kind, amount=1, player='B')
     else:
-        tx.release([(ref, kind, 1)], row.get('uses', []))
+        tx.release([(ref, kind, amount)], row.get('uses', []))
     if row.get('immediate_damage'):
         tx.life(-row['immediate_damage'], 'opponent' if opponent else 'actor')
     tx.emit('resolve', object=ref)

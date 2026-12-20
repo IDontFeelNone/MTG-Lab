@@ -134,3 +134,50 @@ class Discovery(unittest.TestCase):
         witness = routes.detail(q, limited, limited['id'], 1)
         self.assertEqual(witness['witness']['state']['opponent_mana'], 1)
         self.assertEqual(routes.discover(dict(q, eligible=False))['count'], 0)
+
+
+class Funding(unittest.TestCase):
+    def test_calculated_lot_and_target_interaction(self):
+        from private_research import lands
+        swamp = dict(zone='battlefield', controller='A', subtypes=['Swamp'])
+        others = [dict(swamp, id='off', zone='hand'), dict(swamp, id='opp', controller='B')]
+        plan = dict(steps=['produce:plain', 'activate:plain', 'pass:A', 'pass:B', 'resolve'],
+                    funding='coffers-mana', target_subject='citadel-color-choice')
+        for count, prior in product((0, 1, 4), (1, 2, 5)):
+            q = dict(plan, population_state=dict(objects=others + [
+                dict(swamp, id=str(i)) for i in range(count)]),
+                pool=[dict(id='before', kind='C', amount=prior, uses=['fund'])])
+            with self.subTest(count=count, prior=prior):
+                result = lands.utility_path(**q)
+                end = result['witness']['state']
+                success = prior >= 2 and count >= 1
+                self.assertEqual(end['resolved'] == 'TAPPED', success)
+                self.assertEqual(end['spent'], (2 if prior >= 2 else 0) + success)
+                left = {x['kind']: x['amount'] for x in end['pool']}
+                self.assertEqual(left.get('B', 0), max(count - 1, 0) if prior >= 2 else 0)
+                self.assertEqual(left['C'], prior-2 if prior >= 2 else prior)
+                self.assertEqual((end['opponent_life'], end['stack']), (20, []))
+        self.assertEqual(lands.replay('utility_path', q, result, expected_id=result['id']), result)
+        restricted = lands.utility_path(**q, uses=['spend'])['witness']
+        self.assertEqual(restricted['reason'], 'RESTRICTED_LOT')
+        self.assertEqual(restricted['state']['spent'], 2)
+        for snapshot in (None, dict(objects=[dict(id='unknown')])):
+            missing = lands.utility_path(**dict(q, population_state=snapshot))['witness']
+            self.assertEqual((missing['status'], missing['state']['spent']), ('UNRESOLVED', 0))
+            self.assertEqual(missing['trace'][0]['events'], [])
+
+    def test_payment_provenance_and_ambiguous_deductions(self):
+        q = base('produce:a', 'activate:a')
+        q['sources'][0].update(amount=5, price=3)
+        q.update(pool=[dict(id=k, amount=2, kind='R', uses=['fund']) for k in 'ij'])
+        self.assertEqual(p.evaluate(q)['reason'], 'FUNDING_CHOICE_REQUIRED')
+        q['sources'][0]['allocation'] = dict(i=1, j=2)
+        r = p.evaluate(q)
+        self.assertEqual(r['status'], 'SATISFIED')
+        self.assertEqual({lot['id']: lot['amount'] for lot in r['state']['pool']},
+                         dict(i=1, j=0, a=4))
+        spends = r['trace'][0]['events'][:2]
+        self.assertEqual(len({e['simultaneous'] for e in spends}), 1)
+        self.assertEqual({e['lot'] for e in spends}, {'i', 'j'})
+        q['sources'][0]['allocation'] = dict(a=3)
+        self.assertEqual(p.evaluate(q)['reason'], 'FUNDING_SHORTAGE')
