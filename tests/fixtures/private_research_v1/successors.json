@@ -1,0 +1,22 @@
+{
+  "commit": "864835389b1c07621098e57913e5e2b9485c787d",
+  "tree": "9533ecfc80f3501af5401fda5e6f3b0a222dd70a",
+  "files": {
+    "src/private_research/__init__.py": "4eaed846c21b5be0f05ed5469e873b5c4bf2a5661a0992466b23ea48c80b28c7",
+    "src/private_research/cohorts.py": "679035758643569c3e69da6e70b6badfe23febbe14e53198f7aeea5e4101925f",
+    "src/private_research/isolation.py": "d291f9386743e21ebe32c2fda6be6dd1a16306e2c1886a8233514a56842580e3",
+    "src/private_research/lands.py": "0aec32f430c8aaa5787e9216d01147ee292636efeb6b9ebb2390f8b76394b0fb",
+    "src/private_research/lands_data.py": "ef977c441fd2ae6dba6db4202c472555106ea2653f8450aadfae979cff4a135d",
+    "src/private_research/options.py": "3465b3409a38282b8bb0946d8e0035dcea4ba16e023286b096e80f934329bbed",
+    "src/private_research/owner.py": "e4cc52a43c5613723de1d03234c6ca4b4e80689e6807b4f0ad46c311bf6f8784",
+    "src/private_research/owner_page.py": "c85fa0a0ef186721a2d736415263e4a73ad5d89c427793d51c56338ae9df0e36",
+    "src/private_research/procedure.py": "c5bd5a818fcd1a19bc1e988db2475d04841f311e4123be8ce5b9bfdf38f9468f",
+    "src/private_research/routes.py": "a718dc31032b7df13ef2f313501ba19f8e4372f33e3261ac2efed4d294bd4a1e",
+    "src/private_research/scope.py": "a39a472e69ac6dc9191bae60c05c348613756f35f65bbeb05ebec5f6e4ae80e6",
+    "src/private_research/scope_structure.py": "f7e1b25a0654265e9bbbbde1609fcf959843d437081ff6633a5105dd8f512542"
+  },
+  "dependency": {
+    "new": "622cc91f4d796b2bd852fd7e25bf861835833630cb22c24713a132c4ad9c6de8",
+    "old": "13bcc9888862deca9ed45bb57a071b5c1df305e99bfba2d8994b9672500c1642"
+  }
+}

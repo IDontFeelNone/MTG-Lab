@@ -67,6 +67,8 @@ def original(name, raw):
 
 
 def preceding(name, raw):
+    import research_preservation
+    raw = research_preservation.prior(name, raw)
     # Older guards retain all their own pin checks on older inputs.
     if (type(name) is str and name in NAMES and type(raw) is bytes
             and pin(raw) == ledger()['replacements'][name]['new']):
@@ -75,6 +77,9 @@ def preceding(name, raw):
 
 
 def is_addition(path, root=ROOT):
+    import research_preservation
+    if research_preservation.addition(path, root):
+        return True
     name = path.relative_to(root).as_posix()
     if name not in ADDITIONS:
         return False
