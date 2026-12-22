@@ -42,7 +42,7 @@ def panels():
     yield case('external tap avoids same-action exposure','Icy Manipulator|Tarnished Citadel',4,
                score('life',20),steps=effect('tap',target='y'),pool='C')
     yield case('target leaves after payment','Icy Manipulator|Forest|Elvish Mystic|Viscera Seer',
-               9,obj('z','zone','graveyard'),steps=effect('tap',outcome='failed_target'),
+               10,obj('z','zone','graveyard'),steps=effect('tap',outcome='failed_target'),
                overrides={'z':dict(controller='B'),'w':dict(controller='B')})
     yield case('untapper reuses artifact','Sol Ring|Aphetto Alchemist',6,mana('C',4))
     yield case('paid draw consumes draw rock','Sol Ring|Mind Stone',5,score('drawn',1),
