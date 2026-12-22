@@ -1,6 +1,10 @@
 # Private Rules Intelligence and Real-Card Interaction V1
 
-## Decision boundary
+For current work, start with [Real-Card Knowledge V1](KNOWLEDGE_V1.md).
+Standing study V2 replaces the blanket internal CR restriction. This page
+records PR 281 as implemented, including its original intake limits.
+
+## Historical decision boundary
 
 Architecture v13 remains ACTIVE APPROVED. Accepted Decision 017 separates public
 code, policies and safe examples from operator-controlled evidence and canonical

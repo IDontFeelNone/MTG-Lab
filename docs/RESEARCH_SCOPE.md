@@ -1,6 +1,17 @@
-# Private research source decisions and rule structure V1
+# Private research source decisions
 
-**The full Comprehensive Rules source-use HOLD remains.** Architecture v13 and
+**Current policy • standing study V2.** The Owner superseded the project-wide
+Comprehensive Rules HOLD. Use the [operation matrix](KNOWLEDGE_V1.md) and
+[signed local study](KNOWLEDGE_INTAKE.md) for complete releases. This decision
+supersedes earlier conflicting internal instructions, including old status,
+handoff, source-versioning and coverage statements. Independently authored
+functional implementations may proceed without access to a complete document.
+Unresolved operations remain unavailable individually. No past refusal, provider
+condition, semantic decision or execution boundary has been rewritten.
+
+## Historical rule structure V1
+
+The frozen adapter still returns `CR_SOURCE_HOLD` for its historical selector. Architecture v13 and
 Accepted Decision 017 govern. This research path accepts two embedded versions of an original
 game, the existing historical land observation references and
 isolated authored factual derivatives. These inputs have separate purposes.

@@ -62,12 +62,16 @@ class Blind(unittest.TestCase):
         # Haste must be granted by the matching controller.
         roster = [obj('metal', 'Palladium Myr', ready=False),
                   obj('forge', 'Krark-Clan Ironworks'), obj('scribe', 'Midnight Reaper')]
-        for who, depth, expected in [('A', 5, True), ('A', 4, False), ('B', 5, False)]:
+        for who, depth, expected in [('A', 5, True), ('A', 4, False), ('B', 5, True)]:
             with self.subTest(who=who, depth=depth):
                 q = query(roster + [obj('heat', 'Fervor', controller=who)], depth, [
                     player('pool', 4, kind='C'), player('drawn', 1),
                     player('life', 19), prop('metal', 'zone', 'graveyard')], settled=True)
+                # Corrected control after the seal. If losing the outlet
+                # is allowed, first feed the Myr and then the outlet itself.
                 self.check(q, expected)
+                q['goals']['line']['tests'].append(prop('forge','zone','battlefield'))
+                self.check(q, expected and who == 'A')
 
     def test_replacement_then_entry_across_controllers(self):
         # A sacrifices Witness. Parallel Lives doubles the new body.
@@ -155,6 +159,10 @@ class Blind(unittest.TestCase):
             q = query([obj('rock', 'Arcane Signet'),
                        obj('wings', 'Ornithopter of Paradise', ready=ready)],
                       1, [player('pool', 1, kind='B')])
+            # One initial prefix, so the flyer alone proves full coverage.
+            self.check(q, expected, complete=ready)
+            # In contrast, prefix multiplicities now depend on the palette.
+            q['checkpoint']=dict(steps=[dict(op='activate')])
             self.check(q, expected, complete=False)
         # City owes a pending loss. Confluence has already paid it.
         roster = [obj('river', 'Mana Confluence'), obj('metal', 'City of Brass')]

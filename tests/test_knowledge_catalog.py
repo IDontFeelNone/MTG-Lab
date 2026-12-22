@@ -1,5 +1,10 @@
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
 from unittest import TestCase
-from research_knowledge import applicability as a, discovery, examples
+from research_knowledge import applicability as a
 
 
 class Applicability(TestCase):
@@ -12,11 +17,18 @@ class Applicability(TestCase):
             self.assertEqual(a.evaluate(cost,lots)[0],status)
 
     def test_actual_catalog_and_replayed_payment(self):
-        q=examples.sample('coffers')
-        q['state']['sink']=0
-        del q['goals']['spend']
-        report=discovery.compare(q)
-        r=a.after(q,report,report['report_id'],'tap')
+        # V3 separates installed source support files from the live writer
+        # tree. Run the actual public CLI against each worker's own checkout.
+        root=Path(__file__).resolve().parents[1]
+        state=json.loads((root/'data/canonical/state.json').read_bytes())
+        r=json.loads(subprocess.check_output(
+            [sys.executable,'-B','-m','research_knowledge','screen'],
+            cwd=root,env=dict(os.environ,PYTHONPATH='src'), timeout=240))
+        # The native query unions the typed game tree with the writer delta.
+        typed=root/'data/canonical/games/magic'
+        for kind in ('card','printing'):
+            keys={p.parent.name for p in typed.glob(f'{kind}s/*/{kind}.json')}
+            self.assertEqual(r['after'][kind+'s'],len(keys.union(state[kind])))
         before,after=r['before'],r['after']
         self.assertEqual(before['snapshot'],after['snapshot'])
         self.assertGreaterEqual(after['screened'],250)
