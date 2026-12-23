@@ -1,0 +1,25 @@
+...E...F.
+======================================================================
+ERROR: test_simultaneous_loss_vs_later_death (test_knowledge_corrections.CounterCheckpoint.test_simultaneous_loss_vs_later_death)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_corrections.py", line 48, in test_simultaneous_loss_vs_later_death
+    _, later = follow(end, defs, 'activate', sacrifice='wolf')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/test_knowledge_corrections.py", line 13, in follow
+    (edge, after), = [(a, t) for a, t in choices
+    ^^^^^^^^^^^^^^
+ValueError: too many values to unpack (expected 1)
+
+======================================================================
+FAIL: test_numeric_projection_counts_and_overlap (test_knowledge_corrections.DependencyClosure.test_numeric_projection_counts_and_overlap) (ref='405.6')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_corrections.py", line 165, in test_numeric_projection_counts_and_overlap
+    self.assertEqual(result['affected_projections'], affected)
+AssertionError: 106 != 105
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.495s
+
+FAILED (failures=1, errors=1)

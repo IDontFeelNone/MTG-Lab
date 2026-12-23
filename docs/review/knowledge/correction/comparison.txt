@@ -1,0 +1,44 @@
+original family path: six groups, nine subjects, single C cannot fund both, paid input refused
+active sha256:0f5621bcfcc3d746065cf5d4e65304ce07800d1fdc68df8a5514e9b7dc8749cc
+110 projections 34 review families
+haste releases new elf True sha256:384a4a7f7b809496172335cef2490017e265fe05daee6199418989486e6993a5
+recent creature vs rock False sha256:a147bc391f7bdfdd6e3551affe386fa5e1628fe4cbaff3914580f4da3cf674e6
+tap for mana competes with utility False sha256:b6fddff462122bff7555b39d5ee890080120dee982d079cbadacccb6b5ce4beb
+two from one source retains a unit True sha256:7e6213ac10a8c9f7354f80ece60a58fa72ec8187a4d2507b1f73ede1128a1a86
+sacrifice accelerates black True sha256:ffa5e55ae464de141f49fa2fabaa93d5d559049183cb3ddcaa4cd79a044c2c44
+land pays creature self-return True sha256:5ee2d7af57dcb354b83af8342816bae55ece438e23f6a1a43ccc5f11522abb4b
+paid filter buys black True sha256:ade93f50e8cd91f4fcc04fab12be32d9c4002123b1f1f43b3bb382abc11d0460
+tap applies independent trigger True sha256:559c06494fb195bcc70bf55b51dda8df5b97fb2649c42770dedf2b1bfc4ac88a
+external tap avoids same-action exposure True sha256:9f0edce777d1867c378de9a12559d896c0f0b44083f23d544d4b51e9bfc32f81
+target leaves after payment True sha256:e322d326d51b8011230356249df0837056a452ed0a2a12f4df29e714e49602d9
+untapper reuses artifact True sha256:c607fbe5220c97763bb03d7022370858357bfa5eb52d1b9bdbd4afed6dcd0c43
+paid draw consumes draw rock True sha256:3fa0deb0ecbc03f1db1e58318db4c1166b85b238aeef220dafdf67e6fcfd509b
+ordinary mana ability precedes damage True sha256:de547995b37959234c8bf75a200a160ee16fcd28c682ae8a1b241c04eb963505
+elf count includes opposing creature True sha256:5288ead1115f46306b79457a0ae727b5fbf1f941ca4dabb928c3c21396b1e273
+artifact population counts land True sha256:9a5121703402162ad7a36d8bddc8ec0125fcf0b84ef976a85919713235775f95
+sacrifice lowers creature count True sha256:1bd4e8e08ca57dec88f27d739f8df801e5a855baa76e48d1889335e91a853ac7
+counter via sacrificed resource True sha256:4a510c3a801e07a272b9331cee7ee1047744a54fd3d012cccf2334cb247738b0
+targeted drain on death True sha256:bdfbc3558b189d82ff7a49eaddfabdf7ed84dfb70884cbf5199668accac668a6
+death observer excludes itself False sha256:fc5c5bdde4f924db0e34934dea50f2cb47c0566820a46cefc918ab36088c1377
+treasure becomes colored resource True sha256:6bf16535cdeb4c24bf6c3985b27e8f7ae19b7a7b99239f006886379eaf385403
+token can be sacrificed True sha256:8e640474037b58131241f2866812d1edc5b797cc00d857052159f01eabb81730
+token replacement True sha256:6f7a91c3f173bd7a8b9677df77aeb79cd6cdd188546ba4bac738f122107b6eb3
+commuting doublers True sha256:7356350367a5eafce257c95a2646ccb734db4f214ca3b61f067ccc786c70b223
+life observes generated creature True sha256:bed02d7abb660c111f6dcb9d0e4ca8ca2ad5bf852705d05c17087658d7aa2fc8
+draw and life from nontoken True sha256:29d0041c1416f95d989fd4150431d4f810e75ba0bcc10382f50b597cccbcda74
+two independent death rewards True sha256:ac20e019c65592280e843adddbad6b47460ce211950422f34af6e21a63bc4f6b
+graveyard return enters drawn card True sha256:78920a24435a08a6b652f2a98e3fe5e3fea848c056d2c60583e8764ba08ab10b
+blink entry reuses draw True sha256:f33b68ffc5f37186a262bd1a813b49c378aaafc521598bfb45ba9dacdf1bb0cc
+explicit C cannot use three colored False sha256:9af6762762b4454166821f0651b6334a6f882a745fab44e5b81fcccfe56783c3
+life on persist entry True sha256:fe492f5ff82266ec0a80acb060b6a205090e7ef460a5af190c9107614073a174
+undying permits a second sacrifice True sha256:13b0e8a1a31048b25d770a0c198f886b3b5baadb62d1ecd0846bc14b63d43221
+positive counter prevents further undying False sha256:873dcddee77d79981ef943bebf7ffb053698c619b8239e756ded0a9cfd04138d
+life payment buys body and card True sha256:d41e64ead36a1368075da3442a5d1c6af1ab34d02afeb9f9464a67eaae892f69
+lethal damage creates drain True sha256:fd064ae23408335cbf92ffb44dc693465a4b020cc8d9160f44b27a24ac1141e4
+presacrifice toughness survives removal True sha256:e98f7cf0b22234def39b2b372a6e826b18123ead3d2db9460f7780a4cc9773c6
+life gain plus delayed selection True sha256:9e4954924274713ca9ee8dab7c10e95c0c3556d10d2a61fc32e02c12e6e10f68
+sacrificed artifact reduces Academy True sha256:4731612b75af7af0d673cefa3dd7c5c63d04612a35f37fa86349d646ec233583
+port {"report_id": "sha256:972fcb0c1c8dca992c1e43ee3e760b470bb8bf915a6343304cb941b78f084fad", "counts": {":joint": 0, "reply": 1, "spend": 3, "tap": 1}, "metrics": {"bytes": 52312, "reused": 7, "states": 39, "work": 42}}
+coffers {"report_id": "sha256:fdb4155e1df6a651baccecda0b93c6c690feeacae370009d4d7355f70ff6d2e8", "counts": {":joint": 1, "reply": 1, "spend": 3, "tap": 1}, "metrics": {"bytes": 36281, "reused": 0, "states": 21, "work": 17}}
+tokens {"report_id": "sha256:8fb2a48983b7b103a78bf7a2d4e8589e2cc74227f26233e0f66f259810656950", "counts": {":joint": 2, "army": 3, "drain": 3}, "metrics": {"bytes": 61875, "reused": 1, "states": 37, "work": 33}}
+return {"report_id": "sha256:feddc8f826bdde5e3f8dc3f8c444fda718fa6e109a6151c9b5daadf6a69cd2f4", "counts": {":joint": 1, "returned": 1, "saved": 1}, "metrics": {"bytes": 48826, "reused": 0, "states": 29, "work": 27}}

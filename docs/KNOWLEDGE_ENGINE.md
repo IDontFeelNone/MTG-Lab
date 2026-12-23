@@ -97,7 +97,12 @@ Only use a panel for questions independent of these omissions.
   resolution order. Ordinary triggers cannot retroactively pay a cost.
   A failed single-target resolution still consumes the entry. A stale
   returning object cannot receive a second benefit. Plus and minus counters
-  use a signed net value only when cancellation has settled. Token copies and
+  contribute their net to toughness. For each incarnation, retain both
+  stocks until the checkpoint. A death in the same batch as cancellation
+  observes both pre-batch stocks. An opposing pair blocks both undying
+  and persist here. A survivor carries only the net into a later batch,
+  even if loss of a static bonus causes another death immediately. Match
+  death and cancellation events by batch within the edge. Token copies and
   generated treasures remain distinct. Token doubling is limited to
   commuting multiplicative replacements. The continuous modifiers supported
   here grant haste or a fixed toughness bonus to controlled peers. No general
@@ -183,7 +188,7 @@ verification of Card text.
 | 48 | A second return activation cannot retrieve the old incarnation | skeleton_stale_return |
 | 49 | A graveyard target is selected before a source sacrifices itself | doomed_revival_and_first_entry |
 | 50 | An omitted optional target allows draw while a selected invalid target stops the entire effect | yawgmoth_counter_draw_and_failed_target |
-| 51 | An opposing counter cancels a positive one and restores death-trigger eligibility | yawgmoth_counter_draw_and_failed_target |
+| 51 | A survivor of cancellation regains eligibility for a later death | yawgmoth_counter_draw_and_failed_target, test_simultaneous_loss_vs_later_death |
 | 52 | Loss of a continuous peer bonus can expose a second batch of lethal creatures | checkpoint_chain_and_last_known_amount |
 | 53 | A sacrificing effect can use toughness immediately before the payment | checkpoint_chain_and_last_known_amount |
 | 54 | A draw shortfall consumes the available cards and ends evaluation | partial_draw_and_end |

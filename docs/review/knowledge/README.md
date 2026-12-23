@@ -1,5 +1,10 @@
 # Independent review • Real-Card Knowledge Expansion V1
 
+**For the corrected head use the [correction ledger and replay](correction/README.md).**
+This page preserves the original engineering record and commands at
+`fe692aff15574b5858b1e1329767cb618e37a6da`, before PM-282-001 and PM-282-002.
+Use a detached checkout of that revision to reproduce its evidence.
+
 See the [operating scope and examples](../../KNOWLEDGE_V1.md). The head-specific
 PR description and Actions job carry the final gate identities. The tests,
 counterexamples and source pins here are public-safe and do not require any

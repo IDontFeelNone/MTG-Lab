@@ -70,6 +70,27 @@ supplies no subjects and discloses no selector or candidate move.
 Measurements refer to changes in recorded dependencies. A reviewer must
 still establish each interpretation and detect missing dependencies.
 
+For a supplied list of edited numeric labels, `cards.invalidated` checks
+each direct edit against identical, enclosing and enclosed selectors.
+Changing 605.3 reaches 605.3b. Changing 605.3b does not promote 605.3 to
+a direct edit that could invalidate 605.3a. This input cannot reconstruct
+cross-links. Use both local indexes for transitive reference analysis.
+
+Each comparison reports these separate populations. Count each named Card
+once in a column even when several of its abilities require review. A Card
+can have both a changed selector and a missing one.
+
+| Scope | Changed and missing families | Corresponding Card totals |
+|---|---|---|
+| Five retained references (`tracked_families`) | `affected_families`, `unresolved_families` | `retained_affected_projections`, `retained_unresolved_projections` |
+| All candidate selectors (`candidate_reviews`) | `candidate_changed`, `candidate_missing` | `affected_projections`, `unresolved_projections` |
+| Candidate families including generated abilities for discovery | Same family set | `reachable_affected_projections`, `reachable_unresolved_projections` |
+
+Before the PR 282 correction the unqualified projection totals counted only
+retained references. Use the retained fields for that comparison. Reachability
+can add a producer whose generated Treasure has an affected ability. These
+are conservative recheck counts. No count grants semantic approval.
+
 The parser bounds a single release at 8 MiB, 120,000 lines, 16,384 characters
 per line, 50,000 records and 250,000 expanded reference indications. The
 byte limit allows more than eight times the historically recorded TXT size.

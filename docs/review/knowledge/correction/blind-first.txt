@@ -1,0 +1,9 @@
+test_mixed_departures_and_later_deaths (test_knowledge_correction_blind.CounterTiming.test_mixed_departures_and_later_deaths) ... ok
+test_unsettled_pairs_and_excess (test_knowledge_correction_blind.CounterTiming.test_unsettled_pairs_and_excess) ... ok
+test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) ... ok
+test_selector_relations (test_knowledge_correction_blind.SelectorScope.test_selector_relations) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.059s
+
+OK

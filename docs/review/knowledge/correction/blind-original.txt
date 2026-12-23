@@ -1,0 +1,435 @@
+test_mixed_departures_and_later_deaths (test_knowledge_correction_blind.CounterTiming.test_mixed_departures_and_later_deaths) ...
+  test_mixed_departures_and_later_deaths (test_knowledge_correction_blind.CounterTiming.test_mixed_departures_and_later_deaths) (first='ash', changed_first='ash') ... FAIL
+  test_mixed_departures_and_later_deaths (test_knowledge_correction_blind.CounterTiming.test_mixed_departures_and_later_deaths) (first='ash', changed_first='yew') ... FAIL
+  test_mixed_departures_and_later_deaths (test_knowledge_correction_blind.CounterTiming.test_mixed_departures_and_later_deaths) (first='yew', changed_first='ash') ... FAIL
+  test_mixed_departures_and_later_deaths (test_knowledge_correction_blind.CounterTiming.test_mixed_departures_and_later_deaths) (first='yew', changed_first='yew') ... FAIL
+test_unsettled_pairs_and_excess (test_knowledge_correction_blind.CounterTiming.test_unsettled_pairs_and_excess) ...
+  test_unsettled_pairs_and_excess (test_knowledge_correction_blind.CounterTiming.test_unsettled_pairs_and_excess) (card='Young Wolf', changes=(1, -1)) ... FAIL
+  test_unsettled_pairs_and_excess (test_knowledge_correction_blind.CounterTiming.test_unsettled_pairs_and_excess) (card='Young Wolf', changes=(-1, 1)) ... FAIL
+  test_unsettled_pairs_and_excess (test_knowledge_correction_blind.CounterTiming.test_unsettled_pairs_and_excess) (card='Young Wolf', changes=(1, -1, -1)) ... FAIL
+  test_unsettled_pairs_and_excess (test_knowledge_correction_blind.CounterTiming.test_unsettled_pairs_and_excess) (card='Young Wolf', changes=(-1, -1, 1)) ... FAIL
+  test_unsettled_pairs_and_excess (test_knowledge_correction_blind.CounterTiming.test_unsettled_pairs_and_excess) (card='Kitchen Finks', changes=(1, -1)) ... FAIL
+  test_unsettled_pairs_and_excess (test_knowledge_correction_blind.CounterTiming.test_unsettled_pairs_and_excess) (card='Kitchen Finks', changes=(-1, 1)) ... FAIL
+  test_unsettled_pairs_and_excess (test_knowledge_correction_blind.CounterTiming.test_unsettled_pairs_and_excess) (card='Kitchen Finks', changes=(-1, 1, 1)) ... FAIL
+  test_unsettled_pairs_and_excess (test_knowledge_correction_blind.CounterTiming.test_unsettled_pairs_and_excess) (card='Kitchen Finks', changes=(1, 1, -1)) ... FAIL
+test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) ...
+  test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) (label='100.1') ... ERROR
+  test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) (label='605.1b') ... ERROR
+  test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) (label='605.3d') ... ERROR
+  test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) (label='605.1') ... ERROR
+  test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) (label='605.1a') ... ERROR
+  test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) (label='605.3') ... ERROR
+  test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) (label='605.3c') ... ERROR
+  test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) (label='405.6') ... ERROR
+  test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) (label='405.6c') ... ERROR
+test_selector_relations (test_knowledge_correction_blind.SelectorScope.test_selector_relations) ...
+  test_selector_relations (test_knowledge_correction_blind.SelectorScope.test_selector_relations) (labels=['6']) ... FAIL
+  test_selector_relations (test_knowledge_correction_blind.SelectorScope.test_selector_relations) (labels=['605']) ... FAIL
+  test_selector_relations (test_knowledge_correction_blind.SelectorScope.test_selector_relations) (labels=['605.1']) ... FAIL
+  test_selector_relations (test_knowledge_correction_blind.SelectorScope.test_selector_relations) (labels=['605.3']) ... FAIL
+  test_selector_relations (test_knowledge_correction_blind.SelectorScope.test_selector_relations) (labels=['405']) ... FAIL
+  test_selector_relations (test_knowledge_correction_blind.SelectorScope.test_selector_relations) (labels=['405.6']) ... FAIL
+  test_selector_relations (test_knowledge_correction_blind.SelectorScope.test_selector_relations) (labels=['405.6b', '605.3']) ... FAIL
+
+======================================================================
+ERROR: test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) (label='100.1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 132, in test_release_fanout
+    self.assertEqual(tuple(summary[key] for key in keys), counts)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/test_knowledge_correction_blind.py", line 132, in <genexpr>
+    self.assertEqual(tuple(summary[key] for key in keys), counts)
+                           ~~~~~~~^^^^^
+KeyError: 'reachable_affected_projections'
+
+======================================================================
+ERROR: test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) (label='605.1b')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 132, in test_release_fanout
+    self.assertEqual(tuple(summary[key] for key in keys), counts)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/test_knowledge_correction_blind.py", line 132, in <genexpr>
+    self.assertEqual(tuple(summary[key] for key in keys), counts)
+                           ~~~~~~~^^^^^
+KeyError: 'reachable_affected_projections'
+
+======================================================================
+ERROR: test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) (label='605.3d')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 132, in test_release_fanout
+    self.assertEqual(tuple(summary[key] for key in keys), counts)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/test_knowledge_correction_blind.py", line 132, in <genexpr>
+    self.assertEqual(tuple(summary[key] for key in keys), counts)
+                           ~~~~~~~^^^^^
+KeyError: 'reachable_affected_projections'
+
+======================================================================
+ERROR: test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) (label='605.1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 132, in test_release_fanout
+    self.assertEqual(tuple(summary[key] for key in keys), counts)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/test_knowledge_correction_blind.py", line 132, in <genexpr>
+    self.assertEqual(tuple(summary[key] for key in keys), counts)
+                           ~~~~~~~^^^^^
+KeyError: 'reachable_affected_projections'
+
+======================================================================
+ERROR: test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) (label='605.1a')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 132, in test_release_fanout
+    self.assertEqual(tuple(summary[key] for key in keys), counts)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/test_knowledge_correction_blind.py", line 132, in <genexpr>
+    self.assertEqual(tuple(summary[key] for key in keys), counts)
+                           ~~~~~~~^^^^^
+KeyError: 'reachable_affected_projections'
+
+======================================================================
+ERROR: test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) (label='605.3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 132, in test_release_fanout
+    self.assertEqual(tuple(summary[key] for key in keys), counts)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/test_knowledge_correction_blind.py", line 132, in <genexpr>
+    self.assertEqual(tuple(summary[key] for key in keys), counts)
+                           ~~~~~~~^^^^^
+KeyError: 'reachable_affected_projections'
+
+======================================================================
+ERROR: test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) (label='605.3c')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 132, in test_release_fanout
+    self.assertEqual(tuple(summary[key] for key in keys), counts)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/test_knowledge_correction_blind.py", line 132, in <genexpr>
+    self.assertEqual(tuple(summary[key] for key in keys), counts)
+                           ~~~~~~~^^^^^
+KeyError: 'reachable_affected_projections'
+
+======================================================================
+ERROR: test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) (label='405.6')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 132, in test_release_fanout
+    self.assertEqual(tuple(summary[key] for key in keys), counts)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/test_knowledge_correction_blind.py", line 132, in <genexpr>
+    self.assertEqual(tuple(summary[key] for key in keys), counts)
+                           ~~~~~~~^^^^^
+KeyError: 'reachable_affected_projections'
+
+======================================================================
+ERROR: test_release_fanout (test_knowledge_correction_blind.SelectorScope.test_release_fanout) (label='405.6c')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 132, in test_release_fanout
+    self.assertEqual(tuple(summary[key] for key in keys), counts)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/test_knowledge_correction_blind.py", line 132, in <genexpr>
+    self.assertEqual(tuple(summary[key] for key in keys), counts)
+                           ~~~~~~~^^^^^
+KeyError: 'reachable_affected_projections'
+
+======================================================================
+FAIL: test_mixed_departures_and_later_deaths (test_knowledge_correction_blind.CounterTiming.test_mixed_departures_and_later_deaths) (first='ash', changed_first='ash')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 35, in test_mixed_departures_and_later_deaths
+    self.assertCountEqual([e['object'] for e in cancellations], ['ash', 'elm', 'ivy', 'yew'])
+AssertionError: Element counts were not equal:
+First has 0, Second has 1:  'ash'
+First has 0, Second has 1:  'elm'
+First has 0, Second has 1:  'ivy'
+First has 0, Second has 1:  'yew'
+
+======================================================================
+FAIL: test_mixed_departures_and_later_deaths (test_knowledge_correction_blind.CounterTiming.test_mixed_departures_and_later_deaths) (first='ash', changed_first='yew')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 35, in test_mixed_departures_and_later_deaths
+    self.assertCountEqual([e['object'] for e in cancellations], ['ash', 'elm', 'ivy', 'yew'])
+AssertionError: Element counts were not equal:
+First has 0, Second has 1:  'ash'
+First has 0, Second has 1:  'elm'
+First has 0, Second has 1:  'ivy'
+First has 0, Second has 1:  'yew'
+
+======================================================================
+FAIL: test_mixed_departures_and_later_deaths (test_knowledge_correction_blind.CounterTiming.test_mixed_departures_and_later_deaths) (first='yew', changed_first='ash')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 35, in test_mixed_departures_and_later_deaths
+    self.assertCountEqual([e['object'] for e in cancellations], ['ash', 'elm', 'ivy', 'yew'])
+AssertionError: Element counts were not equal:
+First has 0, Second has 1:  'ash'
+First has 0, Second has 1:  'elm'
+First has 0, Second has 1:  'ivy'
+First has 0, Second has 1:  'yew'
+
+======================================================================
+FAIL: test_mixed_departures_and_later_deaths (test_knowledge_correction_blind.CounterTiming.test_mixed_departures_and_later_deaths) (first='yew', changed_first='yew')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 35, in test_mixed_departures_and_later_deaths
+    self.assertCountEqual([e['object'] for e in cancellations], ['ash', 'elm', 'ivy', 'yew'])
+AssertionError: Element counts were not equal:
+First has 0, Second has 1:  'ash'
+First has 0, Second has 1:  'elm'
+First has 0, Second has 1:  'ivy'
+First has 0, Second has 1:  'yew'
+
+======================================================================
+FAIL: test_unsettled_pairs_and_excess (test_knowledge_correction_blind.CounterTiming.test_unsettled_pairs_and_excess) (card='Young Wolf', changes=(1, -1))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 68, in test_unsettled_pairs_and_excess
+    self.assertEqual([e['effect'] for e in tx.pending], [trigger] if eligible else [])
+AssertionError: Lists differ: ['undying'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'undying'
+
+- ['undying']
++ []
+
+======================================================================
+FAIL: test_unsettled_pairs_and_excess (test_knowledge_correction_blind.CounterTiming.test_unsettled_pairs_and_excess) (card='Young Wolf', changes=(-1, 1))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 68, in test_unsettled_pairs_and_excess
+    self.assertEqual([e['effect'] for e in tx.pending], [trigger] if eligible else [])
+AssertionError: Lists differ: ['undying'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'undying'
+
+- ['undying']
++ []
+
+======================================================================
+FAIL: test_unsettled_pairs_and_excess (test_knowledge_correction_blind.CounterTiming.test_unsettled_pairs_and_excess) (card='Young Wolf', changes=(1, -1, -1))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 68, in test_unsettled_pairs_and_excess
+    self.assertEqual([e['effect'] for e in tx.pending], [trigger] if eligible else [])
+AssertionError: Lists differ: ['undying'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'undying'
+
+- ['undying']
++ []
+
+======================================================================
+FAIL: test_unsettled_pairs_and_excess (test_knowledge_correction_blind.CounterTiming.test_unsettled_pairs_and_excess) (card='Young Wolf', changes=(-1, -1, 1))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 68, in test_unsettled_pairs_and_excess
+    self.assertEqual([e['effect'] for e in tx.pending], [trigger] if eligible else [])
+AssertionError: Lists differ: ['undying'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'undying'
+
+- ['undying']
++ []
+
+======================================================================
+FAIL: test_unsettled_pairs_and_excess (test_knowledge_correction_blind.CounterTiming.test_unsettled_pairs_and_excess) (card='Kitchen Finks', changes=(1, -1))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 68, in test_unsettled_pairs_and_excess
+    self.assertEqual([e['effect'] for e in tx.pending], [trigger] if eligible else [])
+AssertionError: Lists differ: ['persist'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'persist'
+
+- ['persist']
++ []
+
+======================================================================
+FAIL: test_unsettled_pairs_and_excess (test_knowledge_correction_blind.CounterTiming.test_unsettled_pairs_and_excess) (card='Kitchen Finks', changes=(-1, 1))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 68, in test_unsettled_pairs_and_excess
+    self.assertEqual([e['effect'] for e in tx.pending], [trigger] if eligible else [])
+AssertionError: Lists differ: ['persist'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'persist'
+
+- ['persist']
++ []
+
+======================================================================
+FAIL: test_unsettled_pairs_and_excess (test_knowledge_correction_blind.CounterTiming.test_unsettled_pairs_and_excess) (card='Kitchen Finks', changes=(-1, 1, 1))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 68, in test_unsettled_pairs_and_excess
+    self.assertEqual([e['effect'] for e in tx.pending], [trigger] if eligible else [])
+AssertionError: Lists differ: ['persist'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'persist'
+
+- ['persist']
++ []
+
+======================================================================
+FAIL: test_unsettled_pairs_and_excess (test_knowledge_correction_blind.CounterTiming.test_unsettled_pairs_and_excess) (card='Kitchen Finks', changes=(1, 1, -1))
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 68, in test_unsettled_pairs_and_excess
+    self.assertEqual([e['effect'] for e in tx.pending], [trigger] if eligible else [])
+AssertionError: Lists differ: ['persist'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'persist'
+
+- ['persist']
++ []
+
+======================================================================
+FAIL: test_selector_relations (test_knowledge_correction_blind.SelectorScope.test_selector_relations) (labels=['6'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 115, in test_selector_relations
+    self.assertCountEqual(cards.invalidated(labels), expected)
+AssertionError: Element counts were not equal:
+
+Diff is 1483 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_selector_relations (test_knowledge_correction_blind.SelectorScope.test_selector_relations) (labels=['605'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 115, in test_selector_relations
+    self.assertCountEqual(cards.invalidated(labels), expected)
+AssertionError: Element counts were not equal:
+First has 0, Second has 1:  'return_target'
+First has 0, Second has 1:  'context-production'
+First has 0, Second has 1:  'tap'
+First has 0, Second has 1:  'damage'
+First has 0, Second has 1:  'fixed-production'
+First has 0, Second has 1:  'population-production'
+First has 0, Second has 1:  'untap'
+First has 0, Second has 1:  'blink'
+First has 0, Second has 1:  'convert-artifact'
+First has 0, Second has 1:  'convert-creature'
+First has 0, Second has 1:  'choice-production'
+First has 0, Second has 1:  'life-production'
+First has 0, Second has 1:  'paid-production'
+First has 0, Second has 1:  'convert-self'
+
+======================================================================
+FAIL: test_selector_relations (test_knowledge_correction_blind.SelectorScope.test_selector_relations) (labels=['605.1'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 115, in test_selector_relations
+    self.assertCountEqual(cards.invalidated(labels), expected)
+AssertionError: Element counts were not equal:
+First has 0, Second has 1:  'return_target'
+First has 0, Second has 1:  'context-production'
+First has 0, Second has 1:  'tap'
+First has 0, Second has 1:  'damage'
+First has 0, Second has 1:  'fixed-production'
+First has 0, Second has 1:  'population-production'
+First has 0, Second has 1:  'untap'
+First has 0, Second has 1:  'blink'
+First has 0, Second has 1:  'convert-artifact'
+First has 0, Second has 1:  'convert-creature'
+First has 0, Second has 1:  'choice-production'
+First has 0, Second has 1:  'life-production'
+First has 0, Second has 1:  'paid-production'
+First has 0, Second has 1:  'convert-self'
+
+======================================================================
+FAIL: test_selector_relations (test_knowledge_correction_blind.SelectorScope.test_selector_relations) (labels=['605.3'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 115, in test_selector_relations
+    self.assertCountEqual(cards.invalidated(labels), expected)
+AssertionError: Element counts were not equal:
+First has 0, Second has 1:  'context-production'
+First has 0, Second has 1:  'fixed-production'
+First has 0, Second has 1:  'population-production'
+First has 0, Second has 1:  'convert-artifact'
+First has 0, Second has 1:  'convert-creature'
+First has 0, Second has 1:  'choice-production'
+First has 0, Second has 1:  'life-production'
+First has 0, Second has 1:  'paid-production'
+First has 0, Second has 1:  'convert-self'
+
+======================================================================
+FAIL: test_selector_relations (test_knowledge_correction_blind.SelectorScope.test_selector_relations) (labels=['405'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 115, in test_selector_relations
+    self.assertCountEqual(cards.invalidated(labels), expected)
+AssertionError: Element counts were not equal:
+First has 0, Second has 1:  'fixed-production'
+First has 0, Second has 1:  'convert-creature'
+First has 0, Second has 1:  'life-production'
+First has 0, Second has 1:  'paid-production'
+First has 0, Second has 1:  'convert-self'
+First has 0, Second has 1:  'context-production'
+First has 0, Second has 1:  'population-production'
+First has 0, Second has 1:  'choice-production'
+First has 0, Second has 1:  'convert-artifact'
+
+======================================================================
+FAIL: test_selector_relations (test_knowledge_correction_blind.SelectorScope.test_selector_relations) (labels=['405.6'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 115, in test_selector_relations
+    self.assertCountEqual(cards.invalidated(labels), expected)
+AssertionError: Element counts were not equal:
+First has 0, Second has 1:  'fixed-production'
+First has 0, Second has 1:  'convert-creature'
+First has 0, Second has 1:  'life-production'
+First has 0, Second has 1:  'paid-production'
+First has 0, Second has 1:  'convert-self'
+First has 0, Second has 1:  'context-production'
+First has 0, Second has 1:  'population-production'
+First has 0, Second has 1:  'choice-production'
+First has 0, Second has 1:  'convert-artifact'
+
+======================================================================
+FAIL: test_selector_relations (test_knowledge_correction_blind.SelectorScope.test_selector_relations) (labels=['405.6b', '605.3'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_correction_blind.py", line 115, in test_selector_relations
+    self.assertCountEqual(cards.invalidated(labels), expected)
+AssertionError: Element counts were not equal:
+First has 0, Second has 1:  'fixed-production'
+First has 0, Second has 1:  'convert-creature'
+First has 0, Second has 1:  'life-production'
+First has 0, Second has 1:  'paid-production'
+First has 0, Second has 1:  'convert-self'
+First has 0, Second has 1:  'context-production'
+First has 0, Second has 1:  'population-production'
+First has 0, Second has 1:  'choice-production'
+First has 0, Second has 1:  'convert-artifact'
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.063s
+
+FAILED (failures=19, errors=9)

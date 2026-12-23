@@ -187,3 +187,22 @@ local observations on deliberately simple records. No real Scryfall
 file, actual official rulebook, production credential or live admission
 was used. Scaling depends on row complexity, memory and the full mixed
 payload basis.
+
+## Who makes the decision
+
+The standing authorization is an internal Owner decision for the defined
+operation. A supported source basis is a separate question about the actual
+release, acquisition route, processing environment, use and retention.
+Unresolved applicability leaves that operation pending. It establishes
+neither permission nor a general prohibition on implementing mechanics.
+
+The signed register, issuer pin, checkpoint and trusted local account are
+MTG Lab integrity and custody controls. They are not publisher requirements
+or a demand for a separate third-party legal certificate. An existing trusted
+Owner-controlled channel can record the decision if it meets those controls.
+Whoever records it must still have the relevant supporting evidence. A local
+signature by itself cannot supply external rights or independent semantic
+verification. A processor change requires a valid binding to the new
+installation. It does not by itself change the external legal basis. No
+individual rule approvals, cloud transmission, private admission or game
+execution follow from the register.
