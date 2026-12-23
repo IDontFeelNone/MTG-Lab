@@ -215,13 +215,28 @@ def invalidated(changed):
     changed = m.own(changed)
     m.require(type(changed) is list and len(changed)<=256 and
               all(type(key) is str and len(key)<=32 for key in changed), 'DEPENDENCY_INPUT')
-    # A changed child touches its aggregate selector. Include the numeric
-    # parent of a lettered subrule and the section of any numbered rule.
-    affected = set(changed)
-    for key in changed:
-        affected.update([key.split('.')[0], key.rstrip('abcdefghijklmnopqrstuvwxyz')])
-    return sorted(k for k, dependencies in review_map().items()
-                  if affected.intersection(dependencies))
+    from .document import ancestors, _LABEL
+    m.require(all(_LABEL.fullmatch(k) for k in changed), 'DEPENDENCY_INPUT')
+    direct = set(changed)
+    # Ancestors read their children, but do not treat such readers as
+    # direct edits. Otherwise one leaf would invalidate all its siblings.
+    aggregates = {parent for key in direct for parent in ancestors(key)}
+    return sorted(k for k, refs in review_map().items()
+                  if any(ref in direct or ref in aggregates
+                         or not direct.isdisjoint(ancestors(ref)) for ref in refs))
+
+
+def projection_families():
+    """Family closure per named projection, including generated token abilities."""
+    from .state import TOKENS
+    result = families()
+    for name, card in descriptors().items():
+        for ability in card['abilities']:
+            if ability['op'] in ('treasure', 'token'):
+                key = '#treasure' if ability['op'] == 'treasure' else '#creature'
+                result[name] = sorted(set(result[name]).union(
+                    _family(a) for a in TOKENS[ability.get('token_card', key)]['abilities']))
+    return result
 
 
 def review_map():

@@ -19,12 +19,21 @@ PINS = {
     'src/research_knowledge/state.py': '72e4212c17aab336344b8ab4ac21565dc6d4b74d3caadda2b673030e4f3798b6',
 }
 
+# Reviewed PR 282 corrections only. The earlier source inventory stays above.
+CORRECTIONS = {
+    'src/research_knowledge/cards.py': '3cfa065c0828e69098e82fb9f1c182c442c7cc3fd28d3afe9fc38b5ef6a2b32a',
+    'src/research_knowledge/discovery.py': 'ee808fb4e6418d438273fa8b8f235033b7361bbf67845b4c31a1fa5b4a432391',
+    'src/research_knowledge/document.py': 'cd806fa25868d9a0fe8b0e18478d85ee87e9a55a045809b17b510458b0666d35',
+    'src/research_knowledge/effects.py': '58ccc7fb5e34c2eccbbb98e8e3a8a358d1d1a9e43616bd01c3f29eb47be634a8',
+    'src/research_knowledge/local.py': '4ec4cdfdc77c920c771075560ffe0283bb6a3f8766c3acaf2209187c58d9e1d2',
+}
+
 
 def addition(path, root):
     name = path.relative_to(root).as_posix()
     if name not in PINS:
         return False
     if (not path.is_file() or any(x.is_symlink() for x in (path, *path.parents))
-            or path.stat().st_mode & 0o111 or hashlib.sha256(path.read_bytes()).hexdigest() != PINS[name]):
+            or path.stat().st_mode & 0o111 or hashlib.sha256(path.read_bytes()).hexdigest() != CORRECTIONS.get(name, PINS[name])):
         raise AssertionError('knowledge extension changed')
     return True

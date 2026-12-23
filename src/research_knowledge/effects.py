@@ -74,7 +74,7 @@ def make_entry(obj, index, a, *, player=None, **extra):
                 ability=index, effect=a['op'], **extra)
 
 
-def _observes(cards, event, obj, watcher, a):
+def _observes(cards, event, obj, watcher, a, opposing_pairs):
     """Read both sides at the event boundary, before removing a death batch."""
     on = a.get('on')
     if on is None:
@@ -95,9 +95,9 @@ def _observes(cards, event, obj, watcher, a):
                 (on == 'another_own_enter' and own and not same))
     if event != 'death':
         return False
-    if a['op'] == 'undying' and obj['counters'] > 0:
+    if a['op'] == 'undying' and (opposing_pairs or obj['counters'] > 0):
         return False
-    if a['op'] == 'persist' and obj['counters'] < 0:
+    if a['op'] == 'persist' and (opposing_pairs or obj['counters'] < 0):
         return False
     return (on == 'death' or (on == 'own_death' and own) or
             (on == 'self_death' and same) or (on == 'another_death' and own and not same)
@@ -113,6 +113,10 @@ class Transaction:
         self.s['passes'] = 0
         self.events = []
         self.pending = []
+        # Settled states need only the signed net. Within one transaction
+        # preserve unmatched cancellation work per incarnation. Net + pairs
+        # uniquely recovers both counts until the simultaneous checkpoint.
+        self.pairs = {}
 
     def emit(self, event, **fields):
         m.require(len(self.events) < 128, 'EVENT_LIMIT')
@@ -121,11 +125,13 @@ class Transaction:
         return key
 
     def observe(self, event, obj, batch=None):
-        cause = self.emit(event, object=obj['id'], generation=obj['generation'],
+        pairs = self.pairs.get((obj['id'], obj['generation']), 0)
+        snapshot = self._stock(obj, pairs) if event == 'death' else {}
+        cause = self.emit(event, **snapshot, object=obj['id'], generation=obj['generation'],
                           controller=obj['controller'], token=obj['token'], batch=batch)
         for watcher in battlefield(self.s):
             for i, a in enumerate(card(self.cards, watcher)['abilities']):
-                if _observes(self.cards, event, obj, watcher, a):
+                if _observes(self.cards, event, obj, watcher, a, pairs):
                     m.require(len(self.pending) < 8, 'TRIGGER_LIMIT')
                     self.pending.append(make_entry(watcher, i, a, cause=cause))
 
@@ -280,9 +286,21 @@ class Transaction:
             self.change_life(player, -a['loss'])
         return 'resolved'
 
+    @staticmethod
+    def _stock(obj, pairs):
+        return dict(positive=max(0, obj['counters']) + pairs,
+                    negative=max(0, -obj['counters']) + pairs)
+
     def counter(self, obj, n):
-        obj['counters'] += n
-        num(obj['counters'], -m.MAX_QUANTITY)
+        key = obj['id'], obj['generation']
+        stock = self._stock(obj, self.pairs.get(key, 0))
+        positive = stock['positive'] + max(n, 0)
+        negative = stock['negative'] + max(-n, 0)
+        num(positive)
+        num(negative)
+        obj['counters'] = positive - negative
+        if positive and negative:
+            self.pairs[key] = min(positive, negative)
         self.emit('counter', object=obj['id'], delta=n, generation=obj['generation'])
 
     def checkpoint(self):
@@ -301,9 +319,19 @@ class Transaction:
                     raise Gap('TOUGHNESS')
                 if dead:
                     victims.append(obj)
+            # Determine both actions on the same pre-batch population.
+            # Death listeners see the separate counts, including any pairs
+            # that disappear in this batch. Only survivors carry the net
+            # into the next lethality check (e.g. a lost peer bonus).
+            batch = len(self.events)
+            if victims:
+                self.remove(victims)
+            for (key, generation), count in self.pairs.items():
+                self.emit('cancel_counters', object=key, generation=generation,
+                          pairs=count, batch=batch)
+            self.pairs.clear()
             if not victims:
                 break
-            self.remove(victims)
 
     def branches(self, gaps, tick):
         self.checkpoint()

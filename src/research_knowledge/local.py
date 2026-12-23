@@ -24,6 +24,8 @@ _COUNTS = frozenset("""
     faces candidate_cards candidate_families semantic_acceptances admitted
     added_groups removed_groups changed_groups reparented_printings invalidated_groups
     reusable_observations updated_candidates tracked_families affected_families
+    retained_affected_projections retained_unresolved_projections
+    reachable_affected_projections reachable_unresolved_projections
     unresolved_families affected_projections unresolved_projections candidate_reviews candidate_missing candidate_changed
 """.split())
 
@@ -83,15 +85,25 @@ def _impact(old, new):
     checks = impact.pop("subjects")
     changed = {k for k, v in checks.items() if v["impacted"]}
     missing = {k for k, v in checks.items() if v["unavailable"]}
-    roster = cards.families().values()
+    direct = cards.families().values()
+    reachable = cards.projection_families().values()
     hints = old.impact(new, cards.review_map())["subjects"]
+
+    def projections(rows, field, roster=direct):
+        affected = {key for key, row in rows.items() if row[field]}
+        return sum(not affected.isdisjoint(row) for row in roster)
+
     return dict(impact, candidate_reviews=len(hints),
                 candidate_missing=sum(bool(x["unavailable"]) for x in hints.values()),
                 candidate_changed=sum(bool(x["impacted"]) for x in hints.values()),
                 tracked_families=len(checks), affected_families=len(changed),
                 unresolved_families=len(missing),
-                affected_projections=sum(not changed.isdisjoint(row) for row in roster),
-                unresolved_projections=sum(not missing.isdisjoint(row) for row in roster))
+                retained_affected_projections=projections(checks, "impacted"),
+                retained_unresolved_projections=projections(checks, "unavailable"),
+                reachable_affected_projections=projections(hints, "impacted", reachable),
+                reachable_unresolved_projections=projections(hints, "unavailable", reachable),
+                affected_projections=projections(hints, "impacted"),
+                unresolved_projections=projections(hints, "unavailable"))
 
 
 def _execute(home, source, dates, expected):

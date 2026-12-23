@@ -58,6 +58,12 @@ def _parent(label):
     return label[:-2] if len(label) > 2 else None
 
 
+def ancestors(label):
+    """Strict structural ancestry. In particular 605.3 is not 605.30."""
+    while (label := _parent(label)) is not None:
+        yield label
+
+
 def _term(name):
     # Private in-memory equality keys only. Never emitted by graph() or report().
     return 'd' + _digest(' '.join(name.casefold().split())).hex()

@@ -121,14 +121,11 @@ def _inputs(request):
     state.unique(q.get('prefer',[]), goals)
     invalid = q.get('invalidate',[])
     m.require(type(invalid) is list and len(invalid)<=64, 'INVALIDATION')
-    families = cards.families()
+    families = cards.projection_families()
     state.unique(invalid, set().union(*families.values()))
     selected = sorted({o['card'] for o in start['objects']} - state.TOKENS.keys())
-    # Include implicit generated objects even when no Treasure is present yet.
-    # Do not let a change to a payment dependency leak via token production.
+    # Generated families are included in the producer's closure.
     reach = {o['card'] for o in start['objects']}
-    if any(a['op'] == 'treasure' for n in selected for a in defs[n]['abilities']):
-        reach.add('#treasure')
     for token in reach & state.TOKENS.keys():
         families[token] = [cards._family(a) for a in state.TOKENS[token]['abilities']]
     blocked = [name for name in reach if set(invalid).intersection(families[name])]
