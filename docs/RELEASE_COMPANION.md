@@ -1,0 +1,144 @@
+# Private release study for the Owner
+
+Use this on the independently controlled **offline Linux host** described in
+[Standing private study](KNOWLEDGE_INTAKE.md). Leave source files, controls,
+logs and even the count reports there. Do not send them to a phone, chat,
+hosted runner or AI service. This repository supplies no live authorization.
+
+## Start here
+
+From the project root with Python 3.12, the project requirements and Linux
+libseccomp installed, run
+
+```sh
+PYTHONPATH=src python -B -m release_intelligence.companion
+```
+
+Choose a number. Enter alone cancels. The program selects the most recent
+date or pair from the current independently pinned register for that source.
+There is no configuration file, download URL, upload, date entry, account
+selector, approval switch or per-rule prompt.
+
+| Choice | Direct arguments | What happens |
+|---|---|---|
+| 1 | `setup` | Start the isolated worker, check installed software identity and display that public identity for review. No private controls or source needed. |
+| 2, 3 | `check cr`, `check scryfall` | Check current controls, worker startup, file custody and size. Leave the contents unread. |
+| 4, 5 | `inspect cr`, `inspect scryfall` | Verify and process the latest complete eligible release. Return private structural or population counts. |
+| 6, 7 | `compare cr`, `compare scryfall` | Study the two most recent registered releases in order. Return previous, current and impact counts. |
+| 8 | `crosswalk scryfall` | Check whole Card, face and Printing identity candidates on the latest release. Return private counts only. |
+
+For one direct command, append the arguments in the table, for example
+
+```sh
+PYTHONPATH=src python -B -m release_intelligence.companion compare cr
+```
+
+**iPhone reference.** Run the following on a public software checkout to
+generate a standalone guide. Only the guide contains public instructions.
+Open it in a browser with local HTML support and tap a task to reveal the
+command. No script, remote assets, host connection, status sync or passkey
+is involved. It cannot operate a Linux machine, authenticate the Owner or
+show private results. An offline Chromium touch check at 390 × 844 opened and closed all eight
+choices with no page requests or horizontal overflow. No physical iPhone
+or private deployment was tested.
+
+```sh
+PYTHONPATH=src python -B -m release_intelligence.companion phone > release-guide.html
+```
+
+## What still needs the Owner
+
+Count one direct invocation as one command. Using the menu adds one number
+selection per command. The following counts apply **per source**.
+
+* **Already provisioned host, first check and study** — three commands.
+  Run `setup`, then `check` and then the desired study. A working processor
+  and a successful metadata check alone establish no source rights.
+* **First use without controls** — the same three commands plus independent
+  setup work. After `setup`, resolve the following three prerequisites
+  before `check`. These are decision and custody tasks, each potentially
+  involving multiple actions. Their duration and click count are unknown.
+  1. Establish the supported basis for the exact release, access route,
+     original retention, entire mixed input, transient processing and local
+     counts. Confirm the trusted offline host, account, clock and independent
+     custody. For Scryfall this must include incidental fields.
+  2. Use the existing accountable channel to bind the source, operation,
+     installed processor and validity period. Maintain the independent issuer
+     key and reviewed register checkpoint. Follow the
+     [exact V2 file and register contract](KNOWLEDGE_INTAKE.md#operation-record).
+     Never install test keys or construct replacement trust from a local file.
+  3. Establish identity, byte length, provenance and unchanged conditions
+     through an authorized route. Register the release and independently
+     update its checkpoint. Keep the legitimate copy at the digest-named
+     private location. The companion cannot make a first copy or calculate
+     an initial digest to establish eligibility.
+* **Routine study of a provisioned release** — one direct command. Each
+  study performs its own preflight. A separate `check` is optional.
+* **A new equivalent release** — repeat the third custody task above and run
+  one study command. The signed operation may remain applicable. Changes to
+  material conditions require reassessment. An installation change requires
+  a current processor binding even if the underlying source basis survives.
+
+## Read the result
+
+`check` verifies controls and metadata. A same-length substitution can pass
+this step. Content studies verify the complete digest inside the isolated
+processor. Revoked or unusable recent releases stop the operation. There
+is no fallback to earlier inputs. For a deliberate replay of specific dates,
+use the [existing local commands](KNOWLEDGE_INTAKE.md#local-entry-points).
+The companion returns zero on success or cancellation and 2 on refusal.
+On a refusal, follow the bounded diagnostic and resolve the issue through
+the trusted host. Never synchronize a mismatched pin from suspect data.
+
+`inspect` and `compare` call the existing
+[local processor](../src/research_knowledge/local.py). A changed dependency
+or a family name match is a review lead. No automatic semantic acceptance,
+execution or canonical admission follows. The companion verifies the same
+processor and pinned register again before returning. Serialize host updates
+and keep the controls outside Git. The established host trust assumptions,
+size, CPU, memory and time limits remain in force.
+
+### Scryfall identity crosswalk
+
+`crosswalk` runs in a fresh isolated interpreter. It reuses the full PR 282
+population checks, revalidates authority and verifies another complete pass
+against the same identity. The worker transiently maps these fields.
+
+| Source observation | Local candidate |
+|---|---|
+| `oracle_id`, whole name and layout | One `scryfall.oracle.` key per consistent Card group |
+| Ordered face names | Parent key and zero-based position, with one position for a normal Card |
+| Printing `id`, `set`, `collector_number`, `lang` | One `scryfall.printing.` key with its parent and complete printing slot |
+
+Supported shapes are normal and exactly two ordered faces for split,
+transform, modal double-faced, adventure and flip layouts. Unsupported shapes,
+nil IDs, explicit face IDs, malformed slots and ambiguous normalized names or
+slots quarantine
+the entire affected group. The underlying processor rejects malformed primary
+IDs. Missing Card links count separately as unlinked rows. All Printings in
+the input participate in conflict detection. A name alone cannot link records.
+These stricter checks may reduce the counts compared with `inspect`.
+
+The candidates disappear with the worker. Only numeric totals leave it.
+`supported_groups` plus `quarantined_groups` counts identified Cards.
+`eligible_printings` plus `excluded_rows` counts all records. Unlinked rows
+are included in exclusions. `admitted` and `semantic_acceptances` stay zero.
+No stored derivative, catalog reconciliation, destination or authorization
+for a write exists here. An MTGJSON license, grant, fixture profile or market
+adapter cannot authorize Scryfall processing. This mapping cannot enter the
+MTGJSON admission path. Any future live promotion needs its own provider
+basis, reviewed fields and identity reconciliation, authenticated destination,
+quota, transaction, independent checkpoint and recovery controls.
+
+## Reproduce with authored fixtures only
+
+Run on a stable checkout. Editing any inventoried source while the suite is
+running can trigger `PROCESSOR_CHANGED`.
+
+```sh
+PYTHONPATH=.:src:tests python -B -m unittest -v test_release_companion
+```
+
+The tests exercise actual isolated workers with fictional inputs and
+disposable test authority. No live grant, official rules file, provider
+snapshot, online acquisition, real credential or canonical write is tested.
