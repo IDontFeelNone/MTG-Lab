@@ -1,0 +1,3 @@
+sacrifices ['metal', 'forge']
+ready True positive 32 out of 32
+ready False positive 16 out of 32

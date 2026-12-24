@@ -48,6 +48,9 @@ CORRECTIONS = {
 
 
 def addition(path, root):
+    import knowledge_preservation
+    if knowledge_preservation.addition(path, root):
+        return True
     name = path.relative_to(root).as_posix()
     if name not in FILES:
         return False

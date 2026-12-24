@@ -1,0 +1,10 @@
+damage 1 at first check graveyard triggers ['undying'] events [{"id": "4:0", "event": "counter", "object": "wolf", "delta": -1, "generation": 0}, {"id": "4:1", "event": "draw", "player": "A", "amount": 1}, {"id": "4:2", "event": "resolve", "object": "doctor", "generation": 0, "immediate": false, "outcome": "resolved"}, {"id": "4:3", "event": "death", "object": "wolf", "generation": 0, "controller": "A", "token": false, "batch": 3}, {"id": "4:4", "event": "move", "object": "wolf", "generation": 0, "to": "graveyard", "last_controller": "A", "counters": 0, "batch": 3}]
+can return True complete True
+damage 0 at first check battlefield triggers [] events [{"id": "4:0", "event": "counter", "object": "wolf", "delta": -1, "generation": 0}, {"id": "4:1", "event": "draw", "player": "A", "amount": 1}, {"id": "4:2", "event": "resolve", "object": "doctor", "generation": 0, "immediate": false, "outcome": "resolved"}]
+can return False complete True
+605 fixed blocked False candidate families 14 affected cards 80
+605.1 fixed blocked False candidate families 14 affected cards 80
+605.3 fixed blocked False candidate families 9 affected cards 72
+405.6 fixed blocked False candidate families 32 affected cards 72
+605.3b fixed blocked True candidate families 9 affected cards 72
+121.1 fixed blocked False candidate families 4 affected cards 0

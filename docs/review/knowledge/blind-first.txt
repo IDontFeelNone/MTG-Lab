@@ -1,0 +1,35 @@
+test_borrowed_speed_before_conversion (test_knowledge_blind.Blind.test_borrowed_speed_before_conversion) ...
+  test_borrowed_speed_before_conversion (test_knowledge_blind.Blind.test_borrowed_speed_before_conversion) (who='B', depth=5) ... FAIL
+test_cross_controller_population_after_spending (test_knowledge_blind.Blind.test_cross_controller_population_after_spending) ... ok
+test_data_only_new_pair (test_knowledge_blind.Blind.test_data_only_new_pair) ... ok
+test_independent_payment_vs_joint_resource (test_knowledge_blind.Blind.test_independent_payment_vs_joint_resource) ... ok
+test_opaque_sibling_and_pending_liability (test_knowledge_blind.Blind.test_opaque_sibling_and_pending_liability) ... FAIL
+test_persist_and_targeted_drain (test_knowledge_blind.Blind.test_persist_and_targeted_drain) ... ok
+test_replacement_then_entry_across_controllers (test_knowledge_blind.Blind.test_replacement_then_entry_across_controllers) ... ok
+test_response_preserves_extra_unit_or_removes_target (test_knowledge_blind.Blind.test_response_preserves_extra_unit_or_removes_target) ... ok
+test_retrieval_followed_by_second_sacrifice (test_knowledge_blind.Blind.test_retrieval_followed_by_second_sacrifice) ... ok
+
+======================================================================
+FAIL: test_borrowed_speed_before_conversion (test_knowledge_blind.Blind.test_borrowed_speed_before_conversion) (who='B', depth=5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_blind.py", line 70, in test_borrowed_speed_before_conversion
+    self.check(q, expected)
+  File "tests/test_knowledge_blind.py", line 39, in check
+    self.assertIs(response['jointly'], expected)
+AssertionError: True is not False
+
+======================================================================
+FAIL: test_opaque_sibling_and_pending_liability (test_knowledge_blind.Blind.test_opaque_sibling_and_pending_liability)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_knowledge_blind.py", line 158, in test_opaque_sibling_and_pending_liability
+    self.check(q, expected, complete=False)
+  File "tests/test_knowledge_blind.py", line 40, in check
+    self.assertIs(response['complete'], complete)
+AssertionError: True is not False
+
+----------------------------------------------------------------------
+Ran 9 tests in 9.907s
+
+FAILED (failures=2)
