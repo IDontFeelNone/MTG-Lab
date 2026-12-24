@@ -79,7 +79,13 @@ def _map(index, stream):
         if not all(population._text(v) for v in fields):
             bad.add(card)
             continue
-        claim(slots, tuple(map(normalize_name, fields)), card)
+        slot = tuple(map(normalize_name, fields))
+        # Repeating a normalized printing slot within one Card is also
+        # ambiguous. Retain both owners for cross-group quarantine.
+        if slot in slots:
+            bad.update((slots[slot],card))
+        else:
+            slots[slot] = card
         if card is None or card in bad:
             continue
         code, collector, language = fields

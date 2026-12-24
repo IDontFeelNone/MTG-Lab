@@ -6,6 +6,7 @@ from pathlib import Path
 
 from card_intelligence.state_mana import model as m
 from card_rules_pilot import contract
+from query.engine import normalize_name
 from research_knowledge import cards, discovery, document
 from . import dynamics_schema as schema, recognition, roster
 
@@ -68,6 +69,11 @@ def refs(ability, existing):
 
 def _requirements(desc, review):
     families, dependencies, generated = set(), set(), set()
+    # Object existence and state-based processing matter even for a token
+    # with no abilities. Generated templates and initial tokens share these.
+    dependencies.update(('109','110','205','400','704'))
+    if 'creature' in desc['types']:
+        dependencies.add('302')
     pending = list(desc['abilities'])
     while pending:
         a = pending.pop()
@@ -75,6 +81,9 @@ def _requirements(desc, review):
         dependencies.update(refs(a, review))
         token = schema.token_name(a)
         if token and token not in generated:
+            dependencies.add('111')
+            if 'creature' in schema.TOKENS[token]['types']:
+                dependencies.add('302')
             generated.add(token)
             pending.extend(schema.TOKENS[token]['abilities'])
     return sorted(families), sorted(dependencies), sorted(generated)
@@ -89,7 +98,9 @@ def _affected(deps, changes):
 def _key(name):
     m.require(type(name) is str and 0 < len(name) <= 128 and not name.startswith('#')
               and name.strip() == name, 'INVALID_NAME')
-    return ' '.join(name.casefold().split())
+    normalized = normalize_name(name)
+    m.require(normalized and not normalized.startswith('#'), 'INVALID_NAME')
+    return normalized
 
 
 def _record(result, review):
@@ -193,6 +204,7 @@ class Population:
         for name in names:
             if name in schema.TOKENS:
                 families, deps, _ = _requirements(schema.TOKENS[name],review)
+                deps.append('111')
                 m.require(not set(families).intersection(self.unavailable)
                           and not _affected(deps,set(self.changes)), 'TOKEN_REVIEW')
             else:

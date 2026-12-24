@@ -10,7 +10,7 @@ from release_intelligence.population import Population
 
 
 def case(label, names, depth, *tests, pay='', foe='', grave='', tapped='', token='',
-         fresh='', opposing_pay='', steps=(), possible=True, **fields):
+         fresh='', opposing_pay='', steps=(), possible=True, settled=False, **fields):
     items = []
     names = names.split('|')
     for key, name in zip('xyzwv'[:len(names)], names, strict=True):
@@ -30,7 +30,7 @@ def case(label, names, depth, *tests, pay='', foe='', grave='', tapped='', token
     lots.extend(dict(id='reply' + k, kind=k, amount=opposing_pay.count(k), player='B')
                 for k in sorted(set(opposing_pay)))
     state = dict(objects=items, pool=lots, **fields)
-    goal = dict(steps=list(steps), tests=list(tests))
+    goal = dict(steps=list(steps), tests=list(tests), settled=settled)
     return label, dict(state=state, goals=dict(desired=goal), depth=depth, budget=3500), possible
 
 
@@ -66,7 +66,7 @@ def panel():
                life(25), field('z', 'counters', 2))
     yield case('counter amount differs from event size', 'Soulmender|Karlov of the Ghost Council', 7,
                life(21), field('y', 'counters', 2))
-    yield case('extra life does not multiply gain triggers', 'Soulmender|Cleric Class|Epicure of Blood', 7,
+    yield case('extra life does not multiply gain triggers', 'Soulmender|Cleric Class|Epicure of Blood', 10,
                life(22), life(18, 'B'), possible=False)
     yield case('both life multipliers apply', 'Soulmender|Rhox Faithmender|Boon Reflection', 4, life(24))
     yield case('affected player chooses additive first', 'Soulmender|Boon Reflection|Cleric Class', 4, life(24))
@@ -90,12 +90,12 @@ def panel():
                'Soulmender|Hallowed Priest|Cleric Class|Hardened Scales', 7, life(22), field('y', 'counters', 2))
     yield case('gain payoff cannot precede gain', 'Soulmender|Bloodthirsty Aerialist', 6,
                field('y', 'counters', 1), possible=False)
-    yield case('a gained counter no longer rescues departing listener',
+    yield case('a pending counter cannot rescue a departed listener',
                'Soulmender|Hallowed Priest|Prodigal Sorcerer', 11, zone('y'), life(21),
                steps=trigger('counter', object='y'))
     yield case('opposing gain produces no local listener', 'Soulmender|Epicure of Blood', 7,
-               life(20), life(21, 'B'), priority='B', foe='x')
-    yield case('sacrifice changes gain quantity before trigger',
+               life(20), life(21, 'B'), priority='B', foe='x', settled=True)
+    yield case('sacrifice retains toughness without departing modifier',
                'Disciple of Griselbrand|Rhox Faithmender', 4, life(25), zone('y'), pay='C')
 
     # Drawing and depletion, including delayed and independently controlled payoffs.
@@ -168,7 +168,7 @@ def panel():
     yield case('clue sacrifice helps a permanent watcher',
                "Ashnod's Altar|Ulvenwald Mysteries|Bloodbriar|Llanowar Elves", 11,
                field('z', 'counters', 2), score('drawn', 0))
-    yield case('treasure death trigger supplies five-way choice', 'Impulsive Pilferer|Viscera Seer', 5,
+    yield case('treasure death trigger supplies white', 'Impulsive Pilferer|Viscera Seer', 5,
                mana('W', 1), zone('x'), score('scry', 0))
     yield case('treasure cannot be spent before its trigger resolves',
                'Impulsive Pilferer|Viscera Seer', 4, mana('G', 1), possible=False)
@@ -218,11 +218,11 @@ def panel():
     yield case('same body cannot fund two independent sacrifice conversions',
                "Blood Pet|Ashnod's Altar", 2, mana('C', 2), mana('B', 1), possible=False)
     yield case('sacrifice draws without repeating the entry gain',
-               "Ashnod's Altar|Pelakka Wurm", 4, score('drawn', 1), life(20), zone('y'))
+               "Ashnod's Altar|Pelakka Wurm", 7, score('drawn', 1), life(20), zone('y'), settled=True)
 
     # Graveyard races, blink, permanent removal and counter eligibility.
-    yield case('regrow to hand avoids entering draw', 'Phyrexian Reclamation|Elvish Visionary', 4,
-               zone('y', 'hand'), score('drawn', 0), life(18), grave='y', pay='CB')
+    yield case('regrow to hand avoids entering draw', 'Phyrexian Reclamation|Elvish Visionary', 7,
+               zone('y', 'hand'), score('drawn', 0), life(18), settled=True, grave='y', pay='CB')
     yield case('reclamation cannot select opposing graveyard',
                'Phyrexian Reclamation|Birds of Paradise', 4, zone('y', 'hand'),
                grave='y', foe='y', pay='CB', possible=False)
@@ -268,15 +268,15 @@ def panel():
                steps=trigger('destroy', target='y') + [dict(op='activate', object='y')], possible=False)
     yield case('lethal damage starts a separate land destruction trigger',
                'Prodigal Sorcerer|Goblin Gardener|Swamp', 7, zone('y'), zone('z'))
-    yield case('artifact destruction sees returned artifact target',
+    yield case('reanimated Vandal destroys the artifact',
                'Doomed Necromancer|Manic Vandal|Sol Ring', 7, zone('y', 'battlefield'), zone('z'),
                grave='y', pay='B')
     yield case('bounce resolves to owner hand without death drain',
-               "Eldrazi Displacer|Man-o'-War|Zulaport Cutthroat", 7, zone('z', 'hand'),
-               life(20), life(20, 'B'), pay='CCC')
+               "Eldrazi Displacer|Man-o'-War|Zulaport Cutthroat", 10, zone('z', 'hand'),
+               life(20), life(20, 'B'), pay='CCC', settled=True)
     yield case('bounce token ceases without own death reward',
-               'Eldrazi Displacer|Aether Adept|Doomed Traveler', 7, zone('z', 'ceased'),
-               score('tokens', 0), token='z', pay='CCC')
+               'Eldrazi Displacer|Aether Adept|Doomed Traveler', 10, zone('z', 'ceased'),
+               score('tokens', 0), steps=trigger('bounce',object='y',target='z',outcome='resolved'), settled=True, token='z', pay='CCC')
     yield case('reanimation then group untap releases ally',
                'Doomed Necromancer|Village Bell-Ringer|Palladium Myr', 8, mana('C', 2),
                tapped='z', grave='y', pay='B')
@@ -340,8 +340,8 @@ def panel():
 
 
     # Depletion and additional compositional controls.
-    yield case('mill exhausts library without a drawing trigger', 'Perpetual Timepiece|Chasm Skulker', 4,
-               score('milled', 1), score('library', 0), field('y', 'counters', 0), library={'A': 1})
+    yield case('mill exhausts library without a drawing trigger', 'Perpetual Timepiece|Chasm Skulker', 7,
+               score('milled', 1), score('library', 0), field('y', 'counters', 0), settled=True, library={'A': 1})
     yield case('self-mill death trigger and death draw share a finite stock',
                "Ashnod's Altar|Stitcher's Supplier|Grim Haruspex", 7, score('milled', 2),
                score('drawn', 1), library={'A': 3})

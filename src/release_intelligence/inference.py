@@ -35,7 +35,10 @@ def _candidate(row):
     type_line, text = row.get('type_line'),row.get('oracle_text')
     if type(type_line) is not str or type(text) is not str or len(type_line)>200 or len(text)>2048:
         return None
-    base, _, subs = type_line.partition(' — ')
+    base, separator, subs = type_line.partition(' — ')
+    if (base != ' '.join(base.split()) or
+            separator and not re.fullmatch(r"[A-Za-z][A-Za-z'-]*(?: [A-Za-z][A-Za-z'-]*)*",subs)):
+        return None
     if not base.split() or not set(base.split())<=_TYPES or set(subs.split()) & _BASIC:
         return None  # implicit basic-type abilities need a separate pass
     tags = base.lower().split()

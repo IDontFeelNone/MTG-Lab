@@ -23,6 +23,12 @@ class Review(unittest.TestCase):
                 with self.subTest(parent=parent):
                     self.assertEqual(crosswalk(batch).report()['supported_groups'],0)
 
+    def test_noncanonical_type_line(self):
+        from release_intelligence.inference import _candidate
+        for text in ('Artifact — ', 'Artifact — Food // Creature', 'Artifact  Land'):
+            self.assertIsNone(_candidate(dict(layout='normal', type_line=text,
+                                               oracle_text='{T}: Add {U}.')))
+
     def test_label_normalization(self):
         rows = [dict(name=n,types=['artifact'],abilities=['tap: draw 1'])
                 for n in ('Synthetic','Ｓynthetic')]
