@@ -1,0 +1,75 @@
+FFFFFFFF
+======================================================================
+FAIL: test_label_normalization (test_release_review.Review.test_label_normalization)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_release_review.py", line 29, in test_label_normalization
+    with self.assertRaises(Invalid):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Invalid not raised
+
+======================================================================
+FAIL: test_no_ability_does_not_mean_no_rules (test_release_review.Review.test_no_ability_does_not_mean_no_rules) (subject='#creature', dependency='111')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_release_review.py", line 16, in test_no_ability_does_not_mean_no_rules
+    with self.assertRaises(Invalid):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Invalid not raised
+
+======================================================================
+FAIL: test_no_ability_does_not_mean_no_rules (test_release_review.Review.test_no_ability_does_not_mean_no_rules) (subject='#clue', dependency='111')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_release_review.py", line 16, in test_no_ability_does_not_mean_no_rules
+    with self.assertRaises(Invalid):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Invalid not raised
+
+======================================================================
+FAIL: test_no_ability_does_not_mean_no_rules (test_release_review.Review.test_no_ability_does_not_mean_no_rules) (subject='#treasure', dependency='111')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_release_review.py", line 16, in test_no_ability_does_not_mean_no_rules
+    with self.assertRaises(Invalid):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Invalid not raised
+
+======================================================================
+FAIL: test_no_ability_does_not_mean_no_rules (test_release_review.Review.test_no_ability_does_not_mean_no_rules) (subject='#food', dependency='111')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_release_review.py", line 16, in test_no_ability_does_not_mean_no_rules
+    with self.assertRaises(Invalid):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Invalid not raised
+
+======================================================================
+FAIL: test_no_ability_does_not_mean_no_rules (test_release_review.Review.test_no_ability_does_not_mean_no_rules) (subject='#creature', dependency='704.2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_release_review.py", line 16, in test_no_ability_does_not_mean_no_rules
+    with self.assertRaises(Invalid):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Invalid not raised
+
+======================================================================
+FAIL: test_within_group_collision (test_release_review.Review.test_within_group_collision) (parent=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_release_review.py", line 24, in test_within_group_collision
+    self.assertEqual(crosswalk(batch).report()['supported_groups'],0)
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_within_group_collision (test_release_review.Review.test_within_group_collision) (parent=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_release_review.py", line 24, in test_within_group_collision
+    self.assertEqual(crosswalk(batch).report()['supported_groups'],0)
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.140s
+
+FAILED (failures=8)

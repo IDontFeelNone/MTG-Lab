@@ -1,0 +1,32 @@
+test_actual_disjoint_payment_proof (test_release_sources.PublicEvidence.test_actual_disjoint_payment_proof) ... ok
+test_duplicate_color_restrictions_and_competing_modes (test_release_sources.PublicEvidence.test_duplicate_color_restrictions_and_competing_modes) ... ok
+test_no_prefix_or_title_heuristic (test_release_sources.PublicEvidence.test_no_prefix_or_title_heuristic) ... ok
+test_retained_fragment_identity_and_meaning (test_release_sources.PublicEvidence.test_retained_fragment_identity_and_meaning) ... ok
+test_blind_sibling_and_parameter_change (test_release_sources.ScopedReduction.test_blind_sibling_and_parameter_change) ... ok
+test_conflict_quarantine_vs_review_abstention (test_release_sources.ScopedReduction.test_conflict_quarantine_vs_review_abstention) ... ok
+test_fresh_signed_private_reductions (test_release_sources.ScopedReduction.test_fresh_signed_private_reductions) ... ERROR
+test_numeric_output_closed (test_release_sources.ScopedReduction.test_numeric_output_closed) ... ok
+
+======================================================================
+ERROR: test_fresh_signed_private_reductions (test_release_sources.ScopedReduction.test_fresh_signed_private_reductions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_release_sources.py", line 109, in test_fresh_signed_private_reductions
+    reply = companion.study(action,name)['current']
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/release_intelligence/companion.py", line 186, in study
+    return _study(action, source)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "src/release_intelligence/companion.py", line 173, in _study
+    result = {"current": _worker(processor, home, dates if action=="impact" else dates[0], pin, action)}
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/release_intelligence/companion.py", line 139, in _worker
+    _require(run.returncode == 0 and not run.stderr and len(run.stdout) <= 1024,
+  File "src/research_knowledge/policy.py", line 56, in _require
+    raise Refused(code)
+private_research.scope.Refused: LOCAL_PROCESSOR_REFUSED
+
+----------------------------------------------------------------------
+Ran 8 tests in 8.397s
+
+FAILED (errors=1)

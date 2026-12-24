@@ -26,6 +26,8 @@ selector, approval switch or per-rule prompt.
 | 4, 5 | `inspect cr`, `inspect scryfall` | Verify and process the latest complete eligible release. Return private structural or population counts. |
 | 6, 7 | `compare cr`, `compare scryfall` | Study the two most recent registered releases in order. Return previous, current and impact counts. |
 | 8 | `crosswalk scryfall` | Check whole Card, face and Printing identity candidates on the latest release. Return private counts only. |
+| 9 | `recognize scryfall` | Require an eligible complete mixed observation study, screen every printing and run a neutral opening-cost probe. Return counts and whole-group sizing. |
+| 10 | `impact cr` | Compare two eligible rule indices for review impact on all current conditional projections. |
 
 For one direct command, append the arguments in the table, for example
 
@@ -38,7 +40,7 @@ generate a standalone guide. Only the guide contains public instructions.
 Open it in a browser with local HTML support and tap a task to reveal the
 command. No script, remote assets, host connection, status sync or passkey
 is involved. It cannot operate a Linux machine, authenticate the Owner or
-show private results. An offline Chromium touch check at 390 × 844 opened and closed all eight
+show private results. An offline Chromium touch check at 390 × 844 opened and closed all ten
 choices with no page requests or horizontal overflow. No physical iPhone
 or private deployment was tested.
 
@@ -142,3 +144,35 @@ PYTHONPATH=.:src:tests python -B -m unittest -v test_release_companion
 The tests exercise actual isolated workers with fictional inputs and
 disposable test authority. No live grant, official rules file, provider
 snapshot, online acquisition, real credential or canonical write is tested.
+
+## Eligibility of the extended operations
+
+Bind the actual new processor and operation before use. The scope and basis
+must include the complete input, transient interpretation and the particular
+local aggregates. An old processor approval cannot run these reducers.
+No eligible profile or official payload ships here.
+
+The recognition probe reads the same checked bytes again in isolation.
+It requires normalized identity correspondence, a normal single face,
+supported type data, agreement across Printings and complete line matches
+for the narrow tap-production or paid tap-draw syntax. Even one unknown
+sibling withholds that group. The probe asks whether a ready permanent has
+an opening activation with no mana and no other objects. This distinguishes
+having a candidate binding from being able to pay. Each distinct shape is
+exercised once in memory. No result upgrades a source or an interpretation.
+The narrow ASCII subtype grammar and individual resource ceilings can
+exclude legitimate inputs. A failed worker emits no partial success.
+
+The dry group projection keeps factual identities separate from the ability
+probe. It sizes whole groups at 25 Printings and previews the first eight
+batches without issuing an approval. `deferred_groups` means remaining
+within-size groups. A production Scryfall admission contract is absent.
+The PR 281 authenticated continuation accepts only its original source
+and test boundary. Reusing that profile here would violate its scope.
+
+The rule impact probe follows release index dependencies and review leads
+including generated objects. Its category counts can overlap. The review
+count is their union. These numbers are local review priorities and cannot
+authorize a calculation. Pass the affected or missing selectors as
+`changes` to a conditional Population when developing authored examples.
+Never export a restricted index to a research client.
