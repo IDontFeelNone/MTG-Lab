@@ -1,3 +1,7 @@
+> **Historical review.** This ledger describes the original PR head
+> `5f3a7e7a`. Use the [corrective review](correction/README.md) for the
+> current head, evidence and reproduction instructions.
+
 # Independent review and acceptance ledger
 
 **Partial delivery.** Engineering evidence is positive for conditional reasoning.

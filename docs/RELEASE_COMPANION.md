@@ -7,6 +7,11 @@ hosted runner or AI service. This repository supplies no live authorization.
 
 ## Start here
 
+For a new account, use the [installation wizard](RELEASE_SETUP.md) first.
+It handles custody checks, permissions, processor identification, register
+installation, content verification, recovery and a local stop. The command
+chooser below remains available for already provisioned studies.
+
 From the project root with Python 3.12, the project requirements and Linux
 libseccomp installed, run
 
@@ -28,6 +33,7 @@ selector, approval switch or per-rule prompt.
 | 8 | `crosswalk scryfall` | Check whole Card, face and Printing identity candidates on the latest release. Return private counts only. |
 | 9 | `recognize scryfall` | Require an eligible complete mixed observation study, screen every printing and run a neutral opening-cost probe. Return counts and whole-group sizing. |
 | 10 | `impact cr` | Compare two eligible rule indices for review impact on all current conditional projections. |
+| 11 | `reassess scryfall` | Recheck two complete registered inputs and compare mechanically eligible groups by stable ID. |
 
 For one direct command, append the arguments in the table, for example
 
@@ -40,7 +46,7 @@ generate a standalone guide. Only the guide contains public instructions.
 Open it in a browser with local HTML support and tap a task to reveal the
 command. No script, remote assets, host connection, status sync or passkey
 is involved. It cannot operate a Linux machine, authenticate the Owner or
-show private results. An offline Chromium touch check at 390 × 844 opened and closed all ten
+show private results. An offline Chromium touch check at 390 × 844 opened and closed all eleven
 choices with no page requests or horizontal overflow. No physical iPhone
 or private deployment was tested.
 
@@ -155,7 +161,7 @@ No eligible profile or official payload ships here.
 The recognition probe reads the same checked bytes again in isolation.
 It requires normalized identity correspondence, a normal single face,
 supported type data, agreement across Printings and complete line matches
-for the narrow tap-production or paid tap-draw syntax. Even one unknown
+under the [extraction contract](RELEASE_EXTRACTION.md). Even one unknown
 sibling withholds that group. The probe asks whether a ready permanent has
 an opening activation with no mana and no other objects. This distinguishes
 having a candidate binding from being able to pay. Each distinct shape is
@@ -163,10 +169,28 @@ exercised once in memory. No result upgrades a source or an interpretation.
 The narrow ASCII subtype grammar and individual resource ceilings can
 exclude legitimate inputs. A failed worker emits no partial success.
 
+The funding probe considers the largest fixed unrestricted tap and the
+cheapest ordinary generic draw on separate, single-ability objects. It
+checks a five-edge route, whether the tap can be preserved and whether
+the draw is enabled compared with removing the source. It excludes draws
+larger than the declared 40-card library, life expenditure and untap costs.
+Only numeric trial, success and conflict counts leave the worker. Zero
+trials make no population-wide impossibility claim.
+
+The reassessment worker reauthenticates both releases, reconciles the full
+printing groups and recomputes the changed projection set in memory. Gains
+and losses include added and removed identities. Strengthened and weakened
+are the subsets previously or subsequently withheld at extraction. These
+figures exclude identity quarantine. The census comparison in choice 7
+separately tracks moved Printings. Recompilation counts changed or new
+eligible premises. Every release is freshly read and observations are
+checked again even when mechanical compilation can be shared.
+
 The dry group projection keeps factual identities separate from the ability
 probe. It sizes whole groups at 25 Printings and previews the first eight
 batches without issuing an approval. `deferred_groups` means remaining
-within-size groups. A production Scryfall admission contract is absent.
+within-size groups. A separate [disposable transaction](RELEASE_ADMISSION.md) exercises the
+provider-specific mapping. No live Scryfall admission contract is installed.
 The PR 281 authenticated continuation accepts only its original source
 and test boundary. Reusing that profile here would violate its scope.
 
