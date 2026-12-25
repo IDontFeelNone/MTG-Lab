@@ -36,10 +36,7 @@ def _inputs(request, population):
     raw = q['state']
     m.require(type(raw) is dict and type(raw.get('objects')) is list and all(
         type(x) is dict and type(x.get('card')) is str for x in raw['objects']), 'OBJECTS')
-    names = sorted({o['card'] for o in raw['objects']})
-    catalog = population.select(names)
-    start = dynamics.initial(raw,catalog)
-    ids = tuple(o['id'] for o in start['objects'])
+    ids = tuple(o.get('id') for o in raw['objects'])
     goals = q['goals']
     m.require(type(goals) is dict and 1<=len(goals)<=4,'GOALS')
     for name,g in goals.items():
@@ -47,6 +44,8 @@ def _inputs(request, population):
         _goal(g,ids)
     _goal(q.get('checkpoint',{}),ids,True)
     state.unique(q.get('prefer',[]),goals)
+    catalog = population.select(raw['objects'], goals=(*goals.values(), q.get('checkpoint',{})))
+    start = dynamics.initial(raw,catalog)
     return q,catalog,start,pin(dict(query=q,population=population._revision, order=list(goals)))
 
 

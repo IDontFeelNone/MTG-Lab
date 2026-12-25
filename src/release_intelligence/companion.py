@@ -26,6 +26,7 @@ _CHOICES = (
     ("Check card identity links", ("crosswalk", BULK)),
     ("Test supported source observations", ("recognize", BULK)),
     ("Identify projections needing rules review", ("impact", CR)),
+    ("Reassess observations across two card releases", ("reassess", BULK)),
 )
 
 
@@ -87,35 +88,52 @@ def _child(processor, date, pin, mode):
         _require(checked()==(old,new) and processor==policy.implementation())
         return impact
 
-    _require(mode in ('crosswalk','recognize'))
+    _require(mode in ('crosswalk','recognize','reassess'))
+    dates = tuple(date) if mode=='reassess' else (date,)
+    _require(len(dates)==(2 if mode=='reassess' else 1))
 
     def live():
-        release, = policy._authorize(home, BULK, (date,), processor)
-        _require(release.scope_pin == pin, "CHECKPOINT_MISMATCH")
-        return release
+        records = policy._authorize(home, BULK, dates, processor)
+        _require(all(r.scope_pin==pin for r in records), "CHECKPOINT_MISMATCH")
+        return records
 
-    index = local._process(home, live(), None)
-    release = live()
-    path = home / ".mtglab-inputs" / release.sha256
-    stream, stamp = policy._private_file(path, release.size)
-    with stream:
-        reader = local._Reader(stream, release)
-        result = scryfall._map(index, reader)
-        reader.verify()
-        _require(stamp == policy._regular(path, release.size), "MUTATED_INPUT")
-    counts = scryfall._validate(result.report())
-    if mode=='recognize':
-        _require(live()==release)
-        stream, original = policy._private_file(path,release.size)
+    releases = live()
+
+    def analyze(release, prior):
+        _require(live()==releases)
+        index = local._process(home, release, None)
+        _require(live()==releases)
+        path = home / ".mtglab-inputs" / release.sha256
+        stream, stamp = policy._private_file(path, release.size)
+        with stream:
+            reader = local._Reader(stream, release)
+            result = scryfall._map(index, reader)
+            reader.verify()
+            _require(stamp == policy._regular(path, release.size), "MUTATED_INPUT")
+        counts = scryfall._validate(result.report())
+        if mode=='crosswalk':
+            return counts
+        _require(live()==releases)
+        stream, original = policy._private_file(path, release.size)
         with stream:
             _require(original==stamp)
-            reader = local._Reader(stream,release)
-            from .batches import _preview
-            counts = dict(inference._reduce(reader,result), **_preview(result,date,release.sha256))
+            reader = local._Reader(stream, release)
+            if mode=='recognize':
+                from .batches import _preview
+                value = dict(inference._reduce(reader,result,release=release.sha256),
+                             **_preview(result,release.date,release.sha256))
+            else:
+                value = inference._assess(reader,result,release=release.sha256,
+                                          previous=None if prior is None else prior[0])
             reader.verify()
             _require(stamp==policy._regular(path,release.size),'MUTATED_INPUT')
-    _require(processor == policy.implementation() and live() == release)
-    return counts
+        return value
+
+    first = analyze(releases[0], None)
+    value = (inference._movement(first, analyze(releases[1], first))
+             if mode=='reassess' else first)
+    _require(processor==policy.implementation() and live()==releases)
+    return value
 
 
 _WORKER = """
@@ -144,6 +162,9 @@ def _worker(processor, home=None, date=None, pin=None, mode=None):
         _require(type(result) is dict and set(result) == {"isolated"}
                  and result["isolated"] is True, "OUTPUT_SCOPE")
         return result
+    if mode=='reassess':
+        from . import inference
+        return inference._validate_movement(result)
     if mode in ('impact','recognize'):
         from . import inference
         return inference._validate(result,mode=='impact',plan=mode=='recognize')
@@ -165,13 +186,13 @@ def _study(action, source):
              (action, source) in {args for _, args in _CHOICES}, "INVALID_CHOICE")
     home = Path(pwd.getpwuid(os.geteuid()).pw_dir)
     processor = policy.implementation()
-    dates, pin = _latest(home, source, 2 if action in ("compare","impact") else 1)
+    dates, pin = _latest(home, source, 2 if action in ("compare","impact","reassess") else 1)
     before = _preflight(home, source, dates, processor, pin)
     if action == "check":
         _worker(processor)
         result = {"metadata_checked": True}
-    elif action in ("recognize","crosswalk","impact"):
-        result = {"current": _worker(processor, home, dates if action=="impact" else dates[0], pin, action)}
+    elif action in ("recognize","crosswalk","impact","reassess"):
+        result = {"current": _worker(processor, home, dates if action in ("impact","reassess") else dates[0], pin, action)}
     else:
         result = local.inspect_release(source, dates[-1],
                                        previous=dates[0] if len(dates) == 2 else None)

@@ -5,6 +5,9 @@ from . import evidence, insights, population, search
 
 
 def demo(key):
+    if key=='retained':
+        from .retained import study
+        return study()
     if key=='inventory':
         pop = population.Population()
         return dict(pop.report(), priorities=insights.priorities(pop))
@@ -15,7 +18,7 @@ def demo(key):
     if key=='pairs':
         return evidence.research(('U','B'))
     if key not in ('return','coffers','port','tokens','clue','kitchen','payoff','draw'):
-        raise SystemExit('Choose inventory, feedback, study, pairs, return, coffers, port, tokens, '
+        raise SystemExit('Choose retained, inventory, feedback, study, pairs, return, coffers, port, tokens, '
                          'clue, kitchen, payoff or draw')
     request = insights.example(key)
     report = search.compare(request)

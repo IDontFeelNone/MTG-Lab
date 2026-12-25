@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 from copy import deepcopy
 from hashlib import sha256
+from itertools import islice
 from pathlib import Path
 
 from card_intelligence.state_mana import model as m
@@ -42,14 +43,19 @@ def refs(ability, existing):
             rules.update(('405','608'))
     if op in schema.STATIC:
         rules.update(('611','613','614','616'))
-    if ability.get('tap') or op in ('tap','untap','untap_all','haste'):
+    if (ability.get('tap') or ability.get('untap') or event in ('tap','untap')
+            or op in ('tap','untap','untap_all','haste','enter_tapped')):
         rules.update(('107','302','702'))
     if op == 'mana' or 'cost' in ability:
         rules.update(('106','107','605'))
     if 'target' in ability or op == 'shrink_draw':
         rules.add('115')
-    if op in ('token','treasure','food','clue') or 'token' in event:
+    if op in ('token','treasure','food','clue','double_tokens') or 'token' in event:
         rules.update(('111','614','616'))
+    if op in ('extra_counter','double_counters'):
+        rules.add('122')
+    if op in ('extra_life','double_life'):
+        rules.add('119')
     if op in ('damage','counter','shrink_draw','undying','persist') or event == 'counter':
         rules.update(('120','122','614','616','702'))
     if op in ('drain','gain','lose','damage') or event in schema.LIFE or any(
@@ -60,10 +66,12 @@ def refs(ability, existing):
     if 'sacrifice' in ability or op in ('blink','return','return_target','regrow','scry',
                                        'destroy','bounce','mill') or event:
         rules.update(('700','701'))
-    if 'sacrifice' in event or ability.get('sacrifice') in ('food','clue','treasure'):
+    if 'sacrifice' in event or ability.get('sacrifice') in ('food','clue','treasure','token'):
         rules.update(('111','205','701'))
     if 'enter' in event or op=='enter_tapped':
         rules.update(('603','614','616'))
+    if '111' in rules:
+        rules.add('704.5d')
     return rules
 
 
@@ -81,7 +89,7 @@ def _requirements(desc, review):
         dependencies.update(refs(a, review))
         token = schema.token_name(a)
         if token and token not in generated:
-            dependencies.add('111')
+            dependencies.update(TOKEN_RULES)
             if 'creature' in schema.TOKENS[token]['types']:
                 dependencies.add('302')
             generated.add(token)
@@ -89,7 +97,16 @@ def _requirements(desc, review):
     return sorted(families), sorted(dependencies), sorted(generated)
 
 
+TOKEN_RULES = ('111', '704.5d')
+
+
 def _affected(deps, changes):
+    if not changes:
+        return False
+    # This leaf concerns token disappearance. The 704 aggregate remains
+    # conservative for changes outside this specifically partitioned leaf.
+    if '111' not in deps and '704.5d' not in deps:
+        changes = changes - {'704.5d'}
     # A changed child invalidates consumers of its aggregate, never an unrelated sibling.
     return any(k in changes or not changes.isdisjoint(document.ancestors(k)) for k in deps) or any(
         not set(deps).isdisjoint(document.ancestors(k)) for k in changes)
@@ -112,25 +129,57 @@ def _record(result, review):
     return dict(result, families=groups, depends=dependencies, tokens=tokens)
 
 
-def _bind(rows, old, review):
-    original = cards.descriptors()
+# Keep catalog admission independent of board and reachability limits.
+MAX_ROWS = 150_000
+MAX_INPUT = 128 << 20
+BLOCK = 256
+
+
+def _blocks(rows):
+    it = iter(rows)
+    while block := list(islice(it, BLOCK)):
+        yield block
+
+
+def _stream(rows):
+    m.require(not isinstance(rows, (str, bytes, dict)) and hasattr(rows, '__iter__'),
+              'POPULATION_LIMIT')
+    count = size = 0
+    for block in _blocks(rows):
+        count += len(block)
+        m.require(count <= MAX_ROWS, 'POPULATION_LIMIT')
+        for row in block:
+            item = m.own(row, 8192)
+            m.require(type(item) is dict, 'ROW')
+            encoded = contract.canonical(item)
+            size += len(encoded)
+            m.require(size <= MAX_INPUT, 'POPULATION_LIMIT')
+            yield item, 'sha256:' + sha256(encoded).hexdigest()
+
+
+def _bind(rows, old, review, retained):
+    original = cards.descriptors() if retained else {}
     seen = {_key(name) for name in original}
-    m.require(type(rows) is list and len(rows) <= 3500, 'POPULATION_LIMIT')
-    out, n = {}, 0
-    for row in rows:
-        item = m.own(row, 8192)
-        m.require(type(item) is dict, 'ROW')
+    out, n, shapes = {}, 0, {}
+    for item, identity in _stream(rows):
         name = item.get('name')
         key = _key(name)
         m.require(key not in seen, 'AMBIGUOUS_CARD')
         seen.add(key)
-        identity = pin(item)
         if name in old and old[name]['evidence'] == identity:
             out[name] = deepcopy(old[name])
         else:
             n += 1
-            out[name] = dict(_record(recognition.recognize(item), review),
-                             evidence=identity, origin='authored-observation')
+            # Share only the name-independent compiler result in this one
+            # pass. Each subject owns its own provenance and mutable copy.
+            del item['name']
+            shape = pin(item)
+            if shape not in shapes:
+                if len(shapes) == BLOCK:
+                    shapes.clear()
+                shapes[shape] = _record(recognition.recognize(item), review)
+            out[name] = dict(deepcopy(shapes[shape]), evidence=identity,
+                             origin='authored-observation')
     for name,d in original.items():
         if name in old:
             out[name] = deepcopy(old[name])
@@ -148,12 +197,16 @@ class Population:
     Rows carry authored premises only. No persistent approvals. Keep a previous
     instance for rollback or reconstruct it from its original row set and inputs.
     """
-    def __init__(self, rows=None, *, release='project-v1', unavailable=(), changes=()):
+    def __init__(self, rows=None, *, release='project-v1', unavailable=(), changes=(),
+                 retained=True):
+        m.require(type(retained) is bool, 'POPULATION_PROFILE')
+        self._retained = retained
         self._refresh(roster.rows() if rows is None else rows, release, unavailable, changes, {})
 
     def revise(self, rows, *, release=None, unavailable=None, changes=None):
         self.check()
         dest = object.__new__(Population)
+        dest._retained = self._retained
         dest._refresh(rows, self.release if release is None else release,
                       self.unavailable if unavailable is None else unavailable,
                       self.changes if changes is None else changes, self._records)
@@ -170,21 +223,30 @@ class Population:
         self.changes = tuple(sorted(set(changes)))
         self.unavailable = tuple(sorted(set(unavailable)))
         self.release = release
-        self._records, self.recompiled = _bind(rows, old, cards.review_map())
+        self._records, self.recompiled = _bind(rows, old, cards.review_map(), self._retained)
         self._excluded = {}
-        changed = set(changes)
+        changed, withdrawn = set(changes), set(unavailable)
+        affected = {}
         for name,r in self._records.items():
             gaps = list(r['gaps'])
-            if _affected(r['depends'],changed):
+            deps = tuple(r['depends'])
+            if deps not in affected:
+                affected[deps] = _affected(deps, changed)
+            if affected[deps]:
                 gaps.append('rule-review')
-            gaps.extend('family/'+k for k in sorted(set(unavailable).intersection(r['families'])))
+            gaps.extend('family/'+k for k in sorted(withdrawn.intersection(r['families'])))
             if gaps or r['descriptor'] is None:
                 self._excluded[name] = gaps
         self._revision = self._digest()
 
     def _digest(self):
-        return pin(dict(implementation=LOADED, release=self.release, records=self._records,
-                        excluded=self._excluded, unavailable=list(self.unavailable),
+        # Canonical sorted keys, bounded serialization and fresh checks of
+        # all mutable record bytes. No partial revision survives an exception.
+        def root(table):
+            return [pin([[k,table[k]] for k in keys]) for keys in _blocks(sorted(table))]
+        return pin(dict(implementation=LOADED, release=self.release, retained=self._retained,
+                        records=root(self._records),
+                        excluded=root(self._excluded), unavailable=list(self.unavailable),
                         changes=list(self.changes)))
 
     def check(self):
@@ -198,24 +260,51 @@ class Population:
     def record(self, name):
         return deepcopy(dict(self._records[name], blocks=self._excluded.get(name,[])))
 
-    def select(self, names):
+    def instance(self, obj):
+        """Assess an instance separately from its ordinary Card projection."""
         self.check()
-        out, review = {}, cards.review_map()
-        for name in names:
-            if name in schema.TOKENS:
-                families, deps, _ = _requirements(schema.TOKENS[name],review)
-                deps.append('111')
-                m.require(not set(families).intersection(self.unavailable)
-                          and not _affected(deps,set(self.changes)), 'TOKEN_REVIEW')
-            else:
-                m.require(name in self._records and name not in self._excluded, 'NO_BINDING')
+        return self._instance(obj)
+
+    def _instance(self, obj):
+        m.require(type(obj) is dict and type(obj.get('card')) is str and
+                  type(obj.get('token', False)) is bool, 'OBJECT')
+        name = obj['card']
+        if name in schema.TOKENS:
+            m.require(obj.get('token', True), 'OBJECT')
+            families, deps, _ = _requirements(schema.TOKENS[name], cards.review_map())
+            blocks = ['family/'+k for k in sorted(set(families).intersection(self.unavailable))]
+        else:
+            m.require(name in self._records, 'NO_BINDING')
+            row = self.record(name)
+            deps, blocks = row['depends'], row['blocks']
+        if obj.get('token') or name in schema.TOKENS:
+            deps = sorted(set(deps).union(TOKEN_RULES))
+        if _affected(deps, set(self.changes)) and 'rule-review' not in blocks:
+            blocks.append('rule-review')
+        return dict(card=name, depends=deps, blocks=blocks)
+
+    def select(self, names, *, goals=()):
+        """Check every instance before deduplicating names into the catalog."""
+        self.check()
+        out = {}
+        for obj in names:
+            item = self._instance(dict(card=obj) if type(obj) is str else obj)
+            name = item['card']
+            m.require(not item['blocks'], 'TOKEN_REVIEW' if name in schema.TOKENS else 'NO_BINDING')
+            if name not in schema.TOKENS:
                 out[name] = deepcopy(self._records[name]['descriptor'])
-        if set(names).intersection(cards.HISTORICAL):
+        goals = tuple(goals)
+        if any(test['field']=='tokens' or test['field']=='zone' and test['value']=='ceased'
+               for g in goals for test in g.get('tests', [])) or any(
+                step.get('effect') in ('token','food','clue','treasure')
+                for g in goals for step in g.get('steps', [])):
+            m.require(not _affected(TOKEN_RULES, set(self.changes)), 'TOKEN_REVIEW')
+        if set(out).intersection(cards.HISTORICAL):
             cards.inventory()
         return schema.catalog(out)
 
     def report(self):
-        enabled = self.descriptors()
+        enabled = {n:r['descriptor'] for n,r in self._records.items() if n not in self._excluded}
         groups, obstacles = defaultdict(set), defaultdict(set)
         for name,r in self._records.items():
             if name in enabled:
