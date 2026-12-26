@@ -1,5 +1,7 @@
 # Real-Card Knowledge Expansion and Comprehensive Rules Integration V1
 
+See the [release-bound successor](RELEASE_INTELLIGENCE.md) for new conditional research and operational limits.
+
 Architecture v13 stays ACTIVE APPROVED and Decision 017 stays Accepted.
 For single-owner noncommercial research, apply the following policy to new
 operations. The old blanket Comprehensive Rules HOLD is historical. Older

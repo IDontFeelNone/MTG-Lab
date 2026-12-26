@@ -1,0 +1,13 @@
+F.
+======================================================================
+FAIL: test_challenges (test_release_blind.TestBlindRecognition.test_challenges) (group='adverse', name='Blasting Station', hypothesis='unsupported sacrifice retained')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_release_blind.py", line 282, in test_challenges
+    self.assertIn(row["outcome"], ("TP", "TN"), row)
+AssertionError: 'FP' not found in ('TP', 'TN') : {'subject': 'Blasting Station', 'family': 'sacrifice and untap', 'request': {'name': 'Blasting Station', 'types': ['artifact'], 'abilities': ['tap, sacrifice another creature: deal 1 to target creature'], 'exclusions': []}, 'note': 'unsupported sacrifice retained', 'expected': None, 'status': 'unsupported', 'group': 'adverse', 'historical': False, 'outcome': 'FP', 'abstained': False, 'actual': [{'tap': True, 'sacrifice': 'another', 'op': 'damage', 'target': 'creature'}], 'actual_status': 'recognized', 'gaps': [], 'differences': []}
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.038s
+
+FAILED (failures=1)
