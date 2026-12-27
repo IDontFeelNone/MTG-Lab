@@ -1,0 +1,138 @@
+"""Private, conditional analysis. No file I/O, user code, admission or release activation."""
+from collections import Counter
+import json
+
+from card_intelligence.state_mana import model as m
+from card_rules_pilot import contract
+from release_intelligence import dynamics, extraction, roster, search, retained
+from release_intelligence.population import Population, LOADED, pin
+
+ENGINE = 'sha256:8712d22624adc77a2862caea41cf6f5f8e4dc532f96d202cd1a740d7385f2de2'
+
+
+def _unique(pairs):
+    result = dict(pairs)
+    m.require(len(result) == len(pairs), 'DUPLICATE')
+    return result
+
+
+def _project(obs, expand):
+    """Reconcile all siblings. Additional equivalences require complete line matches."""
+    m.fields(obs, ('name', 'type', 'lines'), ('toughness',))
+    name, lines = obs['name'], obs['lines']
+    m.require(isinstance(name, str) and 0 < len(name) <= 96 and
+              isinstance(lines, str) and len(lines) <= 2048, 'OBSERVATION')
+    row = dict(layout='normal', type_line=obs['type'], oracle_text=lines,
+               toughness=obs.get('toughness'))
+    baseline = extraction.extract(row)
+    adjusted = False
+    if expand and baseline['status'] in ('unsupported','partial'):
+        # Only translate exact unconditional costs and effects. Reject qualifiers,
+        # counterexamples with additional conditions and unknown siblings.
+        normalized = []
+        for line in lines.split('\n'):
+            if line == 'When this creature dies, investigate.':
+                line = 'When this creature dies, create a Clue token.'
+            if line == 'Whenever you sacrifice an artifact, investigate.':
+                line = 'Whenever you sacrifice an artifact, create a Clue token.'
+            if line.endswith(': Investigate.') and line.count(': ') == 1:
+                line = line[:-len('Investigate.')] + 'Create a Clue token.'
+            normalized.append(line)
+        adjusted = True
+        baseline = extraction.extract(dict(row, oracle_text='\n'.join(normalized)))
+    if baseline['descriptor'] is None:
+        return None, baseline['reason']
+    return dict(baseline['normalized'], name=name, exclusions=['authored-slice'] + (['clue-only-no-investigate-listeners'] if adjusted else [])), None
+
+
+def _spec(data):
+    m.fields(data, (), ('notes','changes','unavailable','investigate'))
+    notes = data.get('notes', [])
+    m.require(type(notes) is list and len(notes) <= 5000 and
+              type(data.get('investigate', True)) is bool, 'LIBRARY_LIMIT')
+    rows, rejected = roster.rows(), {}
+    from query.engine import normalize_name
+    from research_knowledge import cards
+    seen = {normalize_name(r['name']) for r in rows} | {normalize_name(k) for k in cards.descriptors()}
+    for note in notes:
+        result, reason = _project(note, data.get('investigate', True))
+        key = normalize_name(note['name'])
+        m.require(key and key not in seen, 'DUPLICATE')
+        seen.add(key)
+        if reason:
+            rejected[note['name']] = reason
+        else:
+            rows.append(result)
+    return dict(rows=rows, changes=data.get('changes', []),
+                unavailable=data.get('unavailable', []),
+                release=pin(sorted(notes, key=lambda x:x['name']))), rejected
+
+
+def _library(p, rejected):
+    inventory = p.report()
+    keys = ('descriptor', 'blocks', 'families', 'depends', 'exclusions', 'status')
+    records = []
+    for name in sorted(p._records):
+        record = p.record(name)
+        records.append(dict(name=name, **{k:record[k] for k in keys}))
+    return dict(inventory=inventory, cards=records, rejected=rejected,
+                gaps=Counter(rejected.values()), revision=inventory['revision'])
+
+
+def _study(msg, p):
+    query = msg['query']
+    if msg['op'] == 'replay':
+        report = search.replay(query, msg['report'], msg['report']['report_id'], population=p)
+    else:
+        report = search.compare(query, population=p)
+    q, defs, start, _ = search._inputs(query, p)
+    opening, gaps = dynamics.edges(start, defs)
+    deps = [p._instance(o) for o in q['state']['objects']]
+    frames = {}
+    witness = report['witness']
+    if witness:
+        finals = search.verify(query, witness, population=p)
+        for label, steps in witness['routes'].items():
+            cur = start
+            frames[label] = []
+            for action in witness['prefix'] + steps:
+                cur, = [s for a, s in dynamics.edges(cur, defs)[0]
+                        if contract.canonical(action) == contract.canonical(a)]
+                frames[label].append(dict(action=action, state=cur))
+            contract.exact(cur, finals[label])
+    return dict(report=report, start=start, opening=[a for a, _ in opening],
+                opening_gaps=gaps, dependencies=deps, frames=frames)
+
+
+def _handle(msg):
+    m.require(LOADED == ENGINE, 'ENGINE_VERSION')
+    op = msg['op']
+    if op == 'historical':
+        return retained.study()
+    spec, rejected = _spec(msg['library'])
+    if op == 'revise':
+        before, old_gaps = _spec(msg['previous'])
+        prior = Population(**before)
+        revised = prior.revise(**spec)
+        m.require(revised.check() == Population(**spec).check(), 'REBUILD_DISAGREEMENT')
+        delta = revised.delta(prior)
+        return dict(_library(revised, rejected), delta=delta,
+                    prior_abstentions=len(old_gaps))
+    p = Population(**spec)
+    if op == 'inventory':
+        return _library(p, rejected)
+    m.require(op in ('compare','replay'), 'OPERATION')
+    return _study(msg,p)
+
+
+def call(raw):
+    try:
+        m.require(type(raw) is str and len(raw.encode()) <= 4 << 20, 'INPUT_LIMIT')
+        result = _handle(json.loads(raw, object_pairs_hook=_unique))
+        output = json.dumps(result, separators=(',', ':'), allow_nan=False)
+        m.require(len(output) <= 12 << 20, 'OUTPUT_LIMIT')
+        return output
+    except m.Invalid as exc:
+        return json.dumps(dict(error=exc.code))
+    except Exception:
+        return '{"error":"CHECK_INPUT_OR_VERSION"}'
