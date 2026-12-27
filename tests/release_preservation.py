@@ -43,11 +43,15 @@ FIRST_CORRECTION = {
 }
 
 
-CURRENT = {
+FAILED_DIAGNOSTICS = {
     **FIRST_CORRECTION,
     'src/release_intelligence/inference.py': '57172396d2eba76f1a63b52e2a352818868ffbc8d11daf5d969df483e3b8f790',
     'src/release_intelligence/companion.py': '4a3558c70e292de1c6d64342d7aef407c5e1ecec51efa18714e0b4b439bed160',
 }
+
+
+CURRENT = {**FAILED_DIAGNOSTICS,
+           'src/release_intelligence/inference.py': '937304698a55639494640137c243e0ca5add225ee8fb3b84ef0ae8b5cf5b0638'}
 
 
 def addition(path, root):

@@ -52,7 +52,7 @@ def _inventory(stream, candidates):
         fingerprint = pin([row.get('object'),row.get('layout'),facts])
         if key in groups:
             if fingerprint != groups[key][0]:
-                groups[key] = (None, 'printing-disagreement', None)
+                groups[key] = (None, 'printing-disagreement', None, True)
             continue
         # Within this verified pass, only complete, mechanically identical
         # shapes share a parse. Names/IDs never select an interpretation.
@@ -60,10 +60,8 @@ def _inventory(stream, candidates):
             if len(forms) == 512:
                 forms.clear()
             result = extraction.extract(row)
-            reason = result['reason']
-            if result['status'] == 'conflict':
-                reason = 'conflict/' + reason
-            forms[fingerprint] = reason, result['normalized']
+            forms[fingerprint] = (result['reason'], result['normalized'],
+                                  result['status'] == 'conflict')
         groups[key] = (fingerprint, *forms[fingerprint])
     _require(count == candidates.rows and groups.keys() == candidates.cards.keys()
              and len(seen) == sum(len(g.printings) for g in candidates.cards.values()))
@@ -81,9 +79,12 @@ def _assess(stream, candidates, *, release, previous=None, changes=None, unavail
     groups = _inventory(stream, candidates)
     census = [pin([k, asdict(candidates.cards[k]), groups[k][0]]) for k in sorted(groups)]
     version = pin([extraction.VERSION, release, census])
-    gaps = {k:reason for k, (_, reason, premise) in groups.items() if premise is None}
+    # Stable diagnostics and accounting categories have independent lifetimes.
+    rejected = {k:(reason, conflict) for k, (_, reason, premise, conflict) in groups.items()
+                if premise is None}
+    gaps = {k:item[0] for k,item in rejected.items()}
     def premises():
-        for key, (_, _, premise) in groups.items():
+        for key, (_, _, premise, _) in groups.items():
             if premise is not None:
                 yield dict(premise, name=key, exclusions=['conditional-provider-slice'])
     options = dict(release=version, changes=changes, unavailable=unavailable)
@@ -98,6 +99,7 @@ def _assess(stream, candidates, *, release, previous=None, changes=None, unavail
         blocks = pop.record(key)['blocks']
         if blocks:
             gaps[key] = blocks[0]
+    pop._assessment_rejections = rejected
     pop._assessment_parent = previous.check() if previous is not None else None
     return pop, gaps
 
@@ -214,8 +216,11 @@ def _census(assessment):
         reasons and gaps[key] == reasons[0] for key, reasons in pop._excluded.items()),
         'OUTPUT_SCOPE')
     rejected = gaps.keys() - stored
-    conflicts = sum(gaps[k] == 'printing-disagreement' or gaps[k].startswith('conflict/')
-                    for k in rejected)
+    diagnostics = pop._assessment_rejections
+    _require(rejected == diagnostics.keys() and all(
+        gaps[k] == reason and type(conflict) is bool
+        for k, (reason, conflict) in diagnostics.items()), 'OUTPUT_SCOPE')
+    conflicts = sum(conflict for _, conflict in diagnostics.values())
     return (stored | rejected, stored - blocked, dict(
         stored=len(stored), blocked=len(blocked), conflicts=conflicts,
         unsupported=len(rejected)-conflicts, supplied=len(stored)+len(rejected)))
