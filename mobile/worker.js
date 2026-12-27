@@ -16,7 +16,8 @@ sys.path[:0] = ['/lab/src', '/lab/mobile']
 # Permit the transitive module import only. No lock operation can succeed.
 import types
 if sys.platform == 'emscripten':
-    sys.modules['fcntl'] = types.ModuleType('fcntl')
+    for unavailable in ('fcntl', 'resource', 'pwd', 'grp'):
+        sys.modules[unavailable] = types.ModuleType(unavailable)
 from bridge import call
 `);
   return py.globals.get('call');
