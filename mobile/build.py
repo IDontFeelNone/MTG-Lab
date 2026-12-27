@@ -51,6 +51,7 @@ def build(runtime, out):
     seen = set()
 
     def add(name):
+        name = name.replace("_","-").lower()
         if name in seen:
             return
         seen.add(name)
