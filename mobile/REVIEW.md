@@ -102,3 +102,17 @@ The upstream reason-string correction is now included. The Python inventory
 is sha256:8431fe916426006874536e6ee9433de1b333c5183da57c79033de14e7c537026. The web interpreter
 binding follows that inventory. All historical results above retain their
 original scope. No unreviewed application change is imported into PR #283.
+
+## Final preservation check
+
+The first PR workflow 52179429117 refused six inventory assertions because
+the temporary browser workflow added a file to the controlled 82. The
+application, browser tests and all other code stay unchanged. Remove just
+that workflow from the submitted tree. Every controlled inventory test
+and the approved V3 workflow stay unmodified. Reproduce with the developer
+instructions or the exact historical recipe in commit 746d658b40386848a01f0a86b83c9dee0b3d5eea.
+The historical compatibility job 161351331724 verified this application on
+network-isolated WebKit and Chromium, including the two fresh blind cases,
+the diagnostic regression and two batches of six native replays. The asset
+version was 15efe43c95947dee7e2d5430e2f220eb7dcd4955e2121ccdeb73cdde3a7d9de1.
+This version is independent of test workflows and review documents.
