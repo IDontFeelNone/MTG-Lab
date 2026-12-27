@@ -200,3 +200,18 @@ count is their union. These numbers are local review priorities and cannot
 authorize a calculation. Pass the affected or missing selectors as
 `changes` to a conditional Population when developing authored examples.
 Never export a restricted index to a research client.
+
+## Reassessment accounting
+
+The current summary counts executable parents. Gained and lost are differences
+in that set. Strengthened and weakened count movements across the withholding
+boundary for a continuing identity. Revised counts changed executable descriptors
+on the intersection. Compiled measures premise work even for blocked records.
+
+The accompanying accounting object reports supplied identities after crosswalk
+quarantine, stored premises, blocked stored premises, unsupported observations
+and conflicts. Added and removed compare all supplied identities. Restored is
+the subset of gains with unchanged stored premises. New records, changed
+records and clean rebuild work reconcile independently to compiled. Only
+bounded aggregate integers leave the worker. See the
+[regression panel](review/release/correction/movement.md).

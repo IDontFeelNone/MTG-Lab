@@ -101,7 +101,7 @@ class Movement(TestCase):
                   'conflicts unsupported blocked supplied stored').split()
         prior = assess(start, unavailable=['draw'])
         for rows, off, changes, counts in (
-            (a,['fixed-production'],[],(3,3,3,3,0,4,1,1,1,0,1,3,7,6)),
+            (a,['fixed-production'],[],(3,3,2,2,1,4,1,1,1,0,1,3,7,6)),
             (b,[],[],(3,6,4,1,1,2,3,0,0,1,0,0,7,6)),
             (b[::-1],['fixed-production'],['121.1'],(6,0,0,6,0,0,0,0,0,1,0,6,7,6)),
             (b,[],[],(0,6,6,0,0,0,6,0,0,1,0,0,7,6)),
@@ -115,3 +115,20 @@ class Movement(TestCase):
             self.assertEqual(current[0].check(), clean[0].check())
             self.assertEqual(current[1], clean[1])
             prior = current
+
+    def test_historical_model_for_original_sixteen(self):
+        # Recompute the superseded equations with the original two observations.
+        # This test intentionally keeps the defect visible, never as a fallback.
+        outcomes = []
+        for (a,b,left), (c,d,right) in product(CONFIG, repeat=2):
+            old = assess(list(BOTH), unavailable=a, changes=b)[0]
+            new = assess(list(BOTH), previous=old, unavailable=c, changes=d)[0]
+            delta = new.delta(old)
+            if (len(old._records)-len(delta['lost']) != len(new._records)-len(delta['gained'])
+                    or new.recompiled != len(delta['gained'])+len(delta['revised'])):
+                outcomes.append('OUTPUT_SCOPE')
+            elif len(old._records) != len(left) or len(new._records) != len(right):
+                outcomes.append('double-count')
+            else:
+                outcomes.append('correct')
+        self.assertCountEqual(outcomes, ['OUTPUT_SCOPE']*12 + ['double-count']*3 + ['correct'])
