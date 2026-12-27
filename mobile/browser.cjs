@@ -94,6 +94,19 @@ async function test(engine) {
     await tap('demoCards');await page.getByText('Enabled draw').waitFor();
     await tap('home');await tap('prices');await page.waitForSelector('#first');
     await tap('fund');await page.waitForSelector('#payment h2');
+    console.log(engine.name(),'priced',await page.locator('#first option').count());
+    // Attempt a failed write while retaining the previous encrypted snapshot.
+    assert.ok(await page.evaluate(async()=>{
+      const old=await Vault.read();
+      let refused=false;
+      try{await Vault.save(session,{...stateOf(),oversize:'x'.repeat(16000001)});}
+      catch(err){refused=err.message==='STORAGE';}
+      return refused && JSON.stringify(old)===JSON.stringify(await Vault.read());
+    }));
+    await tap('more');await tap('sources');
+    await page.setInputFiles('#sample',path.join(root,'observations.json'));
+    await tap('analyze');await page.getByText('Enabled draw').waitFor();
+    await tap('saved');await page.getByText('Needs recheck').waitFor();
     // Disposable authenticated encryption only. Plaintext and metadata must
     // not be visible in a browser storage dump. Keep the old CAS for a race.
     const backup=await page.evaluate(async()=>{
@@ -122,6 +135,8 @@ async function test(engine) {
     await page.getByText('Enter your original backup passphrase twice to restore.').waitFor();
     await enter(true);
     assert.deepEqual(await page.evaluate(()=>[config().notes.length,stateOf().saved.length]),[1,1]);
+    await tap('more');await tap('lock');await page.waitForSelector('#phrase');
+    assert.equal(await page.locator('[data-do="preset:0"]').count(),0);
     console.log(engine.name(),'backup bytes',backup.length,'tamper, stale writer, cancel, restart and restore passed');
     console.log(engine.name(),'offline interactions, reload, replay, recognition and invalidation checked');
   } catch(error) {

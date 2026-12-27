@@ -81,3 +81,37 @@ class Phone(unittest.TestCase):
             goals=dict(mana=dict(tests=[dict(field='pool',player='A',value=1)])))))
         self.assertIsNone(unknown['report']['jointly'])
         self.assertFalse(unknown['report']['complete'])
+
+    def test_blind_persist_and_alternative_value(self):
+        note = dict(name='Putrid Goblin', type='Creature', toughness='2', lines='Persist')
+        q = dict(state=dict(objects=[dict(id='x',card="Ashnod's Altar"),
+                                     dict(id='y',card=note['name'])]), depth=5,budget=600,
+                 goals=dict(yielding=dict(settled=True,tests=[dict(field='pool',kind='C',
+                                                   player='A',value=4,compare='ge')]),
+                            keep=dict(settled=True,tests=[dict(field='zone',object='y',
+                                                                 value='battlefield')])))
+        msg = dict(library=dict(notes=[note]),op='compare',query=q)
+        result = lab._handle(msg)
+        r = result['report']
+        self.assertTrue(r['complete'] and r['separately'])
+        self.assertFalse(r['jointly'])
+        self.assertEqual(lab._handle(dict(msg,op='replay',report=r)),result)
+        thin = lab._handle(dict(msg,library=dict(notes=[dict(note,toughness='1')])))['report']
+        self.assertTrue(thin['complete'])
+        self.assertFalse(thin['separately'])
+        self.assertFalse(thin['jointly'])
+
+    def test_blind_material_siblings_and_target_controls(self):
+        def projection(text, label='Goblin Sharpshooter'):
+            return lab._project(dict(name=label,type='Creature',toughness='1',lines=text),True)[0]
+        line = '{T}: Deal 1 damage to any target.'
+        expected = ['tap: deal 1 to target any']
+        self.assertEqual(projection(line)['abilities'],expected)
+        self.assertEqual(projection(line,'Treasure')['abilities'],expected)
+        self.assertEqual(projection('{2}, {T}: Deal 1 damage to target creature.')['abilities'],
+                         ['pay 2, tap: deal 1 to target creature'])
+        self.assertIsNone(projection('{T}: Deal 1 damage to target creature with flying.'))
+        self.assertIsNone(projection(line+'\nThis creature does not untap in your untap step.'
+                                     +'\nWhenever a creature dies, untap this creature.'))
+        self.assertIsNone(projection('Persist only while you control a black creature.',
+                                     'Wingrattle Scarecrow'))
