@@ -69,7 +69,8 @@ async function test(engine) {
       assert.equal(state[0],![2,3].includes(i));
       assert.ok(state[4] <= 375);
     }
-    console.log(require('node:child_process').execFileSync('python',['mobile/parity.py'],{
+    if(process.env.REPORT_DIR)fs.writeFileSync(path.join(process.env.REPORT_DIR,engine.name()+'.json'),JSON.stringify(parity),{flag:'wx'});
+    else console.log(require('node:child_process').execFileSync('python',['mobile/parity.py'],{
       env:{...process.env,PYTHONPATH:'src'},input:JSON.stringify(parity),encoding:'utf8'}));
     await tap('save');
     await page.waitForSelector('[data-do="replay:0"]');

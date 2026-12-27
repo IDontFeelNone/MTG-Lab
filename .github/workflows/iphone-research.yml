@@ -33,7 +33,15 @@ jobs:
           PYTHONPATH=.reviewed/src:.reviewed/tests python mobile/reproduce.py before
           PYTHONPATH=src:tests python mobile/reproduce.py after
           export NODE_PATH="$RUNNER_TEMP/lab/node_modules"
-          PYTHONPATH=src:tests python -m unittest -v test_release_binding test_release_admission test_phone_lab
+          PYTHONPATH=src:tests python -m unittest -v test_release_binding test_release_admission test_phone_lab test_release_corrections.Provider.test_type_line_end_to_end_abstention test_release_movement.Movement.test_sealed_conflict_is_orthogonal_to_public_reason_and_restoration
           python mobile/build.py "$NODE_PATH/pyodide" "$RUNNER_TEMP/site"
-          "$RUNNER_TEMP/lab/node_modules/.bin/playwright" install --with-deps webkit chromium
-          node mobile/browser.cjs "$RUNNER_TEMP/site"
+      - name: Run offline tests with the matching browser image
+        run: |
+          mkdir "$RUNNER_TEMP/output"
+          docker run --rm --init --network none --ipc=private --shm-size=1g \
+            -v "$PWD/mobile:/work/mobile:ro" -v "$RUNNER_TEMP/site:/site:ro" \
+            -v "$RUNNER_TEMP/lab/node_modules:/work/node_modules:ro" \
+            -v "$RUNNER_TEMP/output:/reports" -w /work -e REPORT_DIR=/reports \
+            mcr.microsoft.com/playwright:v1.56.1-noble node mobile/browser.cjs /site
+          PYTHONPATH=src python mobile/parity.py < "$RUNNER_TEMP/output/webkit.json"
+          PYTHONPATH=src python mobile/parity.py < "$RUNNER_TEMP/output/chromium.json"

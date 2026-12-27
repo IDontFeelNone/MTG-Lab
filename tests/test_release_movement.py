@@ -132,3 +132,15 @@ class Movement(TestCase):
             else:
                 outcomes.append('correct')
         self.assertCountEqual(outcomes, ['OUTPUT_SCOPE']*12 + ['double-count']*3 + ['correct'])
+
+    def test_sealed_conflict_is_orthogonal_to_public_reason_and_restoration(self):
+        rows = [group(71, produced_mana=['R']), group(72, 'Extra.'), group(73, DRAW)]
+        prior = assess(rows, unavailable=['draw'])
+        current = assess(rows[::-1], previous=prior[0], unavailable=[])
+        self.assertCountEqual(current[1].values(), ['contradictory-produced-mana', 'unsupported-text'])
+        self.assertTrue(current[1].items() <= prior[1].items())
+        result = inference._movement(prior, current)
+        self.assertEqual([result[k] for k in (
+            'old_conflicts','conflicts','unsupported','old_blocked','blocked',
+            'previous','current','gained','restored','compiled','supplied','stored')],
+            [1,1,1,1,0,0,1,1,1,0,3,1])

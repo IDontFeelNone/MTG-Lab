@@ -8,7 +8,7 @@ from card_rules_pilot import contract
 from release_intelligence import dynamics, extraction, roster, search, retained, insights
 from release_intelligence.population import Population, LOADED, pin, _affected
 
-ENGINE = 'sha256:03c316eba41885d82e21f9a2bee59b6dfa4f0bd65c921ffb00d6be01367d48d2'
+ENGINE = 'sha256:8431fe916426006874536e6ee9433de1b333c5183da57c79033de14e7c537026'
 
 
 def _unique(pairs):

@@ -1,6 +1,6 @@
 # Offline research engineering checkpoint
 
-This change depends on the draft correction 008c4a4c394e79ab99eb652aeed6c4667813b937
+This change depends on the draft correction c0bd4758084c3789c346da7ae821c1d81d399add
 in PR #283. Review only the delta above it. Reconcile the eventual approved
 main before consideration for merge. Neither draft is authorized for release.
 
@@ -89,3 +89,16 @@ release binding. A separate durable admission authority and rollback anchor
 are absent on the phone. No personal account, source text, private grant,
 credential or full real corpus belongs in test evidence. Keep this draft on
 hold until required local and hosted validation and PM review.
+
+## Reconciliation
+
+Run 52176212303 passed all 20 Python methods including both blind controls
+and then exceeded the focused timeout fetching Ubuntu dependencies. No
+browser pass is credited for that run. Pin the matching Playwright browser
+image and run it without external networking. Check its saved test-only
+reports in separate native processes. Discard all temporary files on job exit.
+
+The upstream reason-string correction is now included. The Python inventory
+is sha256:8431fe916426006874536e6ee9433de1b333c5183da57c79033de14e7c537026. The web interpreter
+binding follows that inventory. All historical results above retain their
+original scope. No unreviewed application change is imported into PR #283.
