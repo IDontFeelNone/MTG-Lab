@@ -12,6 +12,11 @@ async function boot() {
 import sys, os
 os.chdir('/lab')
 sys.path[:0] = ['/lab/src', '/lab/mobile']
+# Browser builds cannot publish, lock or administer provider files.
+# Permit the transitive module import only. No lock operation can succeed.
+import types
+if sys.platform == 'emscripten':
+    sys.modules['fcntl'] = types.ModuleType('fcntl')
 from bridge import call
 `);
   return py.globals.get('call');

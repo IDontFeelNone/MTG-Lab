@@ -20,13 +20,10 @@ async function test(engine) {
     const ctx = await browser.newContext({viewport:{width:375,height:720},isMobile:true,hasTouch:true});
     const page = await ctx.newPage();
     page.on('pageerror',e=>console.log('Test error',e.message));
-    page.on('console',x=>console.log(x.type(),x.text().slice(0,300)));
+    page.on('console',x=>console.log(x.type(),x.text().slice(-600)));
     await page.goto('http://127.0.0.1:'+server.address().port);
-    await page.evaluate(async () => {
-      await navigator.serviceWorker.register('./sw.js');
-      await navigator.serviceWorker.ready;
-    });
-    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    page.setDefaultTimeout(60000);
+    await page.waitForSelector('#repeat');
     await ctx.setOffline(true);
     await page.reload();
     const started = Date.now();
@@ -42,6 +39,41 @@ async function test(engine) {
     }));
     console.log(engine.name(), 'offline boot ms',Date.now()-started, JSON.stringify(stats).slice(0,160));
     assert.equal(stats.available,678);
+    const tap=code=>page.locator('[data-do="'+code+'"]').first().tap();
+    const phrase='disposable demonstration phrase';
+    const enter=async(first)=>{
+      await page.fill('#phrase',phrase);
+      if(first) await page.fill('#repeat',phrase);
+      await page.locator('#entry button').tap();
+      await page.waitForSelector('[data-do="preset:0"]');
+    };
+    await enter(true);
+    for(const i of [0,1,2,3,4,5]){
+      await tap('home'); await tap('preset:'+i);
+      const before=Date.now();
+      await tap('find'); await page.waitForSelector('[data-do="save"]');
+      const state=await page.evaluate(()=>[last.report.jointly,last.report.separately,last.report.complete,
+        last.report.metrics.work,document.documentElement.scrollWidth]);
+      console.log(engine.name(),'case',i,Date.now()-before,state);
+      assert.equal(state[0],![2,3].includes(i));
+      assert.ok(state[4] <= 375);
+    }
+    await tap('save');
+    await page.waitForSelector('[data-do="replay:0"]');
+    await page.reload();await enter(false);await tap('saved');await tap('replay:0');
+    await page.waitForSelector('[data-do="save"]');
+    await tap('home');await tap('historical');await page.getByText('Can the land respond?',{exact:true}).last().waitFor();
+    await page.waitForSelector('article h2');
+    await tap('home');await tap('update');
+    await page.fill('#name','Fresh object');await page.fill('#lines','{T}: Investigate.');
+    await tap('addNote');await page.waitForSelector('[data-do="gaps"]');
+    assert.deepEqual(await page.evaluate(()=>stateOf().lastChange.gained),['Fresh object']);
+    await tap('gaps');await tap('toggle');await page.getByText('Library updated').waitFor();
+    assert.deepEqual(await page.evaluate(()=>stateOf().lastChange.lost),['Fresh object']);
+    await tap('more');await tap('rules');await page.fill('#changed','111.7');await tap('review');
+    await page.getByText('Library updated').waitFor();
+    assert.ok(await page.evaluate(()=>stateOf().lastChange.lost.includes('Sprouting Thrinax')));
+    console.log(engine.name(),'offline interactions, reload, replay, recognition and invalidation checked');
   } finally { await browser.close(); }
 }
 server.listen(0,'127.0.0.1',async()=>{
