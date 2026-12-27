@@ -29,8 +29,24 @@ def package(out):
     sys.path.insert(0, str(ROOT/'src'))
     from release_intelligence import evidence
     files.extend(evidence.PUBLIC)
-    files.append('mobile/bridge.py')
+    # Only public canonical identity, label and printed price. No Oracle,
+    # source documents, private snapshots or acquisition files.
+    from query.engine import CanonicalQueryEngine, normalize_name
+    from collections import Counter
+    db = CanonicalQueryEngine('magic',data_root=ROOT/'data',games_root=ROOT/'data/canonical/games')
+    cards = list(db.entities(entity_type='card'))
+    freq = Counter(normalize_name(c.canonical_values['name']) for c in cards)
+    costs = {}
+    for c in cards:
+        values = c.canonical_values
+        if (values.get('layout') == 'normal' and freq[normalize_name(values['name'])] == 1
+                and evidence._prices(values.get('mana_cost'))):
+            costs[c.canonical_identity] = [values['name'], values['mana_cost']]
+    inventory = dict(snapshot=db.snapshot().snapshot_id, cards=len(cards),
+                     printings=len(db.entities(entity_type='printing')), costs=costs)
+    files.extend(['mobile/bridge.py','mobile/study_files.py','mobile/example_scope.py'])
     with ZipFile(out/'native.zip','w') as archive:
+        archive.writestr(ZipInfo('mobile/prices.json'),json.dumps(inventory,sort_keys=True))
         for path in sorted(set(files)):
             data = git('show','HEAD:'+path)
             if digest(data) != evidence.PUBLIC.get(path, digest(data)):
@@ -41,6 +57,7 @@ def package(out):
 def build(runtime, out):
     if json.loads((runtime/'package.json').read_text())['version'] != VERSION:
         raise ValueError('Interpreter version')
+    subprocess.run(['git','-C',ROOT,'diff','--exit-code','HEAD','--','mobile','src','data'],check=True)
     out.mkdir(parents=True, exist_ok=False)
     package(out)
     for name in ('pyodide.js','pyodide.asm.js','pyodide.asm.wasm','python_stdlib.zip',
@@ -77,9 +94,11 @@ def build(runtime, out):
             (out/name).write_bytes(png())
         else:
             shutil.copyfile(HERE/name, out/name)
+    for name in ('earlier.txt','later.txt','observations.json'):
+        shutil.copyfile(HERE/'samples'/name, out/name)
     assets = {f.name:digest(f.read_bytes()) for f in sorted(out.iterdir())}
     table = json.dumps(assets, sort_keys=True)
-    version = digest(table.encode())
+    version = digest(table.encode()+(HERE/'sw.js').read_bytes())
     (out/'sw.js').write_text('const ASSETS = '+table+';\nconst VERSION = "'+version+'";\n'
                              +(HERE/'sw.js').read_text())
     print('Build',version,len(assets),sum(f.stat().st_size for f in out.iterdir()),'bytes')

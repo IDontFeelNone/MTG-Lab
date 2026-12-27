@@ -18,17 +18,19 @@ import types
 if sys.platform == 'emscripten':
     for unavailable in ('fcntl', 'resource', 'pwd', 'grp'):
         sys.modules[unavailable] = types.ModuleType(unavailable)
-from bridge import call
+from bridge import call\nfrom study_files import files
 `);
-  return py.globals.get('call');
+  return {invoke:py.globals.get('call'), inspect:py.globals.get('files')};
 }
 self.onmessage = async ({data}) => {
   let readyForData=false;
   try {
     ready ||= boot();
-    const invoke = await ready;
+    const {invoke,inspect} = await ready;
     readyForData=true;
-    const value = JSON.parse(invoke(JSON.stringify(data)));
+    const value = data.op==='files'
+      ? JSON.parse(inspect(new Uint8Array(data.first),data.second?new Uint8Array(data.second):undefined))
+      : JSON.parse(invoke(JSON.stringify(data)));
     postMessage(value);
   } catch (problem) {
     if (!readyForData) console.error('Engine installation',String(problem).slice(-512));

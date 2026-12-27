@@ -1,0 +1,38 @@
+[
+  {
+    "object": "card",
+    "id": "00000000-0000-0000-0000-000000000001",
+    "oracle_id": "00000000-0000-0000-0000-000000000011",
+    "name": "Lab 0",
+    "set": "lab",
+    "lang": "en",
+    "layout": "normal",
+    "type_line": "Artifact",
+    "collector_number": "1",
+    "oracle_text": "{T}: Add {C}{C}."
+  },
+  {
+    "object": "card",
+    "id": "00000000-0000-0000-0000-000000000002",
+    "oracle_id": "00000000-0000-0000-0000-000000000012",
+    "name": "Lab 1",
+    "set": "lab",
+    "lang": "en",
+    "layout": "normal",
+    "type_line": "Artifact",
+    "collector_number": "2",
+    "oracle_text": "{2}, {T}: Draw a card."
+  },
+  {
+    "object": "card",
+    "id": "00000000-0000-0000-0000-000000000003",
+    "oracle_id": "00000000-0000-0000-0000-000000000013",
+    "name": "Lab 2",
+    "set": "lab",
+    "lang": "en",
+    "layout": "normal",
+    "type_line": "Artifact",
+    "collector_number": "3",
+    "oracle_text": "Uninterpreted action."
+  }
+]

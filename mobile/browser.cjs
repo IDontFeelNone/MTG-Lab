@@ -3,7 +3,12 @@ const {webkit, chromium} = require('playwright');
 const fs = require('node:fs'), http = require('node:http'), path = require('node:path');
 const assert = require('node:assert/strict');
 const root = process.argv[2];
+let disconnected = false;
 const server = http.createServer((req,res) => {
+  if(disconnected) {
+    console.log('Blocked offline origin request',req.url);
+    req.socket.destroy();return;
+  }
   const name = req.url === '/' ? 'index.html' : req.url.slice(1);
   if (!name || name !== path.basename(name) || !fs.existsSync(path.join(root,name))) {
     res.writeHead(404); return res.end();
@@ -19,12 +24,16 @@ async function test(engine) {
   try {
     const ctx = await browser.newContext({viewport:{width:375,height:720},isMobile:true,hasTouch:true});
     const page = await ctx.newPage();
+    page.on('requestfailed',r=>console.log('Request failed',r.url(),r.failure()?.errorText));
     page.on('pageerror',e=>console.log('Test error',e.message));
     page.on('console',x=>console.log(x.type(),x.text().slice(-600)));
     await page.goto('http://127.0.0.1:'+server.address().port);
     page.setDefaultTimeout(60000);
     await page.waitForSelector('#repeat');
-    await ctx.setOffline(true);
+    disconnected=true;
+    // Playwright WebKit offline mode cancels navigations before the worker
+    // can respond. Destroy every origin socket in both browsers instead.
+    if(engine===chromium)await ctx.setOffline(true);
     await page.reload();
     const started = Date.now();
     const stats = await page.evaluate(() => new Promise((resolve,reject)=>{
@@ -73,8 +82,13 @@ async function test(engine) {
     await tap('more');await tap('rules');await page.fill('#changed','111.7');await tap('review');
     await page.getByText('Library updated').waitFor();
     assert.ok(await page.evaluate(()=>stateOf().lastChange.lost.includes('Sprouting Thrinax')));
+    await tap('more');await tap('sources');await tap('demoRules');
+    await page.waitForSelector('#receipt h2');assert.ok((await page.innerText('#receipt')).includes('Units'));
+    await tap('demoCards');await page.getByText('Enabled draw').waitFor();
+    await tap('home');await tap('prices');await page.waitForSelector('#first');
+    await tap('fund');await page.waitForSelector('#payment h2');
     console.log(engine.name(),'offline interactions, reload, replay, recognition and invalidation checked');
-  } finally { await browser.close(); }
+  } finally { await browser.close();disconnected=false; }
 }
 server.listen(0,'127.0.0.1',async()=>{
   try { for (const engine of [chromium,webkit]) await test(engine); }

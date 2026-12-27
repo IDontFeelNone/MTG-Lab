@@ -7,7 +7,7 @@ const btn=(title,action,style='')=>'<button type="button" class="'+style+'" data
 const heading=(name,kicker)=>'<small>'+esc(kicker)+'</small><h1>'+esc(name)+'</h1>';
 const pill=s=>'<span class="pill">'+esc(s)+'</span>';
 const facts=data=>'<div class="facts">'+Object.entries(data).map(([k,v])=>'<div><b>'+esc(v)+'</b>'+esc(k)+'</div>').join('')+'</div>';
-const input=(label,id,value,min,max)=>'<label>'+esc(label)+'<input type="number" inputmode="numeric" id="'+id+'" min="'+min+'" max="'+max+'" value="'+value+'"></label>';
+const input=(label,id,value,min,max)=>'<label>'+esc(label)+'<input type="number" inputmode="numeric" id="'+id+'" min="'+min+'" max="'+max+'" value="'+esc(value)+'"></label>';
 const options=(list,current)=>list.map(s=>'<option '+(s===current?'selected':'')+'>'+esc(s)+'</option>').join('');
 const link=(label,action,sub)=>'<button class="link" data-do="'+esc(action)+'"><span>'+esc(label)+'<em>'+esc(sub)+'</em></span>›</button>';
 const peek=(name,items)=>'<details><summary>'+esc(name)+'</summary>'+items+'</details>';
@@ -85,7 +85,7 @@ function stop(){
 }
 function lock(){
   epoch++;stop();library=session=draft=last=activeBackup=null;
-  $('app').replaceChildren();info('');locked().catch(()=>info(messages.STORAGE));
+  $('app').replaceChildren();document.querySelector('nav').replaceChildren();info('');locked().catch(()=>info(messages.STORAGE));
 }
 function run(payload){
   return new Promise((resolve,reject)=>{
@@ -97,24 +97,28 @@ function run(payload){
     engine.onmessage=({data})=>{
       ms=Math.round(performance.now()-t);
       rejectJob=null;info();
-      if(data.error) reject(Error(data.error));else resolve(data);
+      if(data.error){if(data.error==='RESTART')stop(); reject(Error(data.error));}else resolve(data);
     };
     engine.postMessage(payload);
   });
 }
 async function unlock(){
+  const stamp=epoch;
   const password=$('phrase').value;
   if($('repeat') && password!==$('repeat').value) throw Error('LOCKED');
+  if($('restore')?.files?.length&&!activeBackup) throw Error('LOCKED');
   const existing=await Vault.read();
   if(existing && activeBackup) throw Error('STALE');
   const candidate=await Vault.unlock(password,existing || activeBackup);
   const data=candidate.state || {schema:1,saved:[],library:{notes:[],changes:[],unavailable:[],investigate:true}};
+  if(stamp!==epoch) return;
   const inventory=await run({op:'inventory',library:data.library});
   if(!existing) {
     candidate.id=null;
     await Vault.save(candidate,data);
     navigator.storage?.persist?.().catch(()=>{});
   }
+  if(stamp!==epoch) return;
   session=candidate;library=inventory;activeBackup=null;
   home();
 }
@@ -131,6 +135,7 @@ function home(){
     link('Update knowledge','update','Add observations or review dependencies')+
     link('Research priorities','gaps','See what blocks a computation')+
     '<h2>Explore questions</h2>'+presets.slice(1).map(([name,,, ,sub],i)=>link(name,'preset:'+(i+1),sub)).join('')+
+    link('Compare two payments','prices','Recorded costs and the value of another mana source')+
     link('Can the land respond?','historical','Compare two expenses using retained evidence'));
 }
 function cardRows(){
@@ -194,8 +199,9 @@ async function find(saved){
   if(!saved) sync();
   const q=saved?.query || query(draft);
   if(!q.state.objects.length) throw Error('INPUT');
-  const pending={draft:saved?.draft||draft,query:q};
+  const pending=structuredClone({draft:saved?.draft||draft,query:q});
   await Vault.save(session,{...stateOf(),pending});
+  if(!session)return;
   const answer=await run({op:saved?'replay':'compare',library:config(),query:q,report:saved?.report});
   await Vault.save(session,{...stateOf(),pending:null});
   last={...answer,...pending};
@@ -314,9 +320,35 @@ function diagnostics(){
 }
 
 function sources(){
-  render(heading('Private source files','ELIGIBILITY')+
-    '<p>No official release or Scryfall payload has a verified mobile processing basis in this build. Do not select a restricted file. The lab can still process original observations.</p>'+
-    btn('Add an observation','update','primary')+btn('View rules','rules'));
+  render(heading('Local files','PROJECT SAMPLES')+
+    '<p>These examples exercise whole-document analysis and provider reconciliation. No official or private release is approved for this processor. Do not select other files.</p>'+
+    btn('Compare sample rules','demoRules','primary')+btn('Study sample records','demoCards')+
+    '<p>Save an example to Files, then select the same file to verify its identity locally.</p>'+
+    '<a download href="./earlier.txt">Earlier rules</a> · <a download href="./later.txt">Later rules</a> · <a download href="./observations.json">Card examples</a>'+
+    '<label class="file">Select a project example<input type="file" id="sample" accept=".txt,.json"></label>'+
+    btn('Verify and analyze','analyze')+'<div id="receipt"></div>');
+}
+async function files(mode) {
+  const stamp=epoch;
+  const sample=async name=>(await fetch('./'+name)).arrayBuffer();
+  let first, second;
+  if(mode==='demoRules') {
+    first=await sample('earlier.txt');second=await sample('later.txt');
+  } else if(mode==='demoCards') first=await sample('observations.json');
+  else {
+    const selected=$('sample').files[0];
+    if(!selected || selected.size>8192)throw Error('SOURCE');
+    first=await selected.arrayBuffer();
+  }
+  if(epoch!==stamp)return;
+  try {
+    const result=await run({op:'files',first,second});
+    $('receipt').innerHTML='<h2>Project evidence only</h2>'+
+      (result.structure?facts({'Units':result.structure.parsed_units,'References':result.structure.references,
+          'Review leads':result.subjects_reviewed??'—'}):facts({'Groups':result.census.supported_groups,
+            'Classified':result.research.classified,'Enabled draw':result.research.enabled_draw}))+
+      details('Local receipt',result);
+  } finally {stop();}
 }
 async function act(code) {
   const [op,arg]=code.split(':'),i=Number(arg);
@@ -377,6 +409,26 @@ async function act(code) {
       return download('research.mtglab',snapshot);
     }
     case 'diagnostics':return diagnostics();
+    case 'analyze':case 'demoRules':case 'demoCards':return files(op);
+    case 'prices':{
+      const data=await run({op:'prices',library:config()});
+      const rows=Object.entries(data.costs).sort((a,b)=>a[1][0].localeCompare(b[1][0]));
+      const select=(label,id,n)=>'<label>'+label+'<select id="'+id+'">'+rows.map(([uid,[name,cost]],k)=>
+        '<option value="'+esc(uid)+'" '+(n===k?'selected':'')+'>'+esc(name+' · '+cost)+'</option>').join('')+'</select></label>';
+      render(heading('Two payments','RECORDED COSTS')+
+        facts({'Cards':data.cards,'Printings':data.printings,'Priced':rows.length})+
+        '<p>Only modeled costs in this public snapshot. A price match does not establish casting legality. Variable costs use X = 0.</p>'+
+        select('First card','first',0)+select('Second card','second',1)+
+        '<label>Mana available · one letter per unit<input id="stock" value="WUBRG" maxlength="16" autocapitalize="characters"></label>'+
+        btn('Compare payments','fund','primary')+'<div id="payment"></div>');return;
+    }
+    case 'fund':{
+      $('payment').replaceChildren();
+      const x=await run({op:'fund',library:config(),kinds:$('stock').value.toUpperCase(),pair:[$('first').value,$('second').value]});
+      $('payment').innerHTML='<h2>'+(!x.with_tap?(x.individual.every(Boolean)?'Competing claims':'Insufficient mana'):x.without?'Keep the tap available':'The tap enables both')+
+        '</h2><p>Assume '+esc(x.source)+' can tap for '+x.extra.amount+' colorless. No sibling or timing inference.</p>'+
+        details('Assignments and remaining lots',x);return;
+    }
     case 'sources':return sources();
     case 'erase':
       if(confirm('Erase this library? Only an existing backup can restore it.')&&
@@ -384,7 +436,7 @@ async function act(code) {
         await Vault.erase(session.id);lock();
       }return;
     case 'historical':{
-      const study=await run({op:'historical'});
+      const study=await run({op:'historical',library:config()});
       render(heading('Can the land respond?','HISTORICAL EVIDENCE')+
         '<p>Assume a two-mana artifact, Port and an opposing land. The opposing land may produce mana before the tap resolves. Compare spending one or two extra mana.</p>'+
         study.comparisons.map(({request,report})=>'<article><small>OTHER EXPENSE · '+request.state.sink+'</small><h2>'+summary(report)+'</h2>'+
@@ -401,7 +453,7 @@ async function dispatch(code){
   working=true;info('');
   try{await act(code);}
   catch(e){if(stamp===epoch)info(messages[e.message]||'Could not complete this study. Check the description, version and search limits.');}
-  finally{working=false;if(stamp!==epoch){session=library=last=draft=null;await locked();}}
+  finally{working=false;if(stamp!==epoch){stop();session=library=last=draft=null;await locked();}}
 }
 document.addEventListener('click',event=>{
   const control=event.target.closest('[data-do]');
@@ -422,7 +474,7 @@ document.addEventListener('change',async e=>{
     activeBackup=record;$('backup').textContent='Enter your original backup passphrase twice to restore.';
   } catch {info('Choose an intact encrypted MTG Lab backup.');}
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden && (session||working)) lock();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden && (session||working||$('phrase')?.value||$('repeat')?.value)) lock();});
 window.addEventListener('pagehide',()=>{if(session||working)lock();});
 setInterval(()=>{if(session&&Date.now()-lastTouch>300000)lock();},15000);
 start();

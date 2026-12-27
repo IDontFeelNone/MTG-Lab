@@ -5,7 +5,7 @@ import json
 from card_intelligence.state_mana import model as m
 from card_rules_pilot import contract
 from release_intelligence import dynamics, extraction, roster, search, retained
-from release_intelligence.population import Population, LOADED, pin
+from release_intelligence.population import Population, LOADED, pin, _affected
 
 ENGINE = 'sha256:8712d22624adc77a2862caea41cf6f5f8e4dc532f96d202cd1a740d7385f2de2'
 
@@ -104,12 +104,47 @@ def _study(msg, p):
                 opening_gaps=gaps, dependencies=deps, frames=frames)
 
 
+def _prices(msg, spec):
+    from pathlib import Path
+    from release_intelligence import evidence
+    data = json.loads(Path(__file__).with_name('prices.json').read_bytes())
+    if msg['op'] == 'prices':
+        return data
+    m.require(not _affected({'106','107','118','601','605','602'}, set(spec['changes']))
+              and 'fixed-production' not in spec['unavailable'], 'NO_BINDING')
+    kinds, pair = msg['kinds'], msg['pair']
+    m.require(type(kinds) is str and 0 < len(kinds) <= 16 and
+              all(k in 'WUBRGC' for k in kinds) and len(pair)==2 and
+              len(set(pair)) == 2, 'INPUT')
+    # Select by retained effect. Do not infer production from a Card name.
+    (uid, fragment), = [(key,r['fragment']) for key,r in evidence.observations().items()
+                        if r['fragment'].get('requires') == 'tap']
+    m.require(uid not in pair, 'SOURCE_ALREADY_IN_PLAY')
+    extra = evidence.evaluate(fragment, tap_available=True)
+    offers = [evidence._prices(data['costs'][i][1]) for i in pair]
+    m.require(all(offers) and len(offers[0])*len(offers[1]) <= 256, 'INPUT')
+    start = [dict(id=f'lot{i}',kind=k,amount=1,after=-1,uses=[]) for i,k in enumerate(kinds)]
+    funded = start+[dict(id='tap',kind=extra['kind'],amount=extra['amount'],after=-1,uses=[])]
+    return dict(stock=start, source=data['costs'][uid][0], extra=extra,
+                individual=[bool(evidence.fund(funded,x)) for x in offers],
+                without=evidence.fund(start,*offers), with_tap=evidence.fund(funded,*offers),
+                authority='COSTS_ONLY', snapshot=data['snapshot'])
+
+
 def _handle(msg):
     m.require(LOADED == ENGINE, 'ENGINE_VERSION')
     op = msg['op']
-    if op == 'historical':
-        return retained.study()
     spec, rejected = _spec(msg['library'])
+    if op in ('prices','fund'):
+        return _prices(msg,spec)
+    if op == 'historical':
+        pop, _ = retained.joined()
+        # The seven-subject exercise also uses the entire cohort to choose
+        # its unique roles. Check every contributing descriptor before use.
+        for row in pop._records.values():
+            m.require(not (_affected(row['depends'], set(spec['changes'])) or
+                           set(row['families']).intersection(spec['unavailable'])), 'NO_BINDING')
+        return retained.study()
     if op == 'revise':
         before, old_gaps = _spec(msg['previous'])
         prior = Population(**before)

@@ -44,3 +44,5 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;max-height:45vh;o
 #message{position:fixed;bottom:calc(78px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,540px);padding:12px 16px;border-radius:16px;box-shadow:0 12px 36px #0009;background:#fff0ce;color:#12232a;z-index:5}
 #message button{background:#fff;border:none;margin:0 0 0 10px}
 @media(min-width:600px){body{padding-inline:32px}.hero{padding:32px}}
+
+a{color:var(--mint);line-height:2.8}select{width:100%;max-width:100%}

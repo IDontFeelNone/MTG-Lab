@@ -1,5 +1,6 @@
 // Build prepends a complete byte manifest. Keep the prior version until all clients exit.
-const key = 'mtglab-v1-' + VERSION;
+const prefix = 'mtglab-v1-' + self.registration.scope + '|';
+const key = prefix + VERSION;
 const path = p => new URL(p, self.registration.scope).href;
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(key);
@@ -19,7 +20,7 @@ self.addEventListener('install', event => event.waitUntil((async () => {
 })()));
 self.addEventListener('activate', event => event.waitUntil((async () => {
   for (const id of await caches.keys())
-    if (id.startsWith('mtglab-v1-') && id !== key) await caches.delete(id);
+    if (id.startsWith(prefix) && id !== key) await caches.delete(id);
   await self.clients.claim();
 })()));
 self.addEventListener('fetch', event => {
