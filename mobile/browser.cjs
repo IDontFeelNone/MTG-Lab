@@ -88,10 +88,13 @@ async function test(engine) {
     await tap('home');await tap('prices');await page.waitForSelector('#first');
     await tap('fund');await page.waitForSelector('#payment h2');
     console.log(engine.name(),'offline interactions, reload, replay, recognition and invalidation checked');
+  } catch(error) {
+    console.log('Test screen',await browser.contexts()[0].pages()[0].evaluate(()=>document.body.innerText.slice(-400)).catch(()=>null));
+    throw error;
   } finally { await browser.close();disconnected=false; }
 }
 server.listen(0,'127.0.0.1',async()=>{
-  try { for (const engine of [chromium,webkit]) await test(engine); }
+  try { for (const engine of [webkit,chromium]) {try {await test(engine);} catch(e){console.error(engine.name(),e);process.exitCode=1;}} }
   catch(error) {console.error(error); process.exitCode=1;}
   finally {server.close();}
 });

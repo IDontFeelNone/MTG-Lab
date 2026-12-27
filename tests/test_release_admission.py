@@ -72,6 +72,29 @@ class Admission(unittest.TestCase):
     def read(self, head, rollback=None):
         return a.view(self.schedule, self.gate, self.grant, expected_head=head, rollback_to=rollback)
 
+    def test_cross_grant_provider_chain(self):
+        self.prepare([row(i,i) for i in range(1,10)],1)
+        head = None
+        for i in range(8):
+            head = self.append(i,head)
+        previous = self.grant
+        second = a.continue_plan(self.schedule,self.gate,previous,expected_head=head)
+        self.assertEqual(second.scope['quotas'], dict(children=1,cards=1,printings=1))
+        grant = self.auth.approve(self.gate,second.scope)
+        self.gate = reopen(self.gate, self.gate.checkpoint)
+        restored = a.reopen(self.custody,self.destination,self.gate,grant,
+                            expected_head=head,chain=((previous,head),),**self.options)
+        final = a.commit(restored,self.gate,grant,expected_parent=head,
+                         expected_manifest_id=second.scope['children'][0]['manifest_id'])
+        self.assertEqual(len(a.view(restored,self.gate,grant,expected_head=final).entities),18)
+        self.assertEqual(len(a.view(restored,self.gate,grant,
+                                   expected_head=final,rollback_to=head).entities),16)
+        with self.assertRaises(Refused):
+            a.continue_plan(restored,self.gate,grant,expected_head=final)
+        self.gate.revoke(previous)
+        with self.assertRaises(OwnerError):
+            a.view(restored,self.gate,grant,expected_head=final)
+
     def test_cumulative_native_readback_with_faces_and_whole_siblings(self):
         self.prepare()
         self.assertEqual(self.scope['quotas'], dict(children=2, cards=3, printings=4))

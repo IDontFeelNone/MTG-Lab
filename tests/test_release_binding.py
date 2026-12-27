@@ -25,7 +25,10 @@ class Binding(unittest.TestCase):
                               files={Path(k).name:v for k,v in guard.FIRST_CORRECTION.items()}))
         self.assertEqual(correction,
                          'sha256:93cc6ecbd8e7dc27e4bf0e6644912541d983b88f3fd4fad3a82badc7373ea5ed')
-        self.assertEqual(implementation(),
+        movement = pin(dict(predecessor=discovery.implementation(),
+                            files={Path(k).name:v for k,v in guard.MOVEMENT.items()}))
+        self.assertEqual(implementation(), 'sha256:03c316eba41885d82e21f9a2bee59b6dfa4f0bd65c921ffb00d6be01367d48d2')
+        self.assertEqual(movement,
                          'sha256:8712d22624adc77a2862caea41cf6f5f8e4dc532f96d202cd1a740d7385f2de2')
         for name,digest in guard.CURRENT.items():
             path = root/name

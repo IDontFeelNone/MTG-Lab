@@ -43,11 +43,15 @@ FIRST_CORRECTION = {
 }
 
 
-CURRENT = {
+MOVEMENT = {
     **FIRST_CORRECTION,
     'src/release_intelligence/inference.py': '57172396d2eba76f1a63b52e2a352818868ffbc8d11daf5d969df483e3b8f790',
     'src/release_intelligence/companion.py': '4a3558c70e292de1c6d64342d7aef407c5e1ecec51efa18714e0b4b439bed160',
 }
+
+
+CURRENT = {**MOVEMENT,
+           'src/release_intelligence/admission.py': '0d61e07e317c3be157f6cdac9345db9d752d564c3efaaa516a77363836e35c9d'}
 
 
 def addition(path, root):

@@ -7,7 +7,7 @@ from card_rules_pilot import contract
 from release_intelligence import dynamics, extraction, roster, search, retained
 from release_intelligence.population import Population, LOADED, pin, _affected
 
-ENGINE = 'sha256:8712d22624adc77a2862caea41cf6f5f8e4dc532f96d202cd1a740d7385f2de2'
+ENGINE = 'sha256:03c316eba41885d82e21f9a2bee59b6dfa4f0bd65c921ffb00d6be01367d48d2'
 
 
 def _unique(pairs):
@@ -131,6 +131,58 @@ def _prices(msg, spec):
                 authority='COSTS_ONLY', snapshot=data['snapshot'])
 
 
+def _opportunities(p):
+    """Join procedures by cost/event roles. A lead is never itself a witness."""
+    producers, returns, payoffs = [], [], []
+    for name, item in p.descriptors().items():
+        for a in item['abilities']:
+            if (a['op']=='mana' and a.get('sacrifice') in ('creature','another')
+                    and not set(a).intersection(('tap','cost','on','life','uses','loss'))
+                    and type(a['amount']) is int and a['kinds']!='palette'):
+                producers.append((name,a['amount']))
+            if 'creature' in item['types'] and a.get('on')=='self_death':
+                if a['op'] in ('undying','persist'):
+                    returns.append(name)
+                elif a['op'] in ('clue','treasure','food','token'):
+                    payoffs.append(name)
+    producers = sorted(set(producers))
+    returns, payoffs = sorted(set(returns)), sorted(set(payoffs))
+    if _affected({'111','704.5d'}, set(p.changes)):
+        payoffs = []
+    return dict(outlets=producers, returns=returns, payouts=payoffs,
+                leads=sum(len(group) - int(producer in group)
+                          for producer,_ in producers for group in (returns,payoffs)))
+
+
+def _scan(p, offset):
+    leads = _opportunities(p)
+    m.require(type(offset) is int and 0<=offset<=leads['leads'], 'INPUT')
+    from itertools import islice
+    def candidates():
+        for source, n in leads['outlets']:
+            for group, label in [('returns','recursion'),('payouts','tokens')]:
+                for name in leads[group]:
+                    if source!=name:
+                        yield source,n,name,label
+    trials = []
+    for source,n,name,label in islice(candidates(),offset,offset+4):
+        goals = dict(mana=dict(settled=True,tests=[
+            dict(field='pool',player='A',value=n*(2 if label=='recursion' else 1),compare='ge')]))
+        if label=='tokens':
+            goals['token'] = dict(settled=True,tests=[
+                dict(field='tokens',player='A',value=1,compare='ge')])
+        else:
+            goals['mana']['steps'] = [dict(op='activate',object='p0',sacrifice='p1')]*2
+        q = dict(state=dict(objects=[dict(id='p0',card=source), dict(id='p1',card=name)]),
+                 goals=goals, depth=5, budget=512)
+        r = search.compare(q,population=p)
+        if r['witness']:
+            search.verify(q,r['witness'],population=p)
+        trials.append(dict(query=q, route=r['jointly'], complete=r['complete'],
+                           reason=label, work=r['metrics']['work']))
+    return dict(total=leads['leads'], offset=offset, trials=trials)
+
+
 def _handle(msg):
     m.require(LOADED == ENGINE, 'ENGINE_VERSION')
     op = msg['op']
@@ -151,9 +203,13 @@ def _handle(msg):
         revised = prior.revise(**spec)
         m.require(revised.check() == Population(**spec).check(), 'REBUILD_DISAGREEMENT')
         delta = revised.delta(prior)
+        delta.update(old_leads=_opportunities(prior)['leads'],
+                     new_leads=_opportunities(revised)['leads'])
         return dict(_library(revised, rejected), delta=delta,
                     prior_abstentions=len(old_gaps))
     p = Population(**spec)
+    if op == 'scan':
+        return _scan(p,msg.get('offset',0))
     if op == 'inventory':
         return _library(p, rejected)
     m.require(op in ('compare','replay'), 'OPERATION')

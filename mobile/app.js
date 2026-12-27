@@ -25,7 +25,7 @@ const measures={'Colorless':'C','Black':'B','Green':'G','White':'W','Red':'R','B
 const keys=Object.keys(measures);
 const stateOf=()=>session.state;
 const config=()=>stateOf().library;
-let session, engine, library, stage='home', draft, last, rejectJob, working=false, epoch=0, lastTouch=Date.now();
+let results, session, engine, library, stage='home', draft, last, rejectJob, working=false, epoch=0, lastTouch=Date.now();
 let install, activeBackup, ms=0;
 const messages={
   STORAGE:'Storage unavailable or full. Free space and reopen. The last committed copy is unchanged.',
@@ -84,7 +84,7 @@ function stop(){
   rejectJob?.(Error('CANCEL'));rejectJob=null;
 }
 function lock(){
-  epoch++;stop();library=session=draft=last=activeBackup=null;
+  epoch++;stop();results=null;library=session=draft=last=activeBackup=null;
   $('app').replaceChildren();document.querySelector('nav').replaceChildren();info('');locked().catch(()=>info(messages.STORAGE));
 }
 function run(payload){
@@ -132,6 +132,7 @@ function home(){
     btn('Try the experiment  →','preset:0','primary')+'</section>'+
     facts({'Available':i.available,'Shared families':i.reusable,'Saved':stateOf().saved.length})+
     '<p>Conditional projections only. No current-source acceptance or real gameplay.</p>'+
+    link('Find sacrifice engines','scan:0','Search the library for repeatable costs and token payoffs')+
     link('Update knowledge','update','Add observations or review dependencies')+
     link('Research priorities','gaps','See what blocks a computation')+
     '<h2>Explore questions</h2>'+presets.slice(1).map(([name,,, ,sub],i)=>link(name,'preset:'+(i+1),sub)).join('')+
@@ -227,7 +228,7 @@ function snapshot(s){
 function show(){
   stage='lab';
   const {report:r,frames,opening,start,dependencies}=last;
-  const title=k=>k===':joint'?'Together':(last.draft.goals[Number(k.slice(4))]||[]).join(' · ');
+  const title=k=>k===':joint'?'Together':(last.draft.goals[Object.keys(last.query.goals).indexOf(k)]||[k]).join(' · ');
   const histories=Object.entries(frames).sort(([a],[b])=>a.localeCompare(b)).map(([label,route])=>
     '<section><h2>'+esc(title(label))+'</h2>'+(!route.length?'<p>Already true in this position.</p>':'')+
     route.map(({action:a,state:s},i)=>'<article><b>'+(i+1)+' · '+esc(actionText(a,start))+'</b><p>'+esc(snapshot(s))+'</p>'+
@@ -265,12 +266,12 @@ function update(){
 }
 async function revise(next){
   const result=await run({op:'revise',library:next,previous:config()});
-  const {gained,lost,revised,gained_abilities,recompiled}=result.delta;
-  await Vault.save(session,{...stateOf(),library:next,pending:null,lastChange:{gained,lost,revised,gained_abilities,recompiled}});
+  const {gained,lost,revised,gained_abilities,recompiled,old_leads,new_leads}=result.delta;
+  await Vault.save(session,{...stateOf(),library:next,pending:null,lastChange:{gained,lost,revised,gained_abilities,recompiled,old_leads,new_leads}});
   library=result;last=null;
   render(heading('Library updated','CLEAN REBUILD MATCHED')+
     facts({'Gained':gained.length,'Withdrawn':lost.length,'Revised':revised.length})+
-    '<p>'+gained_abilities+' newly available abilities. '+recompiled+' observations compiled. Saved reports require exact replay against this revision.</p>'+
+    '<p>'+gained_abilities+' newly available abilities. '+recompiled+' observations compiled. Sacrifice research candidates changed from '+old_leads+' to '+new_leads+'. Saved reports require exact replay against this revision.</p>'+
     details('Changed eligibility',stateOf().lastChange)+details('Unclassified observations',result.rejected)+
     btn('Explore cards','cards','primary')+btn('Research priorities','gaps'));
 }
@@ -301,6 +302,7 @@ function more(){
     link('Update knowledge','update',config().notes.length+' local observations')+
     link('Rules intelligence','rules',config().changes.length+' changes under review')+
     link('Research priorities','gaps','Measure recognition gaps')+
+    link('Private source files','sources','Test project examples')+
     '<h2>Privacy & recovery</h2><p>Only original observations. Reopen after a lock to replay saved work. Browser storage can be cleared. Keep your encrypted backup in a private On My iPhone folder. Losing the phrase prevents recovery.</p>'+
     btn('Export encrypted backup','backup','primary')+btn('Lock library','lock')+
     btn('Check installation','diagnostics')+btn('Erase local library','erase','danger'));
@@ -410,6 +412,25 @@ async function act(code) {
     }
     case 'diagnostics':return diagnostics();
     case 'analyze':case 'demoRules':case 'demoCards':return files(op);
+    case 'scan':{
+      results=await run({library:config(),op:'scan',offset:i});
+      const end=i+results.trials.length;
+      render(heading('Sacrifice engines','AUTOMATIC DISCOVERY')+
+        '<p>Pair free mana outlets with bodies that return or produce tokens. Every result below runs a five-step search with no starting mana. Four leads per page. No loop claim.</p>'+
+        '<h2>'+results.total+' candidate pairs</h2>'+
+        results.trials.map((t,j)=>link(t.query.state.objects.map(x=>x.card).join(' + '),'lead:'+j,
+          t.reason+' · '+(t.route?'witness found':t.complete?'no joint route':'incomplete')+' · '+t.work+' transitions')).join('')+
+        (i?btn('Previous','scan:'+(i-4)):'')+(end<results.total?btn('Next','scan:'+end):'')+
+        '<p>Review any result in the lab. Editing creates a new resource question without a specific sacrifice requirement.</p>');
+      return;
+    }
+    case 'lead':{
+      const {query:q,reason}=results.trials[i];
+      draft={title:'Discovered '+reason,objects:q.state.objects,life:20,library:40,depth:q.depth,
+        goals:Object.values(q.goals).map(g=>[g.tests[0].field==='tokens'?'Tokens':'Any mana',g.tests[0].value])};
+      const answer=await run({op:'compare',query:q,library:config()});
+      last={...answer,query:q,draft};return show();
+    }
     case 'prices':{
       const data=await run({op:'prices',library:config()});
       const rows=Object.entries(data.costs).sort((a,b)=>a[1][0].localeCompare(b[1][0]));

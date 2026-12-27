@@ -118,13 +118,21 @@ class Schedule:
     _issuer: bytes
     _scope: str
     _seal: object
+    _chain: tuple = ()
 
     @property
     def scope(self):
         return json.loads(self._scope)
 
 
-def _compile(custody, destination, issuer, expected, expires, size):
+def _compile(custody, destination, issuer, expected, expires, size, chain=()):
+    # Earlier grants are independent gate identities and committed end pins.
+    # Never take a starting offset or earlier manifest from a client.
+    _require(type(chain) is tuple and len(chain)<64 and all(
+        type(entry) is tuple and len(entry)==2 and all(
+            type(value) is str and len(value)<=128 for value in entry) for entry in chain),
+        'INVALID_CHAIN')
+    limit = MAX_BATCHES * (1 + len(chain))
     root, source = _root(destination), _root(custody)
     _disjoint(root, source)
     _require(type(size) is int and 1 <= size <= 25 and type(expires) is int, 'INVALID_LIMIT')
@@ -146,20 +154,27 @@ def _compile(custody, destination, issuer, expected, expires, size):
         if used + weight > size:
             pages.append(groups)
             groups, used = [], 0
-        if len(pages) == MAX_BATCHES:
+        if len(pages) == limit:
             deferred += 1
             continue
         groups.append(snapshot.group(parent, card))
         used += weight
     if groups:
         pages.append(groups)
-    _require(pages, 'NO_WHOLE_GROUPS')
+    _require(len(pages) > limit - MAX_BATCHES, 'NO_WHOLE_GROUPS')
     manifests = [dict(profile=snapshot.PROFILE, source=release, source_pin=expected,
                       fields=list(FIELDS), groups=page) for page in pages]
     children = [dict(manifest_id=identity(item), cards=len(item['groups']),
                      printings=sum(len(g['printings']) for g in item['groups']))
                 for item in manifests]
-    scope = dict(operation='standing-factual-sequence-v1', policy=snapshot.PROFILE,
+    # Rebuild every prior review with the same source, deadline, partition,
+    # processor and destination. Each earlier page window must be exhausted.
+    all_children = children
+    history = []
+    for i in range(len(chain)+1):
+        children = all_children[i*MAX_BATCHES:(i+1)*MAX_BATCHES]
+        remaining = deferred + sum(c['cards'] for c in all_children[(i+1)*MAX_BATCHES:])
+        scope = dict(operation='standing-factual-sequence-v1', policy=snapshot.PROFILE,
                  material=_MATERIAL, source=release, source_pin=expected,
                  issuer=sha256(issuer).hexdigest(), implementation=profile['processor'],
                  custody_root=_location(source), publication_root=_location(root),
@@ -169,11 +184,16 @@ def _compile(custody, destination, issuer, expected, expires, size):
                  batch_size=size, children=children, expires=expires, census=census,
                  quotas=dict(children=len(children), cards=sum(c['cards'] for c in children),
                              printings=sum(c['printings'] for c in children)),
-                 oversize_groups=held, deferred_groups=deferred, retention=profile['retention'],
-                 access='one grant per destination, append once in order, read committed identities',
+                 oversize_groups=held, deferred_groups=remaining, retention=profile['retention'],
+                 access='append once in order, new authenticated review for continuation',
                  stop='expiry, revocation, exhausted list, drift or unresolved interruption',
                  semantic_authority=False, execution=False, export=False)
-    return Schedule(custody, destination, issuer, stable(scope), _SEAL), manifests
+        if i:
+            scope.update(continuation=dict(head=chain[i-1][1], history=identity(history)),
+                         pre_state=chain[i-1][1], access='continue one verified fixed release in order')
+        if i < len(chain):
+            history.append(dict(grant=chain[i][0], head=chain[i][1], scope=scope))
+    return Schedule(custody, destination, issuer, stable(scope), _SEAL, chain), manifests, history
 
 
 def plan(custody, destination, *, issuer, expected_profile_id, expires, batch_size=25):
@@ -184,10 +204,25 @@ def plan(custody, destination, *, issuer, expected_profile_id, expires, batch_si
     return _compile(custody, destination, issuer, expected_profile_id, expires, batch_size)[0]
 
 
+def continue_plan(schedule, gate, grant_id, *, expected_head):
+    """Authenticated, read-only continuation review on a fully spent fixture grant."""
+    with _exclusive(schedule, gate, grant_id, expected_head) as (root, fresh, manifests):
+        history = _history(root, fresh, grant_id, manifests, expected_head)
+        gate.completed(grant_id, fresh.scope, expected_head)
+        _require(len(history)==len(manifests[0]) and fresh.scope['deferred_groups']>0,
+                 'NO_DEFERRED_GROUPS')
+        scope = fresh.scope
+        plan = _compile(fresh._custody, fresh._destination, fresh._issuer,
+                        scope['source_pin'], scope['expires'], scope['batch_size'],
+                        fresh._chain + ((grant_id,expected_head),))[0]
+        _recheck(fresh, gate, grant_id, expected_head)
+        return plan
+
+
 def reopen(custody, destination, gate, grant_id, *, expected_head, issuer,
-           expected_profile_id, expires, batch_size=25):
+           expected_profile_id, expires, batch_size=25, chain=()):
     """Reconstruct only the original grant against a retained independent head."""
-    schedule, _ = _compile(custody, destination, issuer, expected_profile_id, expires, batch_size)
+    schedule, _, _ = _compile(custody, destination, issuer, expected_profile_id, expires, batch_size, chain)
     with _exclusive(schedule, gate, grant_id, expected_head) as (root, fresh, manifests):
         _history(root, fresh, grant_id, manifests, expected_head)
         _recheck(fresh, gate, grant_id, expected_head)
@@ -232,13 +267,15 @@ def _exclusive(schedule, gate, grant, head):
             raise Refused('BUSY') from None
         scope = schedule.scope
         _require({'source_pin', 'expires', 'batch_size'} <= scope.keys(), 'REVIEW_SUBSTITUTION')
-        fresh, manifests = _compile(schedule._custody, schedule._destination,
+        fresh, manifests, prior = _compile(schedule._custody, schedule._destination,
                                     schedule._issuer, scope['source_pin'],
-                                    scope['expires'], scope['batch_size'])
+                                    scope['expires'], scope['batch_size'],schedule._chain)
         _require(fresh._scope == schedule._scope, 'REVIEW_SUBSTITUTION')
+        for item in prior:
+            gate.completed(item['grant'], item['scope'], item['head'])
         _inventory(root)
         _live(fresh, gate, grant, head)
-        yield root, fresh, manifests
+        yield root, fresh, (manifests, prior)
     finally:
         os.close(fd)
 
@@ -252,14 +289,24 @@ def _history(root, schedule, grant, manifests, head):
     """Stop only at the independent head. An orphan never implies a committed child."""
     history = []
     parent = None
-    for manifest in manifests:
+    manifests, prior = manifests
+    for i, manifest in enumerate(manifests):
         if parent == head:
             break
         path = root / identity(manifest)[7:]
         _require(path.is_dir(), 'MISSING_GENERATION')
-        parent, entities = snapshot._read(path, manifest, _binding(schedule, grant, parent, manifest))
+        window = i // MAX_BATCHES
+        if window < len(prior):
+            owner = prior[window]
+            binding = dict(scope=identity(owner['scope']), grant=identity(owner['grant']),
+                           parent=parent, manifest=identity(manifest))
+        else:
+            binding = _binding(schedule, grant, parent, manifest)
+        parent, entities = snapshot._read(path, manifest, binding)
+        if window < len(prior) and (i+1) % MAX_BATCHES == 0:
+            _require(parent==owner['head'], 'ANCESTOR_DRIFT')
         history.append((parent, entities))
-    _require(parent == head, 'HISTORY_DRIFT')
+    _require(len(history)>=len(prior)*MAX_BATCHES and parent == head, 'HISTORY_DRIFT')
     committed = {identity(m)[7:] for m in manifests[:len(history)]}
     allowed = committed | {'.interrupted-' + key for key in committed}
     if len(history) < len(manifests):
@@ -282,8 +329,8 @@ def commit(schedule, gate, grant_id, *, expected_parent, expected_manifest_id, r
     _require(type(expected_manifest_id) is str and type(resume) is bool, 'INVALID_REQUEST')
     with _exclusive(schedule, gate, grant_id, expected_parent) as (root, fresh, manifests):
         history = _history(root, fresh, grant_id, manifests, expected_parent)
-        _require(len(history) < len(manifests), 'QUOTA_EXHAUSTED')
-        manifest = manifests[len(history)]
+        _require(len(history) < len(manifests[0]), 'QUOTA_EXHAUSTED')
+        manifest = manifests[0][len(history)]
         _require(identity(manifest) == expected_manifest_id, 'WRONG_CHILD')
         key = expected_manifest_id[7:]
         staged, final = root / ('.stage-' + key), root / key
