@@ -19,7 +19,7 @@ PINS = {
 }
 
 
-CURRENT = {
+FIRST_CORRECTION = {
     'src/release_intelligence/__init__.py': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
     'src/release_intelligence/__main__.py': '884a9b52f303b2d34139f175a9b762e247b703479b2139d9217d78a40e099fd0',
     'src/release_intelligence/admission.py': '61461aebf8a6a012def0fba403e4664ce2502636b706aca783d59a10e6bd2936',
@@ -40,6 +40,13 @@ CURRENT = {
     'src/release_intelligence/roster.py': 'c11501227a2c0c37d7b14207a2b98aa9c9250b2f9e8c8fd43af88a66778c397e',
     'src/release_intelligence/search.py': 'a606879841fc2460934eed85630b23f6b591e0b1b8c4424dd9b140ba2f7072d0',
     'src/release_intelligence/setup.py': '8e7ebd4f82347e524d9aaae67e8682ae8cbce26c2f27a13fe00a8d6c4a5a5aa2',
+}
+
+
+CURRENT = {
+    **FIRST_CORRECTION,
+    'src/release_intelligence/inference.py': '57172396d2eba76f1a63b52e2a352818868ffbc8d11daf5d969df483e3b8f790',
+    'src/release_intelligence/companion.py': '4a3558c70e292de1c6d64342d7aef407c5e1ecec51efa18714e0b4b439bed160',
 }
 
 

@@ -193,6 +193,12 @@ def _study(action, source):
         result = {"metadata_checked": True}
     elif action in ("recognize","crosswalk","impact","reassess"):
         result = {"current": _worker(processor, home, dates if action in ("impact","reassess") else dates[0], pin, action)}
+        if action == 'reassess':
+            from .inference import SUMMARY
+            # Keep the established summary view after validating the full receipt.
+            counts = result['current']
+            result = {'current': {k: counts[k] for k in SUMMARY},
+                      'accounting': {k: v for k, v in counts.items() if k not in SUMMARY}}
     else:
         result = local.inspect_release(source, dates[-1],
                                        previous=dates[0] if len(dates) == 2 else None)

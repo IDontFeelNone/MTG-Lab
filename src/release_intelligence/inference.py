@@ -60,7 +60,10 @@ def _inventory(stream, candidates):
             if len(forms) == 512:
                 forms.clear()
             result = extraction.extract(row)
-            forms[fingerprint] = result['reason'], result['normalized']
+            reason = result['reason']
+            if result['status'] == 'conflict':
+                reason = 'conflict/' + reason
+            forms[fingerprint] = reason, result['normalized']
         groups[key] = (fingerprint, *forms[fingerprint])
     _require(count == candidates.rows and groups.keys() == candidates.cards.keys()
              and len(seen) == sum(len(g.printings) for g in candidates.cards.values()))
@@ -95,6 +98,7 @@ def _assess(stream, candidates, *, release, previous=None, changes=None, unavail
         blocks = pop.record(key)['blocks']
         if blocks:
             gaps[key] = blocks[0]
+    pop._assessment_parent = previous.check() if previous is not None else None
     return pop, gaps
 
 
@@ -197,27 +201,82 @@ def _validate(result, rules, *, plan=False):
     return result
 
 
+SUMMARY = ('previous', 'current', 'gained', 'lost', 'revised', 'compiled',
+           'previously_withheld', 'withheld', 'strengthened', 'weakened')
+
+
+def _census(assessment):
+    """All stable parents reaching extraction. Upstream quarantine stays separate."""
+    pop, gaps = assessment
+    pop.check()
+    stored, blocked = set(pop._records), set(pop._excluded)
+    _require(not pop._retained and stored.intersection(gaps) == blocked and all(
+        reasons and gaps[key] == reasons[0] for key, reasons in pop._excluded.items()),
+        'OUTPUT_SCOPE')
+    rejected = gaps.keys() - stored
+    conflicts = sum(gaps[k] == 'printing-disagreement' or gaps[k].startswith('conflict/')
+                    for k in rejected)
+    return (stored | rejected, stored - blocked, dict(
+        stored=len(stored), blocked=len(blocked), conflicts=conflicts,
+        unsupported=len(rejected)-conflicts, supplied=len(stored)+len(rejected)))
+
+
 def _movement(prior, current):
-    """Measure capability changes by stable parent key, without exporting a key."""
+    """Two independent ledgers. Recompilation follows premises, never availability."""
     old, new = prior[0], current[0]
-    delta = new.delta(old)
+    before, left, counts = _census(prior)
+    after, right, now = _census(current)
+    gains, losses = right - left, left - right
+    common = new._records.keys() & old._records.keys()
+    changed = {k for k in common if new._records[k]['evidence'] != old._records[k]['evidence']}
+    first = new._records.keys() - old._records.keys()
+    revised = sum(new._records[k]['descriptor'] != old._records[k]['descriptor']
+                  for k in left & right)
+    # Only a direct revision may use the prior's compilation cache. A clean
+    # rebuild deliberately compiles all premises, including unchanged ones.
+    parent = new._assessment_parent
+    _require(parent is None or parent == old.check(), 'OUTPUT_SCOPE')
+    rebuilt = len(common - changed) if parent is None else 0
     return _validate_movement(dict(
-        previous=len(old._records), current=len(new._records),
-        gained=len(delta['gained']), lost=len(delta['lost']), revised=len(delta['revised']),
-        compiled=delta['recompiled'], previously_withheld=len(prior[1]), withheld=len(current[1]),
-        strengthened=len(set(delta['gained']).intersection(prior[1])),
-        weakened=len(set(delta['lost']).intersection(current[1]))))
+        previous=len(left), current=len(right), gained=len(gains), lost=len(losses),
+        revised=revised, compiled=new.recompiled, previously_withheld=len(prior[1]),
+        withheld=len(current[1]), strengthened=len(gains & before),
+        weakened=len(losses & after), restored=len(gains & (common - changed)),
+        added=len(after-before), removed=len(before-after), new_records=len(first),
+        changed_records=len(changed), rebuilt=rebuilt, dropped=len(old._records.keys()-new._records.keys()),
+        **now, **{'old_'+k:v for k,v in counts.items()}))
 
 
 def _validate_movement(r):
-    _require(type(r) is dict and set(r) == {
-        'previous','current','gained','lost','revised','compiled','previously_withheld',
-        'withheld','strengthened','weakened'} and all(
-            type(v) is int and 0 <= v <= source.MAX_GROUPS for v in r.values()), 'OUTPUT_SCOPE')
-    _require(r['current']+r['withheld'] <= source.MAX_GROUPS and
-             r['previous']+r['previously_withheld'] <= source.MAX_GROUPS and
-             r['previous']-r['lost'] == r['current']-r['gained'] >= r['revised'] and
-             r['compiled'] == r['gained']+r['revised'] and
-             r['strengthened'] <= min(r['previously_withheld'],r['gained']) and
-             r['weakened'] <= min(r['withheld'],r['lost']), 'OUTPUT_SCOPE')
+    """Validate the entire bounded numeric envelope on both sides of the pipe."""
+    census = {'supplied', 'stored', 'blocked', 'unsupported', 'conflicts'}
+    fields = set(SUMMARY) | census | {'old_'+k for k in census} | {
+        'added', 'removed', 'restored', 'new_records', 'changed_records', 'rebuilt', 'dropped'}
+    _require(type(r) is dict and set(r) == fields and all(
+        type(v) is int and 0 <= v <= source.MAX_GROUPS for v in r.values()), 'OUTPUT_SCOPE')
+    for prefix, ready, withheld in (('old_', 'previous', 'previously_withheld'),
+                                    ('', 'current', 'withheld')):
+        _require(r[prefix+'stored'] == r[ready] + r[prefix+'blocked'] and
+                 r[prefix+'supplied'] == r[ready] + r[withheld] ==
+                 r[prefix+'stored'] + r[prefix+'unsupported'] + r[prefix+'conflicts'],
+                 'OUTPUT_SCOPE')
+    shared = r['supplied'] - r['added']
+    retained = r['stored'] - r['new_records']
+    stable = r['current'] - r['gained']
+    unchanged = retained - r['changed_records']
+    _require(shared == r['old_supplied'] - r['removed'] and
+             retained == r['old_stored'] - r['dropped'] and
+             stable == r['previous'] - r['lost'] and
+             r['revised'] <= stable <= retained <= shared and
+             r['revised'] <= r['changed_records'] <= retained and
+             r['rebuilt'] in (0, unchanged) and
+             r['compiled'] == r['new_records'] + r['changed_records'] + r['rebuilt'] and
+             r['restored'] <= min(r['old_blocked'], unchanged, r['strengthened']) and
+             r['strengthened'] <= min(r['previously_withheld'], r['gained']) and
+             r['weakened'] <= min(r['withheld'], r['lost']) and
+             r['gained'] - r['strengthened'] <= r['added'] and
+             r['lost'] - r['weakened'] <= r['removed'] and
+             stable + r['strengthened'] + r['weakened'] <= shared and
+             r['gained'] - r['restored'] + r['revised'] <= r['new_records'] + r['changed_records'],
+             'OUTPUT_SCOPE')
     return r
