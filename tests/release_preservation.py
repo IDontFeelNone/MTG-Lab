@@ -50,8 +50,12 @@ FAILED_DIAGNOSTICS = {
 }
 
 
-CURRENT = {**FAILED_DIAGNOSTICS,
+MOVEMENT = {**FAILED_DIAGNOSTICS,
            'src/release_intelligence/inference.py': '937304698a55639494640137c243e0ca5add225ee8fb3b84ef0ae8b5cf5b0638'}
+
+
+CURRENT = {**MOVEMENT,
+           'src/release_intelligence/admission.py': '0d61e07e317c3be157f6cdac9345db9d752d564c3efaaa516a77363836e35c9d'}
 
 
 def addition(path, root):

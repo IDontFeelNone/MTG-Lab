@@ -1,0 +1,48 @@
+/* Ink, gilt and frosted turquoise. Leave safe areas and text scaling to iOS. */
+:root{color-scheme:dark;--bg:#101820;--edge:#314049;--text:#f2f0e7;--soft:#a9bbc2;--mint:#87e1cc;--gold:#efc480}
+*{box-sizing:border-box}
+body{margin:auto;max-width:640px;padding:env(safe-area-inset-top) 20px calc(136px + env(safe-area-inset-bottom));background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.row,.link,.facts{display:flex;align-items:center;gap:10px}
+header{height:74px;border-bottom:1px solid var(--edge);margin-bottom:24px}
+header strong{font:600 22px Georgia,serif}
+header span{margin-left:auto;color:var(--mint);font-size:13px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);justify-content:space-around;gap:0;max-width:640px;width:100%;background:#121e26;border-top:1px solid var(--edge);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav:empty,#message:empty{display:none}
+h1,h2{font-family:Georgia,serif;line-height:1.14;letter-spacing:-.02em;font-weight:500}
+h1{margin:6px 0 22px;font-size:clamp(32px,9vw,42px)}h2{font-size:25px;margin:22px 0 10px}
+small{font-size:11px;letter-spacing:.13em;color:var(--gold);font-weight:700}
+p,em{font-size:15px;color:var(--soft);font-style:normal}
+em{font-size:14px;display:block;margin-top:5px;font-weight:400}
+button,input,select,textarea,.file{font:inherit;color:inherit;border:1px solid var(--edge);background:#1a2832;min-width:0;min-height:46px;padding:10px 12px;border-radius:12px}
+button,.file,summary{cursor:pointer;font-weight:550;touch-action:manipulation}
+button{margin:5px 4px 5px 0}
+button:active{transform:translateY(1px);background:#31524f}
+nav button{font-size:12px;color:var(--soft);background:none;border:0;margin:0;flex:1;padding:2px}
+nav button span{display:block;font-size:22px;line-height:28px}.chosen{color:var(--mint);background:#203939}
+.primary{background:var(--mint);color:#0b2522;display:block;width:100%;margin:16px 0;border:none;min-height:50px;font-weight:700}
+.danger{color:#ffb4a9}
+.link{margin:0;justify-content:space-between;font-size:17px;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--edge);background:none;padding:16px 0}
+.link span{min-width:0}
+input,select,textarea,.file{display:block;width:100%;margin:5px 0 14px;color:var(--text);font-size:16px}
+input,textarea{background:#0c141b}
+label,.facts{display:block;font-size:13px;color:var(--soft)}
+.row{align-items:end;flex-wrap:wrap;gap:6px}
+.row>*{flex:1;min-width:70px}
+.row label:first-child:nth-last-child(2){flex:1.8}
+.row button{font-size:14px;padding:6px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--edge);padding:12px;border-radius:14px;text-align:center;margin:18px 0}
+.facts b{display:block;font-size:22px;color:var(--text);font-variant-numeric:tabular-nums}
+article,.hero{border:1px solid var(--edge);padding:15px;border-radius:18px;background:#16232d;margin-bottom:12px}
+article p{margin:6px 0}article h2{margin:6px 0}
+.hero,.intro{background:radial-gradient(ellipse at 90% 10%,#306461,transparent 65%),linear-gradient(125deg,#172e36,#14232b);padding:22px;position:relative;overflow:hidden}
+.hero:before{content:'✧';position:absolute;color:#ebd19f;opacity:.55;font:86px Georgia;right:8px;top:4px}
+.hero h2{font-size:29px;max-width:78%;margin:12px 0}.hero p,.intro p{color:#cedeDF}.hero button{margin-bottom:0}
+.intro{border-radius:22px;margin:5px 0 22px}.intro h1{margin-bottom:12px}.sigil{font-size:72px;line-height:1.1;color:var(--gold)}
+.pill{display:inline-block;font-size:13px;padding:6px 10px;background:#1e3538;color:var(--mint);border-radius:20px;margin:2px}
+details{margin:10px 0;color:var(--soft)}summary{padding:12px 0;min-height:44px;color:var(--mint);font-size:14px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;max-height:45vh;overflow:auto}
+#message{position:fixed;bottom:calc(78px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,540px);padding:12px 16px;border-radius:16px;box-shadow:0 12px 36px #0009;background:#fff0ce;color:#12232a;z-index:5}
+#message button{background:#fff;border:none;margin:0 0 0 10px}
+@media(min-width:600px){body{padding-inline:32px}.hero{padding:32px}}
+
+a{color:var(--mint);line-height:2.8}select{width:100%;max-width:100%}

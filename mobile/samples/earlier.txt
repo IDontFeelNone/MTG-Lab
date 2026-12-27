@@ -1,0 +1,55 @@
+Beacon Circuit Comprehensive Rules
+
+Effective December 1, 2026
+
+Introduction
+
+This manual governs a fictional arrangement of luminous pegs.
+
+Contents
+
+1. Lamps
+111. Lighting
+121. Routing
+2. Repairs
+200. Replacement
+Glossary
+Appendix A. Terminal stops
+Credits
+
+1. Lamps
+
+111. Lighting
+
+111.1. Put a blue peg on the lens.
+111.1a The lens must be flat.
+  Exception: a square peg may stand on end.
+
+121. Routing
+
+121.1. See rules 111.1a, 200.1 and 200.2.
+121.2. Turn the peg.
+
+2. Repairs
+
+200. Replacement
+
+200.1. Exchange circular pegs.
+200.2. A replacement requires rule 121.2.
+200.3. Label the shelf.
+
+Glossary
+
+Lens
+A hinged chip rack. See rule 111.1.
+
+Filament
+A silver clip.
+This piece is always removable.
+
+Appendix A. Terminal stops
+
+For this variation see rule 121.1.
+
+Credits
+Created for the native processor checks.
