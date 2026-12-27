@@ -42,8 +42,15 @@ def package(out):
         if (values.get('layout') == 'normal' and freq[normalize_name(values['name'])] == 1
                 and evidence._prices(values.get('mana_cost'))):
             costs[c.canonical_identity] = [values['name'], values['mana_cost']]
-    inventory = dict(snapshot=db.snapshot().snapshot_id, cards=len(cards),
+    producers = {uid for uid,r in evidence.observations().items()
+                 if r['fragment'].get('requires') == 'tap'}
+    source, = [c for c in cards if c.canonical_identity in producers]
+    costs.pop(source.canonical_identity, None)
+    inventory = dict(source=source.canonical_values['name'], snapshot=db.snapshot().snapshot_id, cards=len(cards),
                      printings=len(db.entities(entity_type='printing')), costs=costs)
+    from bridge import _prices
+    _prices(dict(op='fund', kinds='WUBRG', pair=sorted(costs)[:2]),
+            dict(changes=[],unavailable=[]), inventory)
     files.extend(['mobile/bridge.py','mobile/study_files.py','mobile/example_scope.py'])
     with ZipFile(out/'native.zip','w') as archive:
         archive.writestr(ZipInfo('mobile/prices.json'),json.dumps(inventory,sort_keys=True))

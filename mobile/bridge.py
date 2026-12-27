@@ -1,10 +1,11 @@
 """Private, conditional analysis. No file I/O, user code, admission or release activation."""
 from collections import Counter
+from research_knowledge import document
 import json
 
 from card_intelligence.state_mana import model as m
 from card_rules_pilot import contract
-from release_intelligence import dynamics, extraction, roster, search, retained
+from release_intelligence import dynamics, extraction, roster, search, retained, insights
 from release_intelligence.population import Population, LOADED, pin, _affected
 
 ENGINE = 'sha256:03c316eba41885d82e21f9a2bee59b6dfa4f0bd65c921ffb00d6be01367d48d2'
@@ -51,6 +52,9 @@ def _spec(data):
     m.require(type(notes) is list and len(notes) <= 5000 and
               type(data.get('investigate', True)) is bool, 'LIBRARY_LIMIT')
     rows, rejected = roster.rows(), {}
+    changes = data.get('changes', [])
+    m.require(type(changes) is list and len(changes)<=256 and
+              all(type(x) is str and document._LABEL.fullmatch(x) for x in changes), 'RULES')
     from query.engine import normalize_name
     from research_knowledge import cards
     seen = {normalize_name(r['name']) for r in rows} | {normalize_name(k) for k in cards.descriptors()}
@@ -59,11 +63,14 @@ def _spec(data):
         key = normalize_name(note['name'])
         m.require(key and key not in seen, 'DUPLICATE')
         seen.add(key)
+        if (result and 'clue-only-no-investigate-listeners' in result['exclusions']
+                and _affected({'701'}, set(changes))):
+            reason = 'investigate-rule-review'
         if reason:
             rejected[note['name']] = reason
         else:
             rows.append(result)
-    return dict(rows=rows, changes=data.get('changes', []),
+    return dict(rows=rows, changes=changes,
                 unavailable=data.get('unavailable', []),
                 release=pin(sorted(notes, key=lambda x:x['name']))), rejected
 
@@ -74,8 +81,12 @@ def _library(p, rejected):
     records = []
     for name in sorted(p._records):
         record = p.record(name)
-        records.append(dict(name=name, **{k:record[k] for k in keys}))
+        row = {k:record[k] for k in keys}
+        if 'clue-only-no-investigate-listeners' in row['exclusions']:
+            row['depends'] = sorted(set(row['depends']) | {'701'})
+        records.append(dict(name=name, **row))
     return dict(inventory=inventory, cards=records, rejected=rejected,
+                omissions=insights.priorities(p)[:12],
                 gaps=Counter(rejected.values()), revision=inventory['revision'])
 
 
@@ -88,6 +99,9 @@ def _study(msg, p):
     q, defs, start, _ = search._inputs(query, p)
     opening, gaps = dynamics.edges(start, defs)
     deps = [p._instance(o) for o in q['state']['objects']]
+    for dep in deps:
+        if 'clue-only-no-investigate-listeners' in report['exclusions'].get(dep['card'], []):
+            dep['depends'] = sorted(set(dep['depends']) | {'701'})
     frames = {}
     witness = report['witness']
     if witness:
@@ -104,10 +118,10 @@ def _study(msg, p):
                 opening_gaps=gaps, dependencies=deps, frames=frames)
 
 
-def _prices(msg, spec):
+def _prices(msg, spec, data=None):
     from pathlib import Path
     from release_intelligence import evidence
-    data = json.loads(Path(__file__).with_name('prices.json').read_bytes())
+    data = data or json.loads(Path(__file__).with_name('prices.json').read_bytes())
     if msg['op'] == 'prices':
         return data
     m.require(not _affected({'106','107','118','601','605','602'}, set(spec['changes']))
@@ -125,7 +139,7 @@ def _prices(msg, spec):
     m.require(all(offers) and len(offers[0])*len(offers[1]) <= 256, 'INPUT')
     start = [dict(id=f'lot{i}',kind=k,amount=1,after=-1,uses=[]) for i,k in enumerate(kinds)]
     funded = start+[dict(id='tap',kind=extra['kind'],amount=extra['amount'],after=-1,uses=[])]
-    return dict(stock=start, source=data['costs'][uid][0], extra=extra,
+    return dict(stock=start, source=data['source'], extra=extra,
                 individual=[bool(evidence.fund(funded,x)) for x in offers],
                 without=evidence.fund(start,*offers), with_tap=evidence.fund(funded,*offers),
                 authority='COSTS_ONLY', snapshot=data['snapshot'])
@@ -189,6 +203,9 @@ def _handle(msg):
     spec, rejected = _spec(msg['library'])
     if op in ('prices','fund'):
         return _prices(msg,spec)
+    if op == 'feedback':
+        m.require(not (spec['changes'] or spec['unavailable']), 'NO_BINDING')
+        return insights.feedback()
     if op == 'historical':
         pop, _ = retained.joined()
         # The seven-subject exercise also uses the entire cohort to choose

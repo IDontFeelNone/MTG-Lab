@@ -33,7 +33,7 @@ jobs:
           PYTHONPATH=.reviewed/src:.reviewed/tests python mobile/reproduce.py before
           PYTHONPATH=src:tests python mobile/reproduce.py after
           export NODE_PATH="$RUNNER_TEMP/lab/node_modules"
-          PYTHONPATH=src:tests python -m unittest -v test_release_binding test_release_admission
+          PYTHONPATH=src:tests python -m unittest -v test_release_binding test_release_admission test_phone_lab
           python mobile/build.py "$NODE_PATH/pyodide" "$RUNNER_TEMP/site"
           "$RUNNER_TEMP/lab/node_modules/.bin/playwright" install --with-deps webkit chromium
           node mobile/browser.cjs "$RUNNER_TEMP/site"

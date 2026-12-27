@@ -53,7 +53,9 @@ function render(html) {
 async function start() {
   try {
     if(!('serviceWorker' in navigator) || !isSecureContext) throw Error();
-    install=await navigator.serviceWorker.register('./sw.js');
+    if(!navigator.serviceWorker.controller)
+      install=await navigator.serviceWorker.register('./sw.js');
+    else install=await navigator.serviceWorker.getRegistration();
     if(!navigator.serviceWorker.controller) {
       await new Promise((yes,no)=>{
         const timer=setTimeout(()=>no(Error()),120000);
@@ -64,9 +66,16 @@ async function start() {
       // Load the same shell bytes as the newly activated engine.
       location.reload();return;
     }
+    const present = await new Promise(resolve=>{
+      const ports = new MessageChannel();
+      const timer=setTimeout(()=>resolve(false),10000);
+      ports.port1.onmessage=event=>{clearTimeout(timer);resolve(event.data===true);};
+      navigator.serviceWorker.controller.postMessage('check',[ports.port2]);
+    });
+    if(!present)throw Error('STORAGE');
     $('offline').textContent='Offline ready';
     await locked();
-  } catch {render('<h1>Installation interrupted</h1><p>Check your connection and available space, then reopen in Safari on a trusted secure origin.</p>'+btn('Try again','reload','primary'));}
+  } catch {render('<h1>Installation interrupted</h1><p>Check your connection and available space, then reopen in Safari on a trusted secure origin.</p>'+btn('Repair install','repair','primary'));}
 }
 async function locked() {
   const exists=!!(await Vault.read());
@@ -169,15 +178,24 @@ function preset(i){
 }
 function sync(){
   if(!$('depth')) return;
+  draft.mana=$('mana').value.toUpperCase();
+  draft.limit=$('limit').value;
+  draft.priority=$('priority').value;
   for(const k of ['depth','life','library']) draft[k]=+$(k).value;
   draft.goals=[0,1].filter(i=>$('goal'+i).value!=='None').map(i=>[$('goal'+i).value,+$('value'+i).value]);
 }
 function lab(){
   stage='lab';
   draft ||= {title:'Custom experiment',objects:[],goals:[['Draw',1]],depth:6,life:20,library:40};
-  render(heading(draft.title,'INTERACTION LAB')+'<p>Start in play, ready and untapped. A has priority. B has 20 life. Two players, no other effects or hidden responses.</p>'+
-    draft.objects.map((o,i)=>'<article><b>'+esc(o.card)+'</b><div class="row">'+btn(o.controller==='B'?'B controls':'A controls','owner:'+i)+btn(o.token?'Token':'Original','token:'+i)+btn('Remove','remove:'+i)+'</div></article>').join('')+
-    btn('+ Choose a card','cards')+'<h2>Can I achieve…</h2>'+
+  render(heading(draft.title,'INTERACTION LAB')+'<p>Adjust each object below. B starts at 20 life. Two players, no other effects or hidden responses.</p>'+
+    draft.objects.map((o,i)=>'<article><b>'+esc(o.card)+'</b><div class="row">'+btn(o.controller==='B'?'B controls':'A controls','owner:'+i)+btn(o.token?'Token':'Original','token:'+i)+btn('Remove','remove:'+i)+'</div><div class="row">'+btn(o.ready===false?'New':'Ready','ready:'+i)+btn(o.tapped?'Tapped':'Untapped','tapped:'+i)+btn(o.zone==='graveyard'?'In grave':'In play','zone:'+i)+'</div></article>').join('')+
+    btn('+ Choose a card','cards')+
+    '<div class="row">'+['clue','treasure','food','creature'].map(t=>btn('+ '+t,'template:'+t)).join('')+'</div>'+
+    peek('Starting mana and priority',
+      '<label>Your mana · one letter per unit<input id="mana" placeholder="WUBRGC" maxlength="16" value="'+esc(draft.mana)+'"></label>'+
+      '<label>Spend these lots on<select id="limit">'+options(['Any supported cost','draw','return','mana','token'],draft.limit)+'</select></label>'+
+      '<label>Starting priority<select id="priority">'+options(['A','B'],draft.priority)+'</select></label>')+
+    '<h2>Can I achieve…</h2>'+
     [0,1].map(i=>'<div class="row"><label>'+(i?'And also':'Goal')+'<select id="goal'+i+'">'+options(i?['None',...keys]:keys,draft.goals[i]?.[0]||'None')+'</select></label>'+
     input('Quantity','value'+i,draft.goals[i]?.[1]??1,0,999)+'</div>').join('')+
     '<p>At least this much with a clear stack. Opponent life means at most.</p><div class="row">'+
@@ -193,13 +211,17 @@ function query(d){
     if(field.length===1) Object.assign(test,{field:'pool',kind:field});
     goals['goal'+i]={tests:[test],settled:true};
   });
-  return {state:{objects:d.objects,life:{A:d.life},library:{A:d.library}},goals,depth:d.depth,budget:2000};
+  const units=d.mana||'';
+  if(!/^[WUBRGC]{0,16}$/.test(units))throw Error('INPUT');
+  const pool=Array.from(units,(kind,i)=>({id:'lot'+i,amount:1,kind,
+    uses:!d.limit||d.limit==='Any supported cost'?[]:[d.limit]}));
+  return {state:{objects:d.objects,life:{A:d.life},library:{A:d.library},pool,priority:d.priority||'A'},goals,depth:d.depth,budget:2000};
 }
 
 async function find(saved){
   if(!saved) sync();
   const q=saved?.query || query(draft);
-  if(!q.state.objects.length) throw Error('INPUT');
+  if(!q.state.objects.length || !Object.keys(q.goals).length) throw Error('INPUT');
   const pending=structuredClone({draft:saved?.draft||draft,query:q});
   await Vault.save(session,{...stateOf(),pending});
   if(!session)return;
@@ -222,7 +244,7 @@ function actionText(a,start){
   return parts.filter(Boolean).join(' ');
 }
 function snapshot(s){
-  return 'A · '+s.life.A+' life · '+s.drawn.A+' drawn · '+s.pool.filter(x=>x.player==='A').map(x=>x.amount+x.kind).join(' + ')+
+  return 'A · '+s.life.A+' life · '+s.drawn.A+' drawn · '+(s.pool.filter(x=>x.player==='A').map(x=>x.amount+x.kind).join(' + ')||'no mana')+
     ' · B · '+s.life.B+' life'+(s.terminal?' · '+s.terminal:'');
 }
 function show(){
@@ -237,10 +259,11 @@ function show(){
     '<p>'+esc(last.draft.objects.map(o=>o.card).join(' · '))+'</p>'+
     '<p>'+esc(snapshot(start))+'</p>'+
     (r.jointly===false && r.separately?'<p>Each goal has a witness. No single continuation achieved both in this search.</p>':'')+
+    (Object.values(r.final||{}).some(x=>x.terminal)?'<p class="danger">A route ends the game in this model. Check its terminal state.</p>':'')+
     (r.complete?'':'<p>Keep the positive routes. Missing routes remain unknown.</p>')+
     facts({'Steps allowed':last.query.depth,'Edges':r.metrics.work,'States':r.metrics.states})+
     btn('Save investigation','save','primary')+btn('Change assumptions','edit')+
-    '<p>Conditional choices by both players. A finite route does not prove an unlimited combination.</p>'+
+    '<p>Conditional choices by both players. A finite route does not prove an unlimited combination. Check terminal outcomes before relying on resource totals.</p>'+
     peek('Opening actions · '+opening.length,opening.map(a=>'<p>'+esc(actionText(a,start))+'</p>').join(''))+
     histories+details('Assumptions, limits and unresolved conditions',{query:last.query,gaps:r.gaps,stop:r.stop,excluded:r.exclusions})+
     details('Dependency review leads',dependencies));
@@ -282,6 +305,10 @@ function gaps(){
     '<article><h2>Clue conversion</h2><p>'+likely+' observations mention investigating. Test the effect on the whole library. The experiment only models creating a Clue. It excludes listeners specific to investigating.</p>'+
     btn(config().investigate?'Withhold Clue inference':'Enable Clue inference','toggle')+'</article>'+
     details('Last measured change',stateOf().lastChange||'No revisions yet')+
+    link('Rerun the entry-tap audit','feedback','Bundled models · compare the predicted and observed losses')+
+    '<h2>Frequent exclusions</h2><p>Omissions across available models. Counts are exposure, not promises of benefit.</p>'+
+    library.omissions.map(r=>'<article><b>'+esc(r.gap)+'</b><p>'+r.subjects+' cards · '+r.affected_slices+' ability slices</p></article>').join('')+
+    '<h2>Blocked observations</h2>'+
     [...Object.entries(library.gaps).map(([gap,subjects])=>({gap,subjects})),...library.inventory.ranked]
     .sort((a,b)=>b.subjects-a.subjects).map(r=>'<article><b>'+esc(r.gap)+'</b><p>'+r.subjects+' subjects · '+(r.independently_unblocked??'unknown')+' with one blocker</p></article>').join('')+
     '<p>Review meaning, sibling abilities and downstream effects before adding support. This tool cannot approve its own suggestions.</p>');
@@ -354,7 +381,10 @@ async function files(mode) {
 }
 async function act(code) {
   const [op,arg]=code.split(':'),i=Number(arg);
-  if(op==='reload') return location.reload();
+  if(op==='repair'){
+    if(install)await install.unregister();
+    location.reload();return;
+  }
   if(op==='unlock') return unlock();
   if(!session) return;
   sync();
@@ -369,8 +399,17 @@ async function act(code) {
       if(draft.objects.length>=8) throw Error('INPUT');
       draft.objects.push({card:library.cards[i].name,id:'p'+draft.objects.length});
       draft.title='Custom experiment';return lab();
+    case 'template':if(draft.objects.length>=8)throw Error('INPUT');
+      draft.objects.push({id:'p'+draft.objects.length,card:'#'+arg,token:true});draft.title='Custom experiment';return lab();
+    case 'ready':draft.objects[i].ready=draft.objects[i].ready===false;return lab();
+    case 'tapped':if(draft.objects[i].zone==='graveyard')throw Error('INPUT');
+      draft.objects[i].tapped=!draft.objects[i].tapped;return lab();
+    case 'zone':{
+      const o=draft.objects[i];if(o.token)throw Error('INPUT');
+      o.zone=o.zone==='graveyard'?'battlefield':'graveyard';o.tapped=false;return lab();
+    }
     case 'owner':draft.objects[i].controller=draft.objects[i].controller==='B'?'A':'B';return lab();
-    case 'token':draft.objects[i].token=!draft.objects[i].token;return lab();
+    case 'token':if(draft.objects[i].card.startsWith('#')||draft.objects[i].zone==='graveyard')throw Error('INPUT');draft.objects[i].token=!draft.objects[i].token;return lab();
     case 'remove':draft.objects.splice(i,1);draft.objects.forEach((o,k)=>o.id='p'+k);return lab();
     case 'clear':draft=null;return lab();
     case 'find':return find();
@@ -412,6 +451,14 @@ async function act(code) {
     }
     case 'diagnostics':return diagnostics();
     case 'analyze':case 'demoRules':case 'demoCards':return files(op);
+    case 'feedback':{
+      const f=await run({op:'feedback',library:config()});
+      render(heading('Entry-tap audit','BUNDLED MODELS ONLY')+
+        facts({'Reclassified':f.reclassified,'Predicted lost taps':f.predicted_tap_losses,'Observed lost taps':f.measured_tap_losses})+
+        '<p>Inspect tap producers before adding the entry restriction, then generate actual opening actions again. Entering tapped does not itself produce a tap event.</p>'+
+        details('Rebuild and other measured improvements',f)+btn('Back to priorities','gaps'));
+      return;
+    }
     case 'scan':{
       results=await run({library:config(),op:'scan',offset:i});
       const end=i+results.trials.length;

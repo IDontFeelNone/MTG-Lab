@@ -57,6 +57,7 @@ async function test(engine) {
       await page.waitForSelector('[data-do="preset:0"]');
     };
     await enter(true);
+    const parity=[];
     for(const i of [0,1,2,3,4,5]){
       await tap('home'); await tap('preset:'+i);
       const before=Date.now();
@@ -64,13 +65,19 @@ async function test(engine) {
       const state=await page.evaluate(()=>[last.report.jointly,last.report.separately,last.report.complete,
         last.report.metrics.work,document.documentElement.scrollWidth]);
       console.log(engine.name(),'case',i,Date.now()-before,state);
+      parity.push(await page.evaluate(()=>({query:last.query,report:last.report})));
       assert.equal(state[0],![2,3].includes(i));
       assert.ok(state[4] <= 375);
     }
+    console.log(require('node:child_process').execFileSync('python',['mobile/parity.py'],{
+      env:{...process.env,PYTHONPATH:'src'},input:JSON.stringify(parity),encoding:'utf8'}));
     await tap('save');
     await page.waitForSelector('[data-do="replay:0"]');
     await page.reload();await enter(false);await tap('saved');await tap('replay:0');
     await page.waitForSelector('[data-do="save"]');
+    await tap('home');await tap('scan:0');await page.waitForSelector('[data-do="lead:0"]');
+    console.log(engine.name(),'role scan',await page.evaluate(()=>[results.total,results.trials.map(t=>t.route)]));
+    await tap('lead:0');await page.waitForSelector('[data-do="save"]');
     await tap('home');await tap('historical');await page.getByText('Can the land respond?',{exact:true}).last().waitFor();
     await page.waitForSelector('article h2');
     await tap('home');await tap('update');
@@ -87,6 +94,35 @@ async function test(engine) {
     await tap('demoCards');await page.getByText('Enabled draw').waitFor();
     await tap('home');await tap('prices');await page.waitForSelector('#first');
     await tap('fund');await page.waitForSelector('#payment h2');
+    // Disposable authenticated encryption only. Plaintext and metadata must
+    // not be visible in a browser storage dump. Keep the old CAS for a race.
+    const backup=await page.evaluate(async()=>{
+      const stored=await Vault.read();
+      if(JSON.stringify(stored).includes('Fresh object')) throw Error('plaintext');
+      return JSON.stringify(stored);
+    });
+    const check=await page.evaluate(async phrase=>{
+      const first=await Vault.read(), stale=await Vault.unlock(phrase,first);
+      const tamper={...first,body:(first.body[0]==='A'?'B':'A')+first.body.slice(1)};
+      let altered=false, conflict=false;
+      try{await Vault.unlock(phrase,tamper);}catch{altered=true;}
+      await Vault.save(session,stateOf());
+      try{await Vault.save(stale,stale.state);}catch{conflict=true;}
+      return [altered,conflict];
+    },phrase);
+    assert.deepEqual(check,[true,true]);
+    await tap('home');await tap('preset:0');await tap('find');await tap('stop');
+    await page.reload();await enter(false);
+    await page.waitForSelector('[data-do="resume"]');await tap('resume');
+    await page.waitForSelector('[data-do="save"]');
+    await tap('more');
+    page.on('dialog',dialog=>dialog.accept());
+    await tap('erase');await page.waitForSelector('#restore');
+    await page.setInputFiles('#restore',{name:'test.mtglab',mimeType:'application/json',buffer:Buffer.from(backup)});
+    await page.getByText('Enter your original backup passphrase twice to restore.').waitFor();
+    await enter(true);
+    assert.deepEqual(await page.evaluate(()=>[config().notes.length,stateOf().saved.length]),[1,1]);
+    console.log(engine.name(),'backup bytes',backup.length,'tamper, stale writer, cancel, restart and restore passed');
     console.log(engine.name(),'offline interactions, reload, replay, recognition and invalidation checked');
   } catch(error) {
     console.log('Test screen',await browser.contexts()[0].pages()[0].evaluate(()=>document.body.innerText.slice(-400)).catch(()=>null));

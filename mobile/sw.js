@@ -31,3 +31,12 @@ self.addEventListener('fetch', event => {
     return (await (await caches.open(key)).match(url)) || Response.error();
   })());
 });
+
+self.addEventListener('message', event => {
+  if(event.data!=='check' || !event.ports.length)return;
+  event.waitUntil((async()=>{
+    const cache = await caches.open(key);
+    const present = new Set((await cache.keys()).map(request=>request.url));
+    event.ports[0].postMessage(Object.keys(ASSETS).every(name=>present.has(path(name))));
+  })());
+});
