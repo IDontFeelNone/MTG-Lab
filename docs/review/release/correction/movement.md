@@ -29,3 +29,18 @@ rows are unchanged. No production changes followed the seal.
 
 Review requires fresh local and hosted V3 validation. Older publication
 receipts apply only to their original trees.
+
+## Diagnostic compatibility correction
+
+The first hosted run 52172499363, job 161330671245, failed
+test_type_line_end_to_end_abstention. Two reason values gained a conflict
+prefix. The expanded stage did not run. Keep that failed inventory as
+FAILED_DIAGNOSTICS. The replacement stores the classification bit separately
+and validates the unmodified gap map against independent rejection metadata.
+The pre-existing provider assertion has not changed.
+
+Revised freeze 145773816eae30faa28ff7a85aee927fba0820f6 with
+sha256:5ba705ac9c55cd32fb4849b75fcf664c18260acc759941e4842bebc7fe9d3d33.
+The independent post-freeze panel mixes contradictory mana, unsupported
+text and blocked draw. Only the last parent can return, with no recompilation.
+Appended test SHA-256 including leading newline 1516058015b6f481a60d6a73b7bcaae981084fb32c11bef153269553ef3bba93.
