@@ -30,6 +30,9 @@ CORRECTIONS = {
 
 
 def addition(path, root):
+    import release_preservation
+    if release_preservation.addition(path, root):
+        return True
     name = path.relative_to(root).as_posix()
     if name not in PINS:
         return False

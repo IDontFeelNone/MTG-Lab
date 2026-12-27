@@ -1,0 +1,191 @@
+{
+  "TP": 14,
+  "TN": 14,
+  "FP": 0,
+  "FN": 0,
+  "total": 28,
+  "statuses": {
+    "recognized": 14,
+    "partial": 4,
+    "unsupported": 10
+  },
+  "decisions": [
+    {
+      "case": "Mind Stone/supported",
+      "outcome": "TP",
+      "status": "recognized",
+      "reason": "ok"
+    },
+    {
+      "case": "Mind Stone/withhold",
+      "outcome": "TN",
+      "status": "partial",
+      "reason": "unsupported-text"
+    },
+    {
+      "case": "Hedron Archive/supported",
+      "outcome": "TP",
+      "status": "recognized",
+      "reason": "ok"
+    },
+    {
+      "case": "Hedron Archive/withhold",
+      "outcome": "TN",
+      "status": "partial",
+      "reason": "unsupported-text"
+    },
+    {
+      "case": "Mana Confluence/supported",
+      "outcome": "TP",
+      "status": "recognized",
+      "reason": "ok"
+    },
+    {
+      "case": "Mana Confluence/withhold",
+      "outcome": "TN",
+      "status": "unsupported",
+      "reason": "unsupported-text"
+    },
+    {
+      "case": "Tarnished Citadel/supported",
+      "outcome": "TP",
+      "status": "recognized",
+      "reason": "ok"
+    },
+    {
+      "case": "Tarnished Citadel/withhold",
+      "outcome": "TN",
+      "status": "unsupported",
+      "reason": "unsupported-text"
+    },
+    {
+      "case": "Sunbeam Spellbomb/supported",
+      "outcome": "TP",
+      "status": "recognized",
+      "reason": "ok"
+    },
+    {
+      "case": "Sunbeam Spellbomb/withhold",
+      "outcome": "TN",
+      "status": "unsupported",
+      "reason": "unsupported-text"
+    },
+    {
+      "case": "Pyrite Spellbomb/supported",
+      "outcome": "TP",
+      "status": "recognized",
+      "reason": "ok"
+    },
+    {
+      "case": "Pyrite Spellbomb/withhold",
+      "outcome": "TN",
+      "status": "unsupported",
+      "reason": "unsupported-text"
+    },
+    {
+      "case": "Icy Manipulator/supported",
+      "outcome": "TP",
+      "status": "recognized",
+      "reason": "ok"
+    },
+    {
+      "case": "Icy Manipulator/withhold",
+      "outcome": "TN",
+      "status": "unsupported",
+      "reason": "unsupported-text"
+    },
+    {
+      "case": "Prodigal Sorcerer/supported",
+      "outcome": "TP",
+      "status": "recognized",
+      "reason": "ok"
+    },
+    {
+      "case": "Prodigal Sorcerer/withhold",
+      "outcome": "TN",
+      "status": "unsupported",
+      "reason": "unsupported-text"
+    },
+    {
+      "case": "Moldervine Reclamation/supported",
+      "outcome": "TP",
+      "status": "recognized",
+      "reason": "ok"
+    },
+    {
+      "case": "Moldervine Reclamation/withhold",
+      "outcome": "TN",
+      "status": "unsupported",
+      "reason": "unsupported-text"
+    },
+    {
+      "case": "Sangromancer/supported",
+      "outcome": "TP",
+      "status": "recognized",
+      "reason": "ok"
+    },
+    {
+      "case": "Sangromancer/withhold",
+      "outcome": "TN",
+      "status": "unsupported",
+      "reason": "unsupported-text"
+    },
+    {
+      "case": "Dark Prophecy/supported",
+      "outcome": "TP",
+      "status": "recognized",
+      "reason": "ok"
+    },
+    {
+      "case": "Dark Prophecy/withhold",
+      "outcome": "TN",
+      "status": "unsupported",
+      "reason": "unsupported-text"
+    },
+    {
+      "case": "Gravedigger/supported",
+      "outcome": "TP",
+      "status": "recognized",
+      "reason": "ok"
+    },
+    {
+      "case": "Gravedigger/withhold",
+      "outcome": "TN",
+      "status": "unsupported",
+      "reason": "unsupported-text"
+    },
+    {
+      "case": "Butcher Ghoul/supported",
+      "outcome": "TP",
+      "status": "recognized",
+      "reason": "ok"
+    },
+    {
+      "case": "Butcher Ghoul/withhold",
+      "outcome": "TN",
+      "status": "partial",
+      "reason": "unsupported-text"
+    },
+    {
+      "case": "Sightless Ghoul/supported",
+      "outcome": "TP",
+      "status": "recognized",
+      "reason": "ok"
+    },
+    {
+      "case": "Sightless Ghoul/withhold",
+      "outcome": "TN",
+      "status": "partial",
+      "reason": "unsupported-text"
+    }
+  ],
+  "abstentions": 14,
+  "coverage": 0.5,
+  "precision": 1.0,
+  "recall": 1.0,
+  "family_discrepancies": [],
+  "parameter_discrepancies": [],
+  "identity_checks": 56,
+  "identity_discrepancies": [],
+  "invalid_results": []
+}

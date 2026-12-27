@@ -1,0 +1,32 @@
+sha256:93cc6ecbd8e7dc27e4bf0e6644912541d983b88f3fd4fad3a82badc7373ea5ed
+baseline Vorapede True True True True
+baseline Elvish Mystic True True True True
+baseline Brindle Boar True True True True
+token costs eligible ['draw 1', 'produce 1 of G']
+111 Vorapede NO_BINDING
+111 Elvish Mystic NO_BINDING
+111 Brindle Boar NO_BINDING
+token costs eligible []
+111.4 Vorapede NO_BINDING
+111.4 Elvish Mystic NO_BINDING
+111.4 Brindle Boar NO_BINDING
+token costs eligible []
+111.7 Vorapede NO_BINDING
+111.7 Elvish Mystic NO_BINDING
+111.7 Brindle Boar NO_BINDING
+token costs eligible []
+704.5d Vorapede NO_BINDING
+704.5d Elvish Mystic NO_BINDING
+704.5d Brindle Boar NO_BINDING
+token costs eligible []
+Land — Island {'groups': 1, 'classified': 0, 'abstained': 1, 'with_action': 0, 'with_gaps': 0, 'quarantined': 0, 'unlinked': 0}
+Land — island {'groups': 1, 'classified': 0, 'abstained': 1, 'with_action': 0, 'with_gaps': 0, 'quarantined': 0, 'unlinked': 0}
+Land — ISLAND {'groups': 1, 'classified': 0, 'abstained': 1, 'with_action': 0, 'with_gaps': 0, 'quarantined': 0, 'unlinked': 0}
+Artifact — Creature {'groups': 1, 'classified': 0, 'abstained': 1, 'with_action': 0, 'with_gaps': 0, 'quarantined': 0, 'unlinked': 0}
+Artifact — Artifact {'groups': 1, 'classified': 0, 'abstained': 1, 'with_action': 0, 'with_gaps': 0, 'quarantined': 0, 'unlinked': 0}
+Artifact {'groups': 1, 'classified': 1, 'abstained': 0, 'with_action': 1, 'with_gaps': 0, 'quarantined': 0, 'unlinked': 0}
+3500 3610
+3501 3611
+5000 5110
+sacrifice a creature: deal 1 to any target unsupported
+sacrifice creature: deal 1 to target any recognized
