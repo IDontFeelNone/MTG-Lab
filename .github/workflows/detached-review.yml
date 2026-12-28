@@ -1,0 +1,44 @@
+name: Detached V3 readback and independent research checks
+on:
+  push:
+    branches: [review/pr-283-284-evidence]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {"pr":283,"merge":"df41ba6d7dce0c7fbaf4615f1e3f728725a33c94","tree":"1fd92db6ac25db1711ef5ad3ce2a0474295a968c","base":"ca8f54b910ae17f098d865977b7ead803bbc6a53","feature":"c0bd4758084c3789c346da7ae821c1d81d399add","run":"52179041790","job":"161351846248","bytes":514167,"sha256":"6c0fe4cfdef34f89ede9c10b69f3ac72fbca55f079f9f045ea8bce0e269b3026","count":4882}
+          - {"pr":284,"merge":"ad08787627737b94bdc67761367f8db3f1c343c0","tree":"f8ebb32f8d21dcfd35f56450c4374b7e227d59b8","base":"c0bd4758084c3789c346da7ae821c1d81d399add","feature":"e53dd2534caa96c63b4bc19f65e54a367b09c0aa","run":"52187066952","job":"161377815181","bytes":514129,"sha256":"04a3bf48eb26650f26eac8c203defbe4d4795accbbec0c74d31d31bf1830b555","count":4889}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.merge }}
+          path: tested
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native offline controls from exact read-only Actions metadata and job log
+        working-directory: tested
+        env:
+          READ_ACTIONS: ${{ github.token }}
+        run: |
+          git diff --exit-code HEAD -- src/release_validation.py
+          cmp ../src/release_validation.py src/release_validation.py
+          PYTHONPATH=src python -B ../detached_readback.py ${{ matrix.merge }} ${{ matrix.tree }} ${{ matrix.base }} ${{ matrix.feature }} ${{ matrix.run }} ${{ matrix.job }} ${{ matrix.bytes }} ${{ matrix.sha256 }} ${{ matrix.count }}
+      - name: Offline application adapter checks on project examples
+        if: matrix.pr == 284
+        working-directory: tested
+        run: |
+          python -m pip install -r requirements.txt
+          PYTHONPATH=src:tests:mobile python -B ../exercise_mobile.py
